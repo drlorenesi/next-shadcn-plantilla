@@ -130,3 +130,6 @@
     @apply font-sans;
     }
 }
+@utility container-wrapper {
+  @apply mx-auto w-full max-w-screen-xl px-4 md:px-6;
+}
