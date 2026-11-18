@@ -34,11 +34,11 @@ export function MainNav({ className }: { className?: string }) {
                 {item.title}
               </NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="grid w-72 gap-1">
+                <ul className="grid w-80 gap-1">
                   {item.items.map((sub) => (
                     <li key={sub.href}>
                       <NavigationMenuLink
-                        active={isActive(pathname, sub.href)}
+                        active={isActive(pathname, sub.href, { exact: true })}
                         closeOnClick
                         render={<Link href={sub.href!} />}
                         className="flex-col items-start gap-0.5 data-active:bg-muted"

@@ -7,16 +7,19 @@ export default function Page() {
     <div className="flex max-w-2xl flex-col gap-4">
       <h1 className="text-3xl font-semibold tracking-tight">Playground</h1>
       <p className="text-sm text-muted-foreground">
-        A test layout with a sticky header, dropdown navigation, a theme toggle
-        and a footer that stays at the bottom. Press <kbd>d</kbd> to toggle dark
-        mode.
+        Un diseño de prueba con encabezado fijo, navegación con menús
+        desplegables, selector de tema y un pie de página que se queda abajo.
+        Presiona <kbd>d</kbd> para cambiar al modo oscuro.
       </p>
       <div className="flex gap-2">
         <Link href="/docs" className={buttonVariants()}>
-          Read the docs
+          Leer la documentación
         </Link>
-        <Link href="/long" className={buttonVariants({ variant: "outline" })}>
-          Long page
+        <Link
+          href="/pagina-larga"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Página larga
         </Link>
       </div>
     </div>

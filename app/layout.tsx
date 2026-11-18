@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     default: "Playground",
     template: "%s · Playground",
   },
-  description: "A Next.js + shadcn/ui playground.",
+  description: "Un playground de Next.js y shadcn/ui.",
 }
 
 export default function RootLayout({
@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="es"
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
     >

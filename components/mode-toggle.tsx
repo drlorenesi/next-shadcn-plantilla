@@ -13,11 +13,11 @@ export function ModeToggle() {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      title="Toggle theme (d)"
+      title="Cambiar tema (d)"
     >
       <SunIcon className="dark:hidden" />
       <MoonIcon className="hidden dark:block" />
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">Cambiar tema</span>
     </Button>
   )
 }

@@ -3,11 +3,16 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { MenuIcon } from "lucide-react"
+import { ChevronRightIcon, MenuIcon } from "lucide-react"
 
 import { isActive, mainNav } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import {
   Sheet,
   SheetContent,
@@ -20,14 +25,16 @@ function MobileLink({
   href,
   pathname,
   onNavigate,
+  exact = false,
   children,
 }: {
   href: string
   pathname: string
   onNavigate: () => void
+  exact?: boolean
   children: React.ReactNode
 }) {
-  const active = isActive(pathname, href)
+  const active = isActive(pathname, href, { exact })
   return (
     <Link
       href={href}
@@ -45,42 +52,85 @@ function MobileLink({
 
 export function MobileNav({ className }: { className?: string }) {
   const [open, setOpen] = React.useState(false)
+  // Titles of the expanded groups. Controlled (not `defaultOpen`) because this
+  // component stays mounted across navigations in the root layout.
+  const [openGroups, setOpenGroups] = React.useState<string[]>([])
   const pathname = usePathname()
   const close = () => setOpen(false)
 
+  function onSheetOpenChange(next: boolean) {
+    if (next) {
+      // Each time the sheet opens, expand only the group holding the current page.
+      setOpenGroups(
+        mainNav
+          .filter((i) => i.items?.some((sub) => isActive(pathname, sub.href)))
+          .map((i) => i.title)
+      )
+    }
+    setOpen(next)
+  }
+
+  function toggleGroup(title: string, next: boolean) {
+    setOpenGroups((groups) =>
+      next ? [...groups, title] : groups.filter((t) => t !== title)
+    )
+  }
+
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={onSheetOpenChange}>
       <SheetTrigger
         render={<Button variant="ghost" size="icon" className={className} />}
       >
         <MenuIcon />
-        <span className="sr-only">Open menu</span>
+        <span className="sr-only">Abrir menú</span>
       </SheetTrigger>
       <SheetContent side="left">
         <SheetHeader>
           <SheetTitle>Playground</SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-4 overflow-y-auto px-4 pb-6">
-          {mainNav.map((item) =>
-            item.items ? (
-              <div key={item.title} className="flex flex-col gap-1">
-                <p className="px-2 text-xs font-medium text-muted-foreground uppercase">
-                  {item.title}
-                </p>
-                <div className="flex flex-col border-l pl-2 ml-2">
-                  {item.items.map((sub) => (
-                    <MobileLink
-                      key={sub.href}
-                      href={sub.href!}
-                      pathname={pathname}
-                      onNavigate={close}
-                    >
-                      {sub.title}
-                    </MobileLink>
-                  ))}
-                </div>
-              </div>
-            ) : (
+        <nav className="flex flex-col gap-1 overflow-y-auto px-4 pb-6">
+          {mainNav.map((item) => {
+            if (item.items) {
+              const groupActive = item.items.some((sub) =>
+                isActive(pathname, sub.href)
+              )
+              return (
+                <Collapsible
+                  key={item.title}
+                  open={openGroups.includes(item.title)}
+                  onOpenChange={(next) => toggleGroup(item.title, next)}
+                >
+                  <CollapsibleTrigger
+                    className={cn(
+                      "group flex w-full items-center justify-between rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted",
+                      groupActive
+                        ? "font-medium text-foreground"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {item.title}
+                    <ChevronRightIcon
+                      aria-hidden="true"
+                      className="size-4 transition-transform duration-200 group-data-panel-open:rotate-90"
+                    />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="mt-1 ml-2 flex flex-col border-l pl-2">
+                    {item.items.map((sub) => (
+                      <MobileLink
+                        key={sub.href}
+                        href={sub.href!}
+                        pathname={pathname}
+                        onNavigate={close}
+                        exact
+                      >
+                        {sub.title}
+                      </MobileLink>
+                    ))}
+                  </CollapsibleContent>
+                </Collapsible>
+              )
+            }
+            return (
               <MobileLink
                 key={item.title}
                 href={item.href!}
@@ -90,7 +140,7 @@ export function MobileNav({ className }: { className?: string }) {
                 {item.title}
               </MobileLink>
             )
-          )}
+          })}
         </nav>
       </SheetContent>
     </Sheet>
