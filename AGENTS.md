@@ -46,6 +46,13 @@ The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Playg
 - The Sheet header (`box-content h-14 border-b`) mirrors `SiteHeader`'s `h-14` row + `border-b`, so the two dividers line up. Change them together.
 - `MobileNav` stays mounted across navigations (it lives in the root layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
 
+## Privacy: internal app, never indexed
+This will run as an internal hub/dashboard (e.g. `admin.example.com`). No search engine, crawler, or AI agent may index, cache, or preview it. Keep all of the layers below:
+- `app/robots.ts`: `Disallow: /` for `*`, plus AI crawlers named explicitly. Never add a sitemap.
+- `next.config.ts` `headers()`: on every path (pages, assets, files), set `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex` and `Referrer-Policy: no-referrer`. Don't narrow the `source`.
+- Root layout `metadata.robots` mirrors the header. Don't override it with `index: true` on any page.
+- These are advisory. The real protection will be required login for everything (planned with Better Auth) plus access protection at the host. Pages with report data must be private per user and never stored in shared caches (CDNs, proxies).
+
 ## Verifying changes
 - Use the `next-dev-loop` skill: `/_next/mcp` (`get_compilation_issues`, `get_errors`, `get_routes`) plus `agent-browser`. Also run `npm run typecheck` and `npm run lint`.
 - Check mobile at 375px as well as desktop.
