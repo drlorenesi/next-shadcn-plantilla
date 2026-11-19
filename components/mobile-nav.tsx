@@ -92,9 +92,9 @@ export function MobileNav({ className }: { className?: string }) {
         <span className="sr-only">Abrir menú</span>
       </SheetTrigger>
       <SheetContent side="right">
-        {/* SiteHeader is a 3.5rem (h-14) row plus a 1px border-b. Matching that
-            total height lines this divider up with the page header's border. */}
-        <SheetHeader className="h-[calc(3.5rem+1px)] shrink-0 justify-center border-b px-4 py-0">
+        {/* Same box as SiteHeader: an h-14 row with border-b added outside it
+            (box-content), so this divider lines up with the page header's. */}
+        <SheetHeader className="box-content h-14 shrink-0 justify-center border-b px-4 py-0">
           <SheetTitle>
             <Link
               href="/"

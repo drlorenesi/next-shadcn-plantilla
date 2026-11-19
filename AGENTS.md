@@ -42,7 +42,7 @@ The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Playg
 - `components/logo.tsx` must stay an inline SVG (not `<img>`) so it inherits `currentColor` and follows the theme. Next to visible text, pass `aria-hidden`.
 - The navbar color is the `--header` token in `app/globals.css` (`bg-header`), with light and dark values. Change it there, not on the component.
 - On mobile, the menu trigger sits at the far right (after the theme toggle) and the Sheet opens from the right.
-- The Sheet header height `h-[calc(3.5rem+1px)]` mirrors `SiteHeader`'s `h-14` + `border-b`, so the two dividers line up. Change them together.
+- The Sheet header (`box-content h-14 border-b`) mirrors `SiteHeader`'s `h-14` row + `border-b`, so the two dividers line up. Change them together.
 - `MobileNav` stays mounted across navigations (it lives in the root layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
 
 ## Verifying changes
