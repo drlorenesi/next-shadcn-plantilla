@@ -53,6 +53,15 @@ This will run as an internal hub/dashboard (e.g. `admin.example.com`). No search
 - Root layout `metadata.robots` mirrors the header. Don't override it with `index: true` on any page.
 - These are advisory. The real protection will be required login for everything (planned with Better Auth) plus access protection at the host. Pages with report data must be private per user and never stored in shared caches (CDNs, proxies).
 
+## Open items
+Remove each item here once it's done.
+- **Authentication (Better Auth):** require login for every route, plus access protection at the host. Until then, the Privacy section's layers are advisory only.
+- **No shared caching of report data:** once auth lands, make sure pages with report data are rendered per request and sent as `Cache-Control: private, no-store`. Static pages are publicly cacheable by default.
+- **Icons and manifest:** `app/favicon.ico` is the only icon. Still to add: `icon.svg`, `apple-icon.png` and `manifest.ts` from the logo. `components/logo.tsx` refers to a `public/mark.svg` source that isn't in the repo. Never add `sitemap.ts` (see Privacy).
+- **`loading.tsx`:** deliberately not added. Add it per section once a page fetches data, not at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
+- **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
+- **Prettier cleanup:** 10 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
+
 ## Verifying changes
 - Use the `next-dev-loop` skill: `/_next/mcp` (`get_compilation_issues`, `get_errors`, `get_routes`) plus `agent-browser`. Also run `npm run typecheck` and `npm run lint`.
 - Check mobile at 375px as well as desktop.
