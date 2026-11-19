@@ -33,11 +33,12 @@ The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Playg
 - External links open in a new tab (`target="_blank" rel="noreferrer"`) with an sr-only "(se abre en una pestaña nueva)". See `ExternalLink` in `components/site-footer.tsx`.
 
 ## Layout and navigation
-- `app/layout.tsx`: `flex min-h-svh flex-col` wraps `SiteHeader`, then `<main className="container-wrapper flex-1">`, then `SiteFooter`. The `flex-1` keeps the footer at the bottom.
+- `app/layout.tsx`: `flex min-h-svh flex-col` wraps `SiteHeader`, then `<main className="container-wrapper flex flex-1 flex-col py-8">`, then `SiteFooter`. The `flex-1` keeps the footer at the bottom. `main` is also a flex column, so a page's root can take `flex-1` to fill the space between header and footer (e.g. to center content, as `app/not-found.tsx` does).
 - The `container-wrapper` utility (in `app/globals.css`) sets the shared max width and side padding. Use it for anything that should line up with the header.
 - `lib/nav.ts` `mainNav` is the single source for the desktop and mobile menus. An item with `items` becomes a dropdown.
 - `isActive(pathname, href, { exact })`: top-level links and dropdown triggers use prefix matching, and links inside a dropdown use `exact: true` (otherwise `/docs` stays lit on every Docs page).
 - Desktop: `components/main-nav.tsx` (NavigationMenu). Mobile: `components/mobile-nav.tsx` (Sheet with a Collapsible group per dropdown, chevron right → down).
+- `/prueba-error` is a test route for `app/error.tsx` (a button crashes the page on purpose). It is intentionally left out of `mainNav`.
 - The header's logo + site name link is the only home link, so `mainNav` has no "Inicio" item.
 - `components/logo.tsx` must stay an inline SVG (not `<img>`) so it inherits `currentColor` and follows the theme. Next to visible text, pass `aria-hidden`.
 - The navbar color is the `--header` token in `app/globals.css` (`bg-header`), with light and dark values. Change it there, not on the component.

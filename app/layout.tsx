@@ -37,7 +37,7 @@ export default function RootLayout({
         <ThemeProvider>
           <div className="flex min-h-svh flex-col">
             <SiteHeader />
-            <main className="container-wrapper flex-1 py-8">{children}</main>
+            <main className="container-wrapper flex flex-1 flex-col py-8">{children}</main>
             <SiteFooter />
           </div>
         </ThemeProvider>
