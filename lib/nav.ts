@@ -6,7 +6,6 @@ export type NavItem = {
 }
 
 export const mainNav: NavItem[] = [
-  { title: "Inicio", href: "/" },
   {
     title: "Docs",
     items: [

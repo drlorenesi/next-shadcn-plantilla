@@ -7,6 +7,7 @@ import { ChevronRightIcon, MenuIcon } from "lucide-react"
 
 import { isActive, mainNav } from "@/lib/nav"
 import { cn } from "@/lib/utils"
+import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import {
   Collapsible,
@@ -84,11 +85,22 @@ export function MobileNav({ className }: { className?: string }) {
         <MenuIcon />
         <span className="sr-only">Abrir menú</span>
       </SheetTrigger>
-      <SheetContent side="left">
-        <SheetHeader>
-          <SheetTitle>Playground</SheetTitle>
+      <SheetContent side="right">
+        {/* SiteHeader is a 3.5rem (h-14) row plus a 1px border-b. Matching that
+            total height lines this divider up with the page header's border. */}
+        <SheetHeader className="h-[calc(3.5rem+1px)] shrink-0 justify-center border-b px-4 py-0">
+          <SheetTitle>
+            <Link
+              href="/"
+              onClick={close}
+              className="flex w-fit items-center gap-2 font-semibold"
+            >
+              <Logo size={20} aria-hidden />
+              Playground
+            </Link>
+          </SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-1 overflow-y-auto px-4 pb-6">
+        <nav className="flex flex-col gap-1 overflow-y-auto px-4 pt-4 pb-6">
           {mainNav.map((item) => {
             if (item.items) {
               const groupActive = item.items.some((sub) =>
