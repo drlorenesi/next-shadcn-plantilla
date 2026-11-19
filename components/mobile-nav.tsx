@@ -80,7 +80,13 @@ export function MobileNav({ className }: { className?: string }) {
   return (
     <Sheet open={open} onOpenChange={onSheetOpenChange}>
       <SheetTrigger
-        render={<Button variant="ghost" size="icon" className={className} />}
+        render={
+          <Button
+            variant="header"
+            size="icon-xl"
+            className={cn("rounded-full", className)}
+          />
+        }
       >
         <MenuIcon />
         <span className="sr-only">Abrir menú</span>

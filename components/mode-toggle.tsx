@@ -10,8 +10,8 @@ export function ModeToggle() {
 
   return (
     <Button
-      variant="ghost"
-      size="icon"
+      variant="header"
+      size="icon-xl"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       title="Cambiar tema (d)"
     >

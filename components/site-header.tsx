@@ -17,7 +17,7 @@ export function SiteHeader() {
           Playground
         </Link>
         <MainNav className="hidden md:flex" />
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-2">
           <ModeToggle />
           <MobileNav className="md:hidden" />
         </div>

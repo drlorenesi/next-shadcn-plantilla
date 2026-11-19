@@ -17,6 +17,10 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        // Site header controls: transparent over the header, thin border and
+        // muted icon at rest; border and icon brighten on hover.
+        header:
+          "border-border bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground aria-expanded:border-foreground aria-expanded:text-foreground",
       },
       size: {
         default:
@@ -28,6 +32,8 @@ const buttonVariants = cva(
         "icon-xs": "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5",
         "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-lg": "size-8 [&_svg:not([class*='size-'])]:size-4",
+        // Touch-friendly icon button (36px) for the site header's controls.
+        "icon-xl": "size-9 rounded-lg [&_svg:not([class*='size-'])]:size-3.5",
       },
     },
     defaultVariants: {
