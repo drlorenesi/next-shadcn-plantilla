@@ -102,7 +102,7 @@ export function MobileNav({ className }: { className?: string }) {
               className="flex w-fit items-center gap-2 font-semibold"
             >
               <Logo size={20} aria-hidden />
-              Playground
+              Plantilla
             </Link>
           </SheetTitle>
         </SheetHeader>

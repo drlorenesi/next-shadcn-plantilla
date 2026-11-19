@@ -16,10 +16,10 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Playground",
-    template: "%s · Playground",
+    default: "Plantilla",
+    template: "%s · Plantilla",
   },
-  description: "Un playground de Next.js y shadcn/ui.",
+  description: "Una plantilla de Next.js y shadcn/ui.",
 }
 
 export default function RootLayout({

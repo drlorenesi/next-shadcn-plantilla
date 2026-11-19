@@ -9,7 +9,7 @@ export const mainNav: NavItem[] = [
   {
     title: "Docs",
     items: [
-      { title: "Introducción", href: "/docs", description: "Qué es este playground y cómo está organizado." },
+      { title: "Introducción", href: "/docs", description: "Qué es esta plantilla y cómo está organizado." },
       { title: "Instalación", href: "/docs/instalacion", description: "Pon el proyecto en marcha en tu computadora." },
       { title: "Temas", href: "/docs/temas", description: "Colores, modo oscuro y variables CSS." },
     ],
