@@ -48,23 +48,27 @@ The goal is a general app template a developer can start from for either a publi
 - The Sheet header (`box-content h-14 border-b`) mirrors `SiteHeader`'s `h-14` row + `border-b`, so the two dividers line up. Change them together.
 - `MobileNav` stays mounted across navigations (it lives in the root layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
 
-## PWA (current goal)
-Make Plantilla an **installable** PWA. No service worker for now: Chromium browsers no longer require one to install, and offline support is a separate later step (see `node_modules/next/dist/docs/01-app/02-guides/offline-support.md`). Guides: `01-app/02-guides/progressive-web-apps.md`, `03-api-reference/03-file-conventions/01-metadata/{manifest,app-icons}.md`.
+## PWA
+Plantilla is an **installable** PWA with no service worker: Chromium no longer requires one to install, and offline support is a separate later step (`node_modules/next/dist/docs/01-app/02-guides/offline-support.md`). Guides: `01-app/02-guides/progressive-web-apps.md`, `03-api-reference/03-file-conventions/01-metadata/{manifest,app-icons}.md`.
 
-Target setup (use Next.js metadata file conventions, not hand-written `<link>`/`<meta>` tags):
-- `app/manifest.ts` typed as `MetadataRoute.Manifest` (served at `/manifest.webmanifest`). Fields: `name: "Plantilla"`, `short_name`, Spanish `description`, `lang: "es"`, `id: "/"`, `start_url: "/"`, `scope: "/"`, `display: "standalone"`, `background_color`, `theme_color`.
-- Manifest colors are hex (not `oklch`), matching `--background` and `--header` in `app/globals.css`. Change them together.
-- Manifest icons: PNG 192 and 512 with `purpose: "any"`, plus a separate 512 (optionally 192) with `purpose: "maskable"` whose mark sits inside the central 80% safe zone on a solid background. Never `"any maskable"` in one entry. Optional: `screenshots` (`form_factor: "wide"` and narrow) for the richer Chrome install dialog.
-- Browser/OS icons in `app/`: keep `favicon.ico` (legacy, 16/32), add `icon.svg` (can use an internal `prefers-color-scheme` media query for dark tabs) and `apple-icon.png` 180×180 with an opaque background (iOS fills transparency with black).
-- `export const viewport: Viewport` in `app/layout.tsx` with `themeColor` per `media` (light/dark). `themeColor` in `metadata` is deprecated. It follows the OS scheme, not the in-app theme toggle.
-- `metadata.appleWebApp` (`title: "Plantilla"`, `statusBarStyle`) only if needed for iOS; the manifest covers most of it.
-- Stay neutral: no forced install prompt UI. If a project later adds auth via `proxy.ts`, it must not block `/manifest.webmanifest` or the icons.
-- `components/logo.tsx` refers to a `public/mark.svg` source that isn't in the repo. Icons should be derived from the same mark.
-- Verify in Chrome DevTools → Application → Manifest (errors, installability, maskable preview) and with a real install on Android/iOS. Lighthouse no longer has a PWA category.
+- Everything uses Next.js metadata file conventions. Don't add `metadata.icons` or hand-written `<link>`/`<meta>` tags (duplicates).
+- `public/mark.svg` is the single source for the brand mark. `components/logo.tsx` (in-UI, `currentColor`) and every icon derive from it.
+- Icons are generated, not hand-edited, with the `pwa-brand-assets` skill (`--icons-only --tile "#09090b" --bold-sw 56`). The generator lives in the skill, not this repo.
+  - `app/favicon.ico` (16/32/48, bold weight), `app/icon.svg` (rounded tile) and `app/apple-icon.png` (180, square, opaque).
+  - `public/icons/icon-{192,512}.png` (`any`) and `icon-maskable-{192,512}.png` (`maskable`, ink inside the 40% safe circle). Never `"any maskable"` in one entry, and never SVG in the manifest.
+  - When an icon changes, bump its URL in `app/manifest.ts` (`?v=2`): installed Android icons only refresh on a new URL.
+- `app/manifest.ts` (served at `/manifest.webmanifest`): Spanish copy, `lang: "es"`, `id`/`start_url`/`scope` `/`, `display: "standalone"`.
+- Colors are hex mirrors of `app/globals.css` tokens (manifests and `theme-color` don't reliably take `oklch`). Change them together:
+  - manifest `background_color` `#ffffff` = light `--background`; manifest `theme_color` `#f7f7f7` = light `--header`.
+  - `viewport.themeColor` in `app/layout.tsx`: `#f7f7f7` / `#131316` (light/dark `--header`). It follows the OS scheme, not the in-app toggle. `themeColor` in `metadata` is deprecated.
+  - Icon tile `#09090b` = dark `--background`.
+- `public/screenshots/` (1280×720 wide, 720×1280 narrow) are real captures of `/` for Chrome's richer install dialog. Retake them with agent-browser (`set viewport 1280 720 1` / `360 640 2`, hide `nextjs-portal`) when the home page changes noticeably.
+- Stay neutral: no forced install prompt UI. If a project adds auth via `proxy.ts`, it must not block `/manifest.webmanifest`, the icons or the screenshots.
+- Verify in Chrome DevTools → Application → Manifest (no "failed to load", installability, maskable preview) and with a real install on Android/iOS. Lighthouse no longer has a PWA category.
 
 ## Open items
 Remove each item here once it's done.
-- **PWA:** see the section above. Remove that section's checklist once installability is verified, keeping the lasting conventions.
+- **PWA install check on Android:** DevTools manifest, macOS Chrome and iOS installs are verified. Still to check on a real Android install: the maskable icon, the launch splash (light `background_color`), and the richer install dialog with screenshots.
 - **`loading.tsx`:** deliberately not added. Add it per section once a page fetches data, not at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
 - **Prettier cleanup:** 10 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.

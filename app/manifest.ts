@@ -1,0 +1,66 @@
+import type { MetadataRoute } from "next"
+
+// Served at /manifest.webmanifest; Next.js adds the <link rel="manifest"> tag.
+// Colors are hex (manifests don't reliably support oklch). Keep them in sync
+// with the light --background and --header tokens in app/globals.css.
+// When an icon changes, bump its URL (e.g. ?v=2): installed Android icons only
+// refresh when the URL changes.
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    id: "/",
+    name: "Plantilla",
+    short_name: "Plantilla",
+    description: "Una plantilla de Next.js y shadcn/ui.",
+    lang: "es",
+    dir: "ltr",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#f7f7f7",
+    icons: [
+      // PNG only: Chromium ignores SVG entries in the manifest.
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-maskable-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+    ],
+    screenshots: [
+      // Richer install dialog in Chromium: needs one wide and one narrow capture.
+      {
+        src: "/screenshots/desktop-1280x720.png",
+        sizes: "1280x720",
+        type: "image/png",
+        form_factor: "wide",
+        label: "Página de inicio de Plantilla en escritorio",
+      },
+      {
+        src: "/screenshots/mobile-720x1280.png",
+        sizes: "720x1280",
+        type: "image/png",
+        form_factor: "narrow",
+        label: "Página de inicio de Plantilla en el celular",
+      },
+    ],
+  }
+}
