@@ -20,15 +20,6 @@ export const metadata: Metadata = {
     template: "%s · Plantilla",
   },
   description: "Una plantilla de Next.js y shadcn/ui.",
-  // Internal app: mirrors the X-Robots-Tag header in next.config.ts.
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-    noarchive: true,
-    nosnippet: true,
-    noimageindex: true,
-  },
 }
 
 export default function RootLayout({

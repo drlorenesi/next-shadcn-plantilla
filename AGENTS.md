@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -15,6 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Playground for a site shell modeled on ui.shadcn.com: sticky header with dropdown nav, theme toggle, padded content, sticky footer, plus placeholder test routes.
 
 The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Playground" refers only to this repo.
+
+The goal is a general app template a developer can start from for either a public site or a private/internal app. Keep defaults neutral: don't make it closed or locked down by default (no crawler blocking, `noindex`, or required auth). Those choices belong to each project built from it.
 
 ## Stack
 - Next.js 16.4 (App Router, Turbopack), React 19, Tailwind v4.
@@ -46,18 +48,9 @@ The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Playg
 - The Sheet header (`box-content h-14 border-b`) mirrors `SiteHeader`'s `h-14` row + `border-b`, so the two dividers line up. Change them together.
 - `MobileNav` stays mounted across navigations (it lives in the root layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
 
-## Privacy: internal app, never indexed
-This will run as an internal hub/dashboard (e.g. `admin.example.com`). No search engine, crawler, or AI agent may index, cache, or preview it. Keep all of the layers below:
-- `app/robots.ts`: `Disallow: /` for `*`, plus AI crawlers named explicitly. Never add a sitemap.
-- `next.config.ts` `headers()`: on every path (pages, assets, files), set `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex` and `Referrer-Policy: no-referrer`. Don't narrow the `source`.
-- Root layout `metadata.robots` mirrors the header. Don't override it with `index: true` on any page.
-- These are advisory. The real protection will be required login for everything (planned with Better Auth) plus access protection at the host. Pages with report data must be private per user and never stored in shared caches (CDNs, proxies).
-
 ## Open items
 Remove each item here once it's done.
-- **Authentication (Better Auth):** require login for every route, plus access protection at the host. Until then, the Privacy section's layers are advisory only.
-- **No shared caching of report data:** once auth lands, make sure pages with report data are rendered per request and sent as `Cache-Control: private, no-store`. Static pages are publicly cacheable by default.
-- **Icons and manifest:** `app/favicon.ico` is the only icon. Still to add: `icon.svg`, `apple-icon.png` and `manifest.ts` from the logo. `components/logo.tsx` refers to a `public/mark.svg` source that isn't in the repo. Never add `sitemap.ts` (see Privacy).
+- **Icons and manifest:** `app/favicon.ico` is the only icon. Still to add: `icon.svg`, `apple-icon.png` and `manifest.ts` from the logo. `components/logo.tsx` refers to a `public/mark.svg` source that isn't in the repo.
 - **`loading.tsx`:** deliberately not added. Add it per section once a page fetches data, not at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
 - **Prettier cleanup:** 10 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
