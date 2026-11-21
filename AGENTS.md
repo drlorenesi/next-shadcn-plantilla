@@ -26,7 +26,11 @@ The goal is a general app template a developer can start from for either a publi
   - `cn` comes from the `cn` package (shadcn's). `@/lib/utils` re-exports it.
 - Add components with `npx shadcn@latest add <name>`. To restyle one, edit its source in `components/ui/` (the shadcn skill rule: `className` is for layout only).
 - `next.config.ts` sends two neutral headers on every route (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`). `X-Frame-Options`/`frame-ancestors` is left out on purpose: whether the site can be embedded is each project's choice.
-- Local additions to shadcn sources: `components/ui/button.tsx` has a `header` variant and an `icon-xl` size (site header controls). Re-adding the component overwrites them, so diff before accepting.
+- Local additions to shadcn sources. Re-adding a component overwrites them, so diff before accepting:
+  - `button.tsx`: a `header` variant and an `icon-xl` size (site header controls), plus an `xl` size (h-9, text-sm).
+  - `input.tsx`: 16px text below `md` (stops iOS Safari zooming on focus) and a `size="lg"` variant (h-9). This `size` replaces the native input attribute.
+  - `card.tsx`: `size="lg"` (24px spacing, text-sm). Inside it, `label.tsx` and `field.tsx` scale up their text and gaps via `group-data-[size=lg]/card`.
+  - Together these give the auth forms login-01's new-york-v4 sizing while the rest of the site keeps base-mira's compact look. Auth forms use `<Card size="lg">`, `<Input size="lg">` and `<Button size="xl">`.
 
 ## Language: code in English, UI in Spanish
 - Developers work in English: component/function/variable names, files in `components/` and `lib/`, Next.js file conventions, comments.
@@ -36,18 +40,24 @@ The goal is a general app template a developer can start from for either a publi
 - External links open in a new tab (`target="_blank" rel="noreferrer"`) with an sr-only "(se abre en una pestaña nueva)". See `ExternalLink` in `components/site-footer.tsx`.
 
 ## Layout and navigation
-- `app/layout.tsx`: `flex min-h-svh flex-col` wraps `SiteHeader`, then `<main className="container-wrapper flex flex-1 flex-col py-8">`, then `SiteFooter`. The `flex-1` keeps the footer at the bottom. `main` is also a flex column, so a page's root can take `flex-1` to fill the space between header and footer (e.g. to center content, as `app/not-found.tsx` does).
+- Route groups under a **single root layout**. `app/layout.tsx` holds only `<html>`, fonts, `ThemeProvider`, metadata and viewport. Each group adds its own frame:
+  - `app/(main)/layout.tsx`: the site, through `SiteShell` (`components/site-shell.tsx`). New site pages go in `app/(main)/`.
+  - `app/(auth)/layout.tsx`: auth pages in a centered card (logo link home + theme toggle, no header, nav or footer). The page is `bg-muted` in light mode so the white card stands out; dark mode keeps `bg-background`. New auth pages go in `app/(auth)/`.
+  - Don't give each group its own root layout: navigating between groups would then do a full page reload, and unmatched URLs would need `global-not-found.js`.
+- `SiteShell`: `flex min-h-svh flex-col` wraps `SiteHeader`, then `<main className="container-wrapper flex flex-1 flex-col py-8">`, then `SiteFooter`. The `flex-1` keeps the footer at the bottom. `main` is also a flex column, so a page's root can take `flex-1` to fill the space between header and footer (e.g. to center content, as `app/not-found.tsx` does).
+- `app/not-found.tsx` stays at the root because it handles unmatched URLs, and it wraps itself in `SiteShell`. Error boundaries live per group (`app/(main)/error.tsx`, `app/(auth)/error.tsx`), both rendering `components/error-view.tsx`, so errors show inside the group's frame. There is no root `app/error.tsx`.
 - The `container-wrapper` utility (in `app/globals.css`) sets the shared max width and side padding. Use it for anything that should line up with the header.
 - `lib/nav.ts` `mainNav` is the single source for the desktop and mobile menus. An item with `items` becomes a dropdown.
 - `isActive(pathname, href, { exact })`: top-level links and dropdown triggers use prefix matching, and links inside a dropdown use `exact: true` (otherwise `/docs` stays lit on every Docs page).
 - Desktop: `components/main-nav.tsx` (NavigationMenu). Mobile: `components/mobile-nav.tsx` (Sheet with a Collapsible group per dropdown, chevron right → down).
-- `/prueba-error` is a test route for `app/error.tsx` (a button crashes the page on purpose). It is intentionally left out of `mainNav`.
+- `/prueba-error` is a test route for `app/(main)/error.tsx` (a button crashes the page on purpose). It is intentionally left out of `mainNav`.
+- Auth routes (`/iniciar-sesion`, `/registro`, `/recuperar-contrasena`, `/restablecer-contrasena`) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components and only `preventDefault()` for now (no validation or submission).
 - The header's logo + site name link is the only home link, so `mainNav` has no "Inicio" item.
 - `components/logo.tsx` must stay an inline SVG (not `<img>`) so it inherits `currentColor` and follows the theme. Next to visible text, pass `aria-hidden`.
 - The navbar color is the `--header` token in `app/globals.css` (`bg-header`), with light and dark values. Change it there, not on the component.
 - On mobile, the menu trigger sits at the far right (after the theme toggle) and the Sheet opens from the right.
 - The Sheet header (`box-content h-14 border-b`) mirrors `SiteHeader`'s `h-14` row + `border-b`, so the two dividers line up. Change them together.
-- `MobileNav` stays mounted across navigations (it lives in the root layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
+- `MobileNav` stays mounted across navigations (it lives in the `(main)` layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
 
 ## PWA
 Plantilla is an **installable** PWA with no service worker: Chromium no longer requires one to install, and offline support is a separate later step (`node_modules/next/dist/docs/01-app/02-guides/offline-support.md`). Guides: `01-app/02-guides/progressive-web-apps.md`, `03-api-reference/03-file-conventions/01-metadata/{manifest,app-icons}.md`.

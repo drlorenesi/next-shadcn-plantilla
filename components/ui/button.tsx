@@ -32,6 +32,8 @@ const buttonVariants = cva(
         "icon-xs": "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5",
         "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-lg": "size-8 [&_svg:not([class*='size-'])]:size-4",
+        // Touch-friendly (36px, text-sm) for auth forms, like new-york-v4.
+        xl: "h-9 gap-1.5 px-3 text-sm has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5 [&_svg:not([class*='size-'])]:size-4",
         // Touch-friendly icon button (36px) for the site header's controls.
         "icon-xl": "size-9 rounded-lg [&_svg:not([class*='size-'])]:size-3.5",
       },

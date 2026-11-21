@@ -1,11 +1,12 @@
-"use client" // Error boundaries must be Client Components
+"use client"
 
 import { useEffect } from "react"
 import Link from "next/link"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 
-export default function ErrorPage({
+// Shared UI for the route groups' error.tsx boundaries.
+export function ErrorView({
   error,
   retry,
 }: {
@@ -17,8 +18,8 @@ export default function ErrorPage({
   }, [error])
 
   return (
-    // Same layout as app/not-found.tsx: flex-1 fills <main>, so the content
-    // is centered between the header and the footer.
+    // Same layout as app/not-found.tsx: flex-1 fills the parent flex column,
+    // so the content is centered in the space left.
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       {/* Client components can't export `metadata`; React 19 hoists this. */}
       <title>Error · Plantilla</title>
