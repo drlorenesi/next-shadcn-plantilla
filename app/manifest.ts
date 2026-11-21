@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next"
 
 // Served at /manifest.webmanifest; Next.js adds the <link rel="manifest"> tag.
 // Colors are hex (manifests don't reliably support oklch). Keep them in sync
-// with the light --background and --header tokens in app/globals.css.
+// with app/globals.css: background_color is the dark --background, which is
+// also the icon tile, so the launch splash is one surface; theme_color is the
+// light --header.
 // When an icon changes, bump its URL (e.g. ?v=2): installed Android icons only
 // refresh when the URL changes.
 export default function manifest(): MetadataRoute.Manifest {
@@ -16,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
+    background_color: "#09090b",
     theme_color: "#f7f7f7",
     icons: [
       // PNG only: Chromium ignores SVG entries in the manifest.

@@ -25,6 +25,7 @@ The goal is a general app template a developer can start from for either a publi
   - A Base UI `Button` that renders a non-button needs `nativeButton={false}`. For links that look like buttons, prefer `<Link className={buttonVariants()}>`.
   - `cn` comes from the `cn` package (shadcn's). `@/lib/utils` re-exports it.
 - Add components with `npx shadcn@latest add <name>`. To restyle one, edit its source in `components/ui/` (the shadcn skill rule: `className` is for layout only).
+- `next.config.ts` sends two neutral headers on every route (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`). `X-Frame-Options`/`frame-ancestors` is left out on purpose: whether the site can be embedded is each project's choice.
 - Local additions to shadcn sources: `components/ui/button.tsx` has a `header` variant and an `icon-xl` size (site header controls). Re-adding the component overwrites them, so diff before accepting.
 
 ## Language: code in English, UI in Spanish
@@ -59,16 +60,16 @@ Plantilla is an **installable** PWA with no service worker: Chromium no longer r
   - When an icon changes, bump its URL in `app/manifest.ts` (`?v=2`): installed Android icons only refresh on a new URL.
 - `app/manifest.ts` (served at `/manifest.webmanifest`): Spanish copy, `lang: "es"`, `id`/`start_url`/`scope` `/`, `display: "standalone"`.
 - Colors are hex mirrors of `app/globals.css` tokens (manifests and `theme-color` don't reliably take `oklch`). Change them together:
-  - manifest `background_color` `#ffffff` = light `--background`; manifest `theme_color` `#f7f7f7` = light `--header`.
+  - manifest `background_color` `#09090b` = dark `--background` = the icon tile, so the launch splash is one surface behind the icon; manifest `theme_color` `#f7f7f7` = light `--header`.
   - `viewport.themeColor` in `app/layout.tsx`: `#f7f7f7` / `#131316` (light/dark `--header`). It follows the OS scheme, not the in-app toggle. `themeColor` in `metadata` is deprecated.
   - Icon tile `#09090b` = dark `--background`.
 - `public/screenshots/` (1280×720 wide, 720×1280 narrow) are real captures of `/` for Chrome's richer install dialog. Retake them with agent-browser (`set viewport 1280 720 1` / `360 640 2`, hide `nextjs-portal`) when the home page changes noticeably.
 - Stay neutral: no forced install prompt UI. If a project adds auth via `proxy.ts`, it must not block `/manifest.webmanifest`, the icons or the screenshots.
-- Verify in Chrome DevTools → Application → Manifest (no "failed to load", installability, maskable preview) and with a real install on Android/iOS. Lighthouse no longer has a PWA category.
+- Verify in Chrome DevTools → Application → Manifest (no "failed to load", installability, maskable preview) and with a real install. Lighthouse no longer has a PWA category.
+- Verified: DevTools manifest, macOS Chrome install, iOS home-screen install. **Not verified:** a real Android install (maskable icon, launch splash, richer install dialog with screenshots), and Windows/Linux, where the square `any` icon is shown unmasked.
 
 ## Open items
 Remove each item here once it's done.
-- **PWA install check on Android:** DevTools manifest, macOS Chrome and iOS installs are verified. Still to check on a real Android install: the maskable icon, the launch splash (light `background_color`), and the richer install dialog with screenshots.
 - **`loading.tsx`:** deliberately not added. Add it per section once a page fetches data, not at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
 - **Prettier cleanup:** 10 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
@@ -76,4 +77,5 @@ Remove each item here once it's done.
 ## Verifying changes
 - Use the `next-dev-loop` skill: `/_next/mcp` (`get_compilation_issues`, `get_errors`, `get_routes`) plus `agent-browser`. Also run `npm run typecheck` and `npm run lint`.
 - Check mobile at 375px as well as desktop.
+- To test from a real phone, set `ALLOWED_DEV_ORIGINS=<this machine's LAN IP>` in `.env.local` (read by `next.config.ts` into `allowedDevOrigins`). `next dev` blocks its `/_next` resources for any other host, so without it the page renders but never hydrates: the theme toggle and mobile menu do nothing. Production builds are unaffected.
 - After renaming or moving route folders, a long-running `next dev` can keep stale routes (404s, stale `.next/dev/types/validator.ts`). Restart `next dev`. Don't delete `.next` while it's running.
