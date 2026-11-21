@@ -48,9 +48,23 @@ The goal is a general app template a developer can start from for either a publi
 - The Sheet header (`box-content h-14 border-b`) mirrors `SiteHeader`'s `h-14` row + `border-b`, so the two dividers line up. Change them together.
 - `MobileNav` stays mounted across navigations (it lives in the root layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
 
+## PWA (current goal)
+Make Plantilla an **installable** PWA. No service worker for now: Chromium browsers no longer require one to install, and offline support is a separate later step (see `node_modules/next/dist/docs/01-app/02-guides/offline-support.md`). Guides: `01-app/02-guides/progressive-web-apps.md`, `03-api-reference/03-file-conventions/01-metadata/{manifest,app-icons}.md`.
+
+Target setup (use Next.js metadata file conventions, not hand-written `<link>`/`<meta>` tags):
+- `app/manifest.ts` typed as `MetadataRoute.Manifest` (served at `/manifest.webmanifest`). Fields: `name: "Plantilla"`, `short_name`, Spanish `description`, `lang: "es"`, `id: "/"`, `start_url: "/"`, `scope: "/"`, `display: "standalone"`, `background_color`, `theme_color`.
+- Manifest colors are hex (not `oklch`), matching `--background` and `--header` in `app/globals.css`. Change them together.
+- Manifest icons: PNG 192 and 512 with `purpose: "any"`, plus a separate 512 (optionally 192) with `purpose: "maskable"` whose mark sits inside the central 80% safe zone on a solid background. Never `"any maskable"` in one entry. Optional: `screenshots` (`form_factor: "wide"` and narrow) for the richer Chrome install dialog.
+- Browser/OS icons in `app/`: keep `favicon.ico` (legacy, 16/32), add `icon.svg` (can use an internal `prefers-color-scheme` media query for dark tabs) and `apple-icon.png` 180×180 with an opaque background (iOS fills transparency with black).
+- `export const viewport: Viewport` in `app/layout.tsx` with `themeColor` per `media` (light/dark). `themeColor` in `metadata` is deprecated. It follows the OS scheme, not the in-app theme toggle.
+- `metadata.appleWebApp` (`title: "Plantilla"`, `statusBarStyle`) only if needed for iOS; the manifest covers most of it.
+- Stay neutral: no forced install prompt UI. If a project later adds auth via `proxy.ts`, it must not block `/manifest.webmanifest` or the icons.
+- `components/logo.tsx` refers to a `public/mark.svg` source that isn't in the repo. Icons should be derived from the same mark.
+- Verify in Chrome DevTools → Application → Manifest (errors, installability, maskable preview) and with a real install on Android/iOS. Lighthouse no longer has a PWA category.
+
 ## Open items
 Remove each item here once it's done.
-- **Icons and manifest:** `app/favicon.ico` is the only icon. Still to add: `icon.svg`, `apple-icon.png` and `manifest.ts` from the logo. `components/logo.tsx` refers to a `public/mark.svg` source that isn't in the repo.
+- **PWA:** see the section above. Remove that section's checklist once installability is verified, keeping the lasting conventions.
 - **`loading.tsx`:** deliberately not added. Add it per section once a page fetches data, not at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
 - **Prettier cleanup:** 10 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
