@@ -10,4 +10,8 @@
 
 - **CI:** a GitHub Actions workflow that runs `npm run typecheck`, `npm run lint`, `npx prettier --check "**/*.{ts,tsx}"` and `npm run build` on every push and pull request.
 - **Tests:** Vitest for the schemas (`lib/validation.ts`, each route's `schema.ts`) and Server Actions (see the `safe-action-testing` skill, not installed yet), then a few Playwright end-to-end tests that fill in the forms. Add them to CI once it exists.
+- **Application monitoring:** error tracking with [Sentry](https://sentry.io) (`npx @sentry/wizard@latest -i nextjs`), or a vendor-neutral setup through Next.js's `instrumentation.ts` (`onRequestError`) and OpenTelemetry. Things to check when adding it:
+  - Report Server Action errors from `handleServerError` in `lib/safe-action.ts` (`Sentry.captureException(error)`). It catches unexpected errors and returns the generic message, so otherwise they never reach Sentry.
+  - The wizard creates `app/global-error.tsx`: give it `<html lang="es">` and Spanish copy (see the open item in AGENTS.md).
+  - Keep the DSN in `.env.local` / the host's env vars, not in code. Leave `sendDefaultPii` off and decide on Session Replay deliberately, since it can capture form input.
 - **SEO basics for public sites:** `app/sitemap.ts`, `app/robots.ts` (allowing all crawlers, to stay neutral) and an Open Graph image (`app/opengraph-image`), all through Next.js metadata file conventions.
