@@ -9,20 +9,41 @@ export const mainNav: NavItem[] = [
   {
     title: "Docs",
     items: [
-      { title: "Introducción", href: "/docs", description: "Qué es esta plantilla y cómo está organizado." },
-      { title: "Instalación", href: "/docs/instalacion", description: "Pon el proyecto en marcha en tu computadora." },
-      { title: "Temas", href: "/docs/temas", description: "Colores, modo oscuro y variables CSS." },
+      {
+        title: "Introducción",
+        href: "/docs",
+        description: "Qué es esta plantilla y cómo está organizado.",
+      },
+      {
+        title: "Instalación",
+        href: "/docs/instalacion",
+        description: "Pon el proyecto en marcha en tu computadora.",
+      },
+      {
+        title: "Temas",
+        href: "/docs/temas",
+        description: "Colores, modo oscuro y variables CSS.",
+      },
     ],
   },
   {
     title: "Componentes",
     items: [
-      { title: "Botón", href: "/componentes/boton", description: "Acciones en varias variantes." },
-      { title: "Tarjeta", href: "/componentes/tarjeta", description: "Un contenedor para agrupar contenido." },
+      {
+        title: "Botón",
+        href: "/componentes/boton",
+        description: "Acciones en varias variantes.",
+      },
+      {
+        title: "Tarjeta",
+        href: "/componentes/tarjeta",
+        description: "Un contenedor para agrupar contenido.",
+      },
     ],
   },
   { title: "Bloques", href: "/bloques" },
   { title: "Página larga", href: "/pagina-larga" },
+  { title: "Contacto", href: "/contacto" },
 ]
 
 /**

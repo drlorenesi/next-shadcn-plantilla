@@ -8,6 +8,34 @@
       "skillPath": "skills/next-dev-loop/SKILL.md",
       "computedHash": "abe7b5e77b26f95ab21304b10ce1003a41e4e75b601505d76c8a0294e33a450d"
     },
+    "safe-action-client": {
+      "source": "next-safe-action/skills",
+      "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
+      "sourceType": "github",
+      "skillPath": "skills/safe-action-client/SKILL.md",
+      "computedHash": "16cc1e9803c6a4268452642a0103e3962da4394f378324ce2cbf190e63b1d0e4"
+    },
+    "safe-action-forms": {
+      "source": "next-safe-action/skills",
+      "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
+      "sourceType": "github",
+      "skillPath": "skills/safe-action-forms/SKILL.md",
+      "computedHash": "7a507ce555f3f48868cd1b0dea12f4f2341c7fbe473b29ef5a4709568561f457"
+    },
+    "safe-action-middleware": {
+      "source": "next-safe-action/skills",
+      "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
+      "sourceType": "github",
+      "skillPath": "skills/safe-action-middleware/SKILL.md",
+      "computedHash": "cf46db85ad345343c0daa166af4a08360ae34065f0d4cb354f40049b54ebb1d8"
+    },
+    "safe-action-validation-errors": {
+      "source": "next-safe-action/skills",
+      "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
+      "sourceType": "github",
+      "skillPath": "skills/safe-action-validation-errors/SKILL.md",
+      "computedHash": "50dcd4eb9f59278df96f0b49f0ddf6ae1f114955fcbc1347b6923cec7dedd5cb"
+    },
     "shadcn": {
       "source": "shadcn-ui/ui",
       "commit": "968d8cb9dc42ae5d52e8fd356cf84596ec832a26",

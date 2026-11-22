@@ -25,8 +25,9 @@ export function LoginForm() {
 
   // No submission yet: handleSubmit already calls preventDefault and only
   // runs this once the schema passes. Field errors stay inline (FieldError);
-  // the toast is for the submit outcome. Replace this placeholder with the
-  // real result once a server action exists.
+  // the toast is for the submit outcome. Auth forms submit through the auth
+  // library's client (e.g. Better Auth's authClient.signIn.email), whose API
+  // validates again on the server; replace this placeholder with that call.
   function onSubmit(values: LoginValues) {
     void values
     toast.add({
@@ -39,7 +40,9 @@ export function LoginForm() {
   return (
     // noValidate: Zod owns validation, so errors show in our Spanish copy
     // instead of the browser's bubbles. type="email" stays for the keyboard.
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+    // method="post": a submit before hydration must not fall back to the
+    // default GET, which would put the password in the URL.
+    <form method="post" noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup>
         <Controller
           name="email"

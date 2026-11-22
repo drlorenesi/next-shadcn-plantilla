@@ -12,13 +12,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 > **Maintaining these notes:** this section (below the Next.js-managed block) is the single place for project context. `CLAUDE.md` only imports this file. When asked to update the project notes, CLAUDE.md, or AGENTS.md, edit here. Never edit inside the `nextjs-agent-rules` markers: `next dev` rewrites that block. Record lasting decisions and conventions, not a changelog (git history covers that).
 
-Playground for a site shell modeled on ui.shadcn.com: sticky header with dropdown nav, theme toggle, padded content, sticky footer, plus placeholder test routes.
+Template for a site shell modeled on ui.shadcn.com: sticky header with dropdown nav, theme toggle, padded content, sticky footer, plus placeholder test routes.
 
-The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Playground" refers only to this repo.
+The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Template" refers only to this repo.
 
 The goal is a general app template a developer can start from for either a public site or a private/internal app. Keep defaults neutral: don't make it closed or locked down by default (no crawler blocking, `noindex`, or required auth). Those choices belong to each project built from it.
 
 ## Stack
+
 - Next.js 16.4 (App Router, Turbopack), React 19, Tailwind v4.
 - shadcn/ui with style `base-mira`, which is built on **Base UI**, not Radix:
   - Compose with `render={<Link href=… />}`, never `asChild`.
@@ -35,19 +36,34 @@ The goal is a general app template a developer can start from for either a publi
   - `button.tsx`: a `header` variant and an `icon-xl` size (site header controls), plus an `xl` size (h-9, text-sm).
   - `input.tsx`: 16px text below `md` (stops iOS Safari zooming on focus) and a `size="lg"` variant (h-9). This `size` replaces the native input attribute.
   - `card.tsx`: `size="lg"` (24px spacing, text-sm). Inside it, `label.tsx` and `field.tsx` scale up their text and gaps via `group-data-[size=lg]/card` (`FieldError` included).
+  - `textarea.tsx`: 16px text below `md`, like `input.tsx`.
   - `toast.tsx`: Spanish `aria-label`s on the close button ("Cerrar notificación") and the viewport ("Notificaciones"); the success icon uses `text-success`. Adding it also asks for `button`: decline that overwrite.
   - These sizes match login-01's new-york-v4 sizing. See "Density" above for when to use them.
 
 ## Forms
-- React Hook Form + Zod (`zodResolver`), rendered with shadcn's `Field` components and RHF's `Controller`, following ui.shadcn.com/docs/forms/react-hook-form. The `base-mira` registry has no `Form` wrapper (`shadcn add form` adds nothing), so don't add one. `/login` is the reference implementation.
-- The schema lives in its own colocated `schema.ts`, not in the `"use client"` form, so a server action can import it and re-validate.
-- Error messages are Spanish, written per field in the schema. Put the required check before the format check (`.min(1, …).pipe(z.email(…))`) so an empty field says "Ingresa…" rather than "no válido".
+
+- **Every form that submits data is validated on the server.** Browser validation is only instant feedback and can be bypassed. The same Zod schema runs in both places.
+- Browser side: React Hook Form + Zod (`zodResolver`), rendered with shadcn's `Field` components and RHF's `Controller`, following ui.shadcn.com/docs/forms/react-hook-form. The `base-mira` registry has no `Form` wrapper (`shadcn add form` adds nothing), so don't add one.
+- Server side: Server Actions through next-safe-action (project skills: `safe-action-client`, `safe-action-forms`, `safe-action-validation-errors`, `safe-action-middleware`). The shared client is `actionClient` in `lib/safe-action.ts`; its `handleServerError` logs and returns a generic Spanish message, so internal errors never reach the browser. `/contacto` is the reference implementation, colocated per route:
+  - `schema.ts`: the Zod schema. It stays out of the `"use client"` form so `actions.ts` can import it.
+  - `actions.ts`: `"use server"`, `actionClient.inputSchema(schema).action(async ({ parsedInput }) => …)`. Expected failures use the helpers, never `return { error }` or a bare `throw` (which `handleServerError` turns into the generic message):
+    - Tied to a field (e.g. email already registered): `returnValidationErrors(schema, { email: { _errors: ["…"] } })`. It shows under that input.
+    - About the whole form (e.g. "Solo puedes enviar 3 mensajes por hora."): `returnValidationErrors(schema, { _errors: ["…"] })`. It lands in `form.formState.errors.root`, which the form renders above the submit button.
+    - A business error that isn't validation (e.g. not found): `returnServerError("…")` with a Spanish message. It skips `handleServerError` and shows in the error toast.
+  - The form: `useHookFormAction(action, zodResolver(schema), { formProps, actionProps })` from `@next-safe-action/adapter-react-hook-form/hooks`, then `onSubmit={handleSubmitWithAction}`. Server field errors land on the matching inputs automatically. Keep next-safe-action's default "formatted" error shape, which is what the adapter maps.
+  - Protected actions: once a project has auth, add an `authActionClient = actionClient.use(…)` with a session check in `lib/safe-action.ts`.
+- Auth forms are the exception: they submit through the auth library's client (Better Auth is the suggested choice; it isn't installed, since the template doesn't impose auth or a database), and the library's own API route validates on the server. They still use RHF + Zod for feedback. `/login` shows the browser half, and its `onSubmit` is the place a project fills in.
+- Every `<form>` gets `method="post"`. RHF submits with JavaScript, so a submit before hydration falls back to the browser default, a `GET` with every field (password included) in the URL. With `method="post"` the fallback posts to the page, which just re-renders. Full JavaScript-free submission (progressive enhancement) would need a different library (e.g. Conform); that's a per-project choice.
+- Error messages are Spanish, written in the schema. Field rules used by more than one form live in `lib/validation.ts` (`nameSchema`, `emailSchema`, `newPasswordSchema`, `confirmPasswordSchema`, `passwordsMatch`): reuse them, and add a rule there once a second form needs it. It's a plain module, so Server Actions can import it. Put the required check before the format check (`.min(1, …).pipe(z.email(…))`) so an empty field says "Ingresa…" rather than "no válido".
 - `<form noValidate>`: Zod owns validation, so the browser's own bubbles don't show. Keep `type="email"`, `autoComplete`, etc. for keyboards and password managers.
 - Per field: `data-invalid` on `Field`, and `aria-invalid` plus `aria-describedby` pointing at the `FieldError`'s `id` on the input. Render `FieldError` only when invalid.
 - Feedback: field errors stay inline (`FieldError`). The submit outcome (success, or a server error with no field) uses `toast.add({ type, title, description })` from `@/components/ui/toast`, which is Base UI's toast. Not Sonner: shadcn uses Sonner for its Radix/React Aria styles. `<Toaster timeout={4000} />` is mounted once in `app/layout.tsx`, so a toast survives navigating between route groups. 4 s is the default; pass `timeout` per toast for longer ones (or `0` when it needs action). Don't show a toast for validation errors (it would repeat the inline ones).
+- Passwords: length only, 8–128 (`PASSWORD_MIN`/`PASSWORD_MAX` in `lib/validation.ts`, matching Better Auth's defaults), no required character classes (NIST SP 800-63B). Don't trim them. On new-password fields, show the rule up front as a `FieldDescription` and swap it for the `FieldError` when invalid. Login only checks presence.
+- Confirm-password: `z.object({ …, password: newPasswordSchema, confirmPassword: confirmPasswordSchema }).refine(passwordsMatch, passwordsMatchError)`. The error shows under the confirmation, and it's skipped while that field is empty. Give the password `Controller` `rules={{ deps: ["confirmPassword"] }}` so editing either field re-checks the match (after the first submit). `/registro` and `/restablecer` use it.
 - `data-invalid` turns everything inside the `Field` red. Elements that aren't part of the error (like the "¿Olvidaste tu contraseña?" link) need `text-foreground`.
 
 ## Language: code in English, UI in Spanish
+
 - Developers work in English: component/function/variable names, files in `components/` and `lib/`, Next.js file conventions, comments.
 - End users see Spanish (neutral / Latin American, tú): all visible text, `metadata.title`, sr-only and `title` labels, and URLs. `<html lang="es">`.
 - Route folders are Spanish slugs without accents (`/componentes/boton`, `/pagina-larga`). Deliberate English exceptions: `/docs`, and `/login`, which most Spanish-language sites use (often next to `/registro`). Keep auth slugs to one word: no site puts "contraseña" in a URL.
@@ -55,6 +71,7 @@ The goal is a general app template a developer can start from for either a publi
 - External links open in a new tab (`target="_blank" rel="noreferrer"`) with an sr-only "(se abre en una pestaña nueva)". See `ExternalLink` in `components/site-footer.tsx`.
 
 ## Layout and navigation
+
 - Route groups under a **single root layout**. `app/layout.tsx` holds only `<html>`, fonts, `ThemeProvider`, metadata and viewport. Each group adds its own frame:
   - `app/(main)/layout.tsx`: the site, through `SiteShell` (`components/site-shell.tsx`). New site pages go in `app/(main)/`.
   - `app/(auth)/layout.tsx`: auth pages in a centered card (logo link home + theme toggle, no header, nav or footer). The page is `bg-muted` in light mode so the white card stands out; dark mode keeps `bg-background`. New auth pages go in `app/(auth)/`.
@@ -66,7 +83,7 @@ The goal is a general app template a developer can start from for either a publi
 - `isActive(pathname, href, { exact })`: top-level links and dropdown triggers use prefix matching, and links inside a dropdown use `exact: true` (otherwise `/docs` stays lit on every Docs page).
 - Desktop: `components/main-nav.tsx` (NavigationMenu). Mobile: `components/mobile-nav.tsx` (Sheet with a Collapsible group per dropdown, chevron right → down).
 - `/prueba-error` is a test route for `app/(main)/error.tsx` (a button crashes the page on purpose). It is intentionally left out of `mainNav`.
-- Auth routes (`/login`, `/registro`, `/recuperar` for the forgot-password email, `/restablecer` for setting a new password) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components. `/login` is validated (see Forms); the others only `preventDefault()` for now. None submit anywhere yet.
+- Auth routes (`/login`, `/registro`, `/recuperar` for the forgot-password email, `/restablecer` for setting a new password) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components. All four are validated in the browser (see Forms) and none submit anywhere yet: each `onSubmit` shows a placeholder toast and documents the auth-library call that replaces it (see the auth exception under Forms). `/recuperar`'s real message must read the same whether or not the account exists, so the form can't be used to discover accounts. `/restablecer` will need the reset token from the emailed link (`?token=…`), read in its `page.tsx`.
 - The header's logo + site name link is the only home link, so `mainNav` has no "Inicio" item.
 - `components/logo.tsx` must stay an inline SVG (not `<img>`) so it inherits `currentColor` and follows the theme. Next to visible text, pass `aria-hidden`.
 - `--success` (light/dark, in `app/globals.css`) is a project token shadcn doesn't ship, for success states (`text-success`). Use it instead of raw greens. The light value is close to the 3:1 minimum on white, so check contrast if it changes.
@@ -76,6 +93,7 @@ The goal is a general app template a developer can start from for either a publi
 - `MobileNav` stays mounted across navigations (it lives in the `(main)` layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
 
 ## PWA
+
 Plantilla is an **installable** PWA with no service worker: Chromium no longer requires one to install, and offline support is a separate later step (`node_modules/next/dist/docs/01-app/02-guides/offline-support.md`). Guides: `01-app/02-guides/progressive-web-apps.md`, `03-api-reference/03-file-conventions/01-metadata/{manifest,app-icons}.md`.
 
 - Everything uses Next.js metadata file conventions. Don't add `metadata.icons` or hand-written `<link>`/`<meta>` tags (duplicates).
@@ -95,13 +113,17 @@ Plantilla is an **installable** PWA with no service worker: Chromium no longer r
 - Verified: DevTools manifest, macOS Chrome install, iOS home-screen install. **Not verified:** a real Android install (maskable icon, launch splash, richer install dialog with screenshots), and Windows/Linux, where the square `any` icon is shown unmasked.
 
 ## Open items
+
 Remove each item here once it's done.
+
 - **`loading.tsx`:** deliberately not added. Add it per section once a page fetches data, not at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
 - **Wide layouts for data screens:** `container-wrapper` caps content at `max-w-7xl` (1280px). Data-heavy routes will likely want a full-width or wider variant (e.g. a `container-wrapper-wide` utility or a layout per route group). Decide when the first real data screen is built, not before.
+- **Contact form delivery:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Each project adds its email provider (or storage) and spam protection (rate limit, honeypot or captcha) there.
 - **Prettier cleanup:** 10 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
 
 ## Verifying changes
+
 - Use the `next-dev-loop` skill: `/_next/mcp` (`get_compilation_issues`, `get_errors`, `get_routes`) plus `agent-browser`. Also run `npm run typecheck` and `npm run lint`.
 - Check mobile at 375px as well as desktop.
 - To test from a real phone, set `ALLOWED_DEV_ORIGINS=<this machine's LAN IP>` in `.env.local` (read by `next.config.ts` into `allowedDevOrigins`). `next dev` blocks its `/_next` resources for any other host, so without it the page renders but never hydrates: the theme toggle and mobile menu do nothing. Production builds are unaffected.
