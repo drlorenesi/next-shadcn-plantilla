@@ -121,7 +121,6 @@ Remove each item here once it's done.
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
 - **Wide layouts for data screens:** `container-wrapper` caps content at `max-w-7xl` (1280px). Data-heavy routes will likely want a full-width or wider variant (e.g. a `container-wrapper-wide` utility or a layout per route group). Decide when the first real data screen is built, not before.
 - **Contact form delivery:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Each project adds its email provider (or storage) and spam protection (rate limit, honeypot or captcha) there.
-- **Prettier cleanup:** 7 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
 
 ## Verifying changes
 
