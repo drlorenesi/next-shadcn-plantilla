@@ -63,7 +63,7 @@ export function RegisterForm() {
             Crear cuenta
           </Button>
           <FieldDescription className="text-center">
-            ¿Ya tienes cuenta? <Link href="/iniciar-sesion">Inicia sesión</Link>
+            ¿Ya tienes cuenta? <Link href="/login">Inicia sesión</Link>
           </FieldDescription>
         </Field>
       </FieldGroup>

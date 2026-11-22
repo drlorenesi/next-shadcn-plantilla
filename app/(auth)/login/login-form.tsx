@@ -34,7 +34,7 @@ export function LoginForm() {
           <div className="flex items-center">
             <FieldLabel htmlFor="password">Contraseña</FieldLabel>
             <Link
-              href="/recuperar-contrasena"
+              href="/recuperar"
               className="ml-auto text-sm underline-offset-4 hover:underline"
             >
               ¿Olvidaste tu contraseña?

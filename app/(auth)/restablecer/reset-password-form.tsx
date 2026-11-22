@@ -49,7 +49,7 @@ export function ResetPasswordForm() {
             Guardar contraseña
           </Button>
           <FieldDescription className="text-center">
-            <Link href="/iniciar-sesion">Volver a iniciar sesión</Link>
+            <Link href="/login">Volver a iniciar sesión</Link>
           </FieldDescription>
         </Field>
       </FieldGroup>

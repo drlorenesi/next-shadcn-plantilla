@@ -24,18 +24,23 @@ The goal is a general app template a developer can start from for either a publi
   - Compose with `render={<Link href=… />}`, never `asChild`.
   - A Base UI `Button` that renders a non-button needs `nativeButton={false}`. For links that look like buttons, prefer `<Link className={buttonVariants()}>`.
   - `cn` comes from the `cn` package (shadcn's). `@/lib/utils` re-exports it.
+- **Density: compact by default, comfortable on request.**
+  - `base-mira` was chosen on purpose. Apps built from this template are expected to have data-heavy screens: many fields and values on one route, especially on large viewports (e.g. an ERP-style item form with two columns of label/value rows plus a pricing panel). Compact is the default: `h-7` controls, `text-xs` text, `Field` gap-2, `FieldGroup` gap-4.
+  - Comfortable sizing (`<Card size="lg">`, `<Input size="lg">`, `<Button size="xl">`, see the local additions below) is opt-in, for sparse pages where first impression and mobile matter most: the auth forms, maybe landing pages. Don't make it the default, and don't use it on data-entry screens.
+  - For label/value forms, use `Field orientation="responsive"` (label beside the input on wide screens, stacked on mobile) or `"horizontal"`, not a hand-built table layout.
+  - Compact still works on mobile: 28px controls clear WCAG 2.5.8's 24px minimum target size, and inputs use 16px text below `md` so iOS doesn't zoom on focus.
 - Add components with `npx shadcn@latest add <name>`. To restyle one, edit its source in `components/ui/` (the shadcn skill rule: `className` is for layout only).
 - `next.config.ts` sends two neutral headers on every route (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`). `X-Frame-Options`/`frame-ancestors` is left out on purpose: whether the site can be embedded is each project's choice.
 - Local additions to shadcn sources. Re-adding a component overwrites them, so diff before accepting:
   - `button.tsx`: a `header` variant and an `icon-xl` size (site header controls), plus an `xl` size (h-9, text-sm).
   - `input.tsx`: 16px text below `md` (stops iOS Safari zooming on focus) and a `size="lg"` variant (h-9). This `size` replaces the native input attribute.
   - `card.tsx`: `size="lg"` (24px spacing, text-sm). Inside it, `label.tsx` and `field.tsx` scale up their text and gaps via `group-data-[size=lg]/card`.
-  - Together these give the auth forms login-01's new-york-v4 sizing while the rest of the site keeps base-mira's compact look. Auth forms use `<Card size="lg">`, `<Input size="lg">` and `<Button size="xl">`.
+  - These sizes match login-01's new-york-v4 sizing. See "Density" above for when to use them.
 
 ## Language: code in English, UI in Spanish
 - Developers work in English: component/function/variable names, files in `components/` and `lib/`, Next.js file conventions, comments.
 - End users see Spanish (neutral / Latin American, tú): all visible text, `metadata.title`, sr-only and `title` labels, and URLs. `<html lang="es">`.
-- Route folders are Spanish slugs without accents (`/componentes/boton`, `/pagina-larga`). `/docs` stays as is.
+- Route folders are Spanish slugs without accents (`/componentes/boton`, `/pagina-larga`). Deliberate English exceptions: `/docs`, and `/login`, which most Spanish-language sites use (often next to `/registro`). Keep auth slugs to one word: no site puts "contraseña" in a URL.
 - Files in `components/` are lowercase kebab-case (`logo.tsx`, not `Logo.tsx`). macOS hides casing mismatches, but Linux builds fail on them.
 - External links open in a new tab (`target="_blank" rel="noreferrer"`) with an sr-only "(se abre en una pestaña nueva)". See `ExternalLink` in `components/site-footer.tsx`.
 
@@ -51,7 +56,7 @@ The goal is a general app template a developer can start from for either a publi
 - `isActive(pathname, href, { exact })`: top-level links and dropdown triggers use prefix matching, and links inside a dropdown use `exact: true` (otherwise `/docs` stays lit on every Docs page).
 - Desktop: `components/main-nav.tsx` (NavigationMenu). Mobile: `components/mobile-nav.tsx` (Sheet with a Collapsible group per dropdown, chevron right → down).
 - `/prueba-error` is a test route for `app/(main)/error.tsx` (a button crashes the page on purpose). It is intentionally left out of `mainNav`.
-- Auth routes (`/iniciar-sesion`, `/registro`, `/recuperar-contrasena`, `/restablecer-contrasena`) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components and only `preventDefault()` for now (no validation or submission).
+- Auth routes (`/login`, `/registro`, `/recuperar` for the forgot-password email, `/restablecer` for setting a new password) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components and only `preventDefault()` for now (no validation or submission).
 - The header's logo + site name link is the only home link, so `mainNav` has no "Inicio" item.
 - `components/logo.tsx` must stay an inline SVG (not `<img>`) so it inherits `currentColor` and follows the theme. Next to visible text, pass `aria-hidden`.
 - The navbar color is the `--header` token in `app/globals.css` (`bg-header`), with light and dark values. Change it there, not on the component.
@@ -82,6 +87,7 @@ Plantilla is an **installable** PWA with no service worker: Chromium no longer r
 Remove each item here once it's done.
 - **`loading.tsx`:** deliberately not added. Add it per section once a page fetches data, not at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
+- **Wide layouts for data screens:** `container-wrapper` caps content at `max-w-7xl` (1280px). Data-heavy routes will likely want a full-width or wider variant (e.g. a `container-wrapper-wide` utility or a layout per route group). Decide when the first real data screen is built, not before.
 - **Prettier cleanup:** 10 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
 
 ## Verifying changes
