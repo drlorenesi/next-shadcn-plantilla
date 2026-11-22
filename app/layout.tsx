@@ -3,6 +3,7 @@ import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
@@ -55,7 +56,14 @@ export default function RootLayout({
       <body>
         {/* The only root layout. Each route group adds its own frame:
             app/(main)/layout.tsx (site shell) and app/(auth)/layout.tsx. */}
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          {/* Here rather than per group, so a toast survives navigating
+              between groups (e.g. a redirect after signing in). 4 s instead
+              of Base UI's 5 s default; timers pause on hover, focus, and
+              while the window is out of focus. */}
+          <Toaster timeout={4000} />
+        </ThemeProvider>
       </body>
     </html>
   )

@@ -34,8 +34,18 @@ The goal is a general app template a developer can start from for either a publi
 - Local additions to shadcn sources. Re-adding a component overwrites them, so diff before accepting:
   - `button.tsx`: a `header` variant and an `icon-xl` size (site header controls), plus an `xl` size (h-9, text-sm).
   - `input.tsx`: 16px text below `md` (stops iOS Safari zooming on focus) and a `size="lg"` variant (h-9). This `size` replaces the native input attribute.
-  - `card.tsx`: `size="lg"` (24px spacing, text-sm). Inside it, `label.tsx` and `field.tsx` scale up their text and gaps via `group-data-[size=lg]/card`.
+  - `card.tsx`: `size="lg"` (24px spacing, text-sm). Inside it, `label.tsx` and `field.tsx` scale up their text and gaps via `group-data-[size=lg]/card` (`FieldError` included).
+  - `toast.tsx`: Spanish `aria-label`s on the close button ("Cerrar notificación") and the viewport ("Notificaciones"); the success icon uses `text-success`. Adding it also asks for `button`: decline that overwrite.
   - These sizes match login-01's new-york-v4 sizing. See "Density" above for when to use them.
+
+## Forms
+- React Hook Form + Zod (`zodResolver`), rendered with shadcn's `Field` components and RHF's `Controller`, following ui.shadcn.com/docs/forms/react-hook-form. The `base-mira` registry has no `Form` wrapper (`shadcn add form` adds nothing), so don't add one. `/login` is the reference implementation.
+- The schema lives in its own colocated `schema.ts`, not in the `"use client"` form, so a server action can import it and re-validate.
+- Error messages are Spanish, written per field in the schema. Put the required check before the format check (`.min(1, …).pipe(z.email(…))`) so an empty field says "Ingresa…" rather than "no válido".
+- `<form noValidate>`: Zod owns validation, so the browser's own bubbles don't show. Keep `type="email"`, `autoComplete`, etc. for keyboards and password managers.
+- Per field: `data-invalid` on `Field`, and `aria-invalid` plus `aria-describedby` pointing at the `FieldError`'s `id` on the input. Render `FieldError` only when invalid.
+- Feedback: field errors stay inline (`FieldError`). The submit outcome (success, or a server error with no field) uses `toast.add({ type, title, description })` from `@/components/ui/toast`, which is Base UI's toast. Not Sonner: shadcn uses Sonner for its Radix/React Aria styles. `<Toaster timeout={4000} />` is mounted once in `app/layout.tsx`, so a toast survives navigating between route groups. 4 s is the default; pass `timeout` per toast for longer ones (or `0` when it needs action). Don't show a toast for validation errors (it would repeat the inline ones).
+- `data-invalid` turns everything inside the `Field` red. Elements that aren't part of the error (like the "¿Olvidaste tu contraseña?" link) need `text-foreground`.
 
 ## Language: code in English, UI in Spanish
 - Developers work in English: component/function/variable names, files in `components/` and `lib/`, Next.js file conventions, comments.
@@ -56,9 +66,10 @@ The goal is a general app template a developer can start from for either a publi
 - `isActive(pathname, href, { exact })`: top-level links and dropdown triggers use prefix matching, and links inside a dropdown use `exact: true` (otherwise `/docs` stays lit on every Docs page).
 - Desktop: `components/main-nav.tsx` (NavigationMenu). Mobile: `components/mobile-nav.tsx` (Sheet with a Collapsible group per dropdown, chevron right → down).
 - `/prueba-error` is a test route for `app/(main)/error.tsx` (a button crashes the page on purpose). It is intentionally left out of `mainNav`.
-- Auth routes (`/login`, `/registro`, `/recuperar` for the forgot-password email, `/restablecer` for setting a new password) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components and only `preventDefault()` for now (no validation or submission).
+- Auth routes (`/login`, `/registro`, `/recuperar` for the forgot-password email, `/restablecer` for setting a new password) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components. `/login` is validated (see Forms); the others only `preventDefault()` for now. None submit anywhere yet.
 - The header's logo + site name link is the only home link, so `mainNav` has no "Inicio" item.
 - `components/logo.tsx` must stay an inline SVG (not `<img>`) so it inherits `currentColor` and follows the theme. Next to visible text, pass `aria-hidden`.
+- `--success` (light/dark, in `app/globals.css`) is a project token shadcn doesn't ship, for success states (`text-success`). Use it instead of raw greens. The light value is close to the 3:1 minimum on white, so check contrast if it changes.
 - The navbar color is the `--header` token in `app/globals.css` (`bg-header`), with light and dark values. Change it there, not on the component.
 - On mobile, the menu trigger sits at the far right (after the theme toggle) and the Sheet opens from the right.
 - The Sheet header (`box-content h-14 border-b`) mirrors `SiteHeader`'s `h-14` row + `border-b`, so the two dividers line up. Change them together.

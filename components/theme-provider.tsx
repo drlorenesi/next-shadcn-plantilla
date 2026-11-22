@@ -47,11 +47,13 @@ function ThemeHotkey() {
         return
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      if (isTypingTarget(event.target)) {
         return
       }
 
-      if (isTypingTarget(event.target)) {
+      // No string methods on event.key: browser autofill dispatches keydown
+      // events whose key is undefined despite the KeyboardEvent type.
+      if (event.key !== "d" && event.key !== "D") {
         return
       }
 
