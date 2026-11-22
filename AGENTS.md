@@ -31,12 +31,13 @@ The goal is a general app template a developer can start from for either a publi
   - For label/value forms, use `Field orientation="responsive"` (label beside the input on wide screens, stacked on mobile) or `"horizontal"`, not a hand-built table layout.
   - Compact still works on mobile: 28px controls clear WCAG 2.5.8's 24px minimum target size, and inputs use 16px text below `md` so iOS doesn't zoom on focus.
 - Add components with `npx shadcn@latest add <name>`. To restyle one, edit its source in `components/ui/` (the shadcn skill rule: `className` is for layout only).
-- `next.config.ts` sends two neutral headers on every route (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`). `X-Frame-Options`/`frame-ancestors` is left out on purpose: whether the site can be embedded is each project's choice.
+- `next.config.ts` sends two neutral headers on every route (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`) and sets `poweredByHeader: false` (no `X-Powered-By`). `X-Frame-Options`/`frame-ancestors` is left out on purpose: whether the site can be embedded is each project's choice.
 - Local additions to shadcn sources. Re-adding a component overwrites them, so diff before accepting:
   - `button.tsx`: a `header` variant and an `icon-xl` size (site header controls), plus an `xl` size (h-9, text-sm).
   - `input.tsx`: 16px text below `md` (stops iOS Safari zooming on focus) and a `size="lg"` variant (h-9). This `size` replaces the native input attribute.
   - `card.tsx`: `size="lg"` (24px spacing, text-sm). Inside it, `label.tsx` and `field.tsx` scale up their text and gaps via `group-data-[size=lg]/card` (`FieldError` included).
   - `textarea.tsx`: 16px text below `md`, like `input.tsx`.
+  - `spinner.tsx`: Spanish `aria-label` ("Cargando"). Next to visible text that already says what's happening, pass `aria-hidden`.
   - `toast.tsx`: Spanish `aria-label`s on the close button ("Cerrar notificación") and the viewport ("Notificaciones"); the success icon uses `text-success`. Adding it also asks for `button`: decline that overwrite.
   - These sizes match login-01's new-york-v4 sizing. See "Density" above for when to use them.
 
@@ -83,7 +84,7 @@ The goal is a general app template a developer can start from for either a publi
 - `isActive(pathname, href, { exact })`: top-level links and dropdown triggers use prefix matching, and links inside a dropdown use `exact: true` (otherwise `/docs` stays lit on every Docs page).
 - Desktop: `components/main-nav.tsx` (NavigationMenu). Mobile: `components/mobile-nav.tsx` (Sheet with a Collapsible group per dropdown, chevron right → down).
 - `/prueba-error` is a test route for `app/(main)/error.tsx` (a button crashes the page on purpose). It is intentionally left out of `mainNav`.
-- Auth routes (`/login`, `/registro`, `/recuperar` for the forgot-password email, `/restablecer` for setting a new password) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components. All four are validated in the browser (see Forms) and none submit anywhere yet: each `onSubmit` shows a placeholder toast and documents the auth-library call that replaces it (see the auth exception under Forms). `/recuperar`'s real message must read the same whether or not the account exists, so the form can't be used to discover accounts. `/restablecer` will need the reset token from the emailed link (`?token=…`), read in its `page.tsx`.
+- Auth routes (`/login`, `/registro`, `/recuperar` for the forgot-password email, `/restablecer` for setting a new password) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components. All four are validated in the browser (see Forms) and none submit anywhere yet: each `onSubmit` shows a placeholder toast and documents the auth-library call that replaces it (see the auth exception under Forms). Don't let them reveal which accounts exist: `/login` failures show one generic message ("Correo o contraseña incorrectos."), and `/recuperar`'s confirmation reads the same whether or not the account exists. `/restablecer` will need the reset token from the emailed link (`?token=…`), read in its `page.tsx`.
 - The header's logo + site name link is the only home link, so `mainNav` has no "Inicio" item.
 - `components/logo.tsx` must stay an inline SVG (not `<img>`) so it inherits `currentColor` and follows the theme. Next to visible text, pass `aria-hidden`.
 - `--success` (light/dark, in `app/globals.css`) is a project token shadcn doesn't ship, for success states (`text-success`). Use it instead of raw greens. The light value is close to the 3:1 minimum on white, so check contrast if it changes.
@@ -120,7 +121,7 @@ Remove each item here once it's done.
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
 - **Wide layouts for data screens:** `container-wrapper` caps content at `max-w-7xl` (1280px). Data-heavy routes will likely want a full-width or wider variant (e.g. a `container-wrapper-wide` utility or a layout per route group). Decide when the first real data screen is built, not before.
 - **Contact form delivery:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Each project adds its email provider (or storage) and spam protection (rate limit, honeypot or captcha) there.
-- **Prettier cleanup:** 10 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
+- **Prettier cleanup:** 7 files under `app/`, `components/` and `lib/` fail `prettier --check`. Fix them in a dedicated formatting-only commit.
 
 ## Verifying changes
 

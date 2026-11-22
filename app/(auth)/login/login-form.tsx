@@ -28,6 +28,9 @@ export function LoginForm() {
   // the toast is for the submit outcome. Auth forms submit through the auth
   // library's client (e.g. Better Auth's authClient.signIn.email), whose API
   // validates again on the server; replace this placeholder with that call.
+  // On failure, show one generic message ("Correo o contraseña
+  // incorrectos."), never which of the two was wrong, so the form can't be
+  // used to discover accounts.
   function onSubmit(values: LoginValues) {
     void values
     toast.add({

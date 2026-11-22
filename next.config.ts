@@ -10,6 +10,8 @@ const allowedDevOrigins = process.env.ALLOWED_DEV_ORIGINS?.split(",")
 
 const nextConfig: NextConfig = {
   allowedDevOrigins,
+  // Don't advertise the framework (drops `X-Powered-By: Next.js`).
+  poweredByHeader: false,
   async headers() {
     return [
       {

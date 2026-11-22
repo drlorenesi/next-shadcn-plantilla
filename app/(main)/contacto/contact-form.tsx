@@ -12,6 +12,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 
@@ -124,6 +125,9 @@ export function ContactForm() {
         )}
         <Field orientation="horizontal">
           <Button type="submit" disabled={action.isPending}>
+            {action.isPending && (
+              <Spinner data-icon="inline-start" aria-hidden="true" />
+            )}
             {action.isPending ? "Enviando…" : "Enviar"}
           </Button>
         </Field>

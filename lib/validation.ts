@@ -10,11 +10,13 @@ export const nameSchema = z
   .max(100, { error: "Usa como máximo 100 caracteres." })
 
 // Required check first, then the format check, so an empty field says
-// "Ingresa…" rather than "no válido".
+// "Ingresa…" rather than "no válido". 254 is the longest valid address
+// (RFC 5321); the cap also bounds what the server will accept and parse.
 export const emailSchema = z
   .string()
   .trim()
   .min(1, { error: "Ingresa tu correo electrónico." })
+  .max(254, { error: "Usa como máximo 254 caracteres." })
   .pipe(z.email({ error: "Ingresa un correo electrónico válido." }))
 
 // Length rules only, no required character classes (NIST SP 800-63B favors

@@ -9,8 +9,9 @@ import { createSafeActionClient } from "next-safe-action"
 // `export const authActionClient = actionClient.use(async ({ next }) => { …session check… })`.
 export const actionClient = createSafeActionClient({
   // Unexpected errors never reach the browser as-is: log them here and send a
-  // generic Spanish message. Use `returnValidationErrors` for expected,
-  // field-level failures instead of throwing.
+  // generic Spanish message. Expected failures don't throw: use
+  // `returnValidationErrors` (field or form level) or `returnServerError`
+  // (business errors with your own message). See AGENTS.md, Forms.
   handleServerError(error) {
     console.error("Action error:", error)
     return "Algo salió mal. Inténtalo de nuevo."
