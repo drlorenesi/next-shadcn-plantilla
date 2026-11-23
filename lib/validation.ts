@@ -1,5 +1,13 @@
 import { z } from "zod"
 
+import {
+  MIN_DATE,
+  endOfYearISO,
+  formatDisplayDate,
+  isISODate,
+  todayISO,
+} from "@/lib/dates"
+
 // Field schemas shared by several forms. Plain module (no "use client"), so
 // Server Actions can import it too. Messages are Spanish (user-facing).
 
@@ -52,3 +60,48 @@ export const passwordsMatchError = {
   error: "Las contraseñas no coinciden.",
   path: ["confirmPassword"],
 }
+
+// A calendar date as "YYYY-MM-DD" (see lib/dates.ts). The date field turns
+// typed DD/MM/YYYY into this form, and keeps unparseable text as is so the
+// format error below can show. Checks run in order and stop at the first
+// failure: required → real date → not before 2000 → not after this year.
+function dateSchema(requiredError: string) {
+  return z
+    .string()
+    .trim()
+    .min(1, { error: requiredError })
+    .pipe(
+      z
+        .string()
+        .refine(isISODate, {
+          error: "Ingresa una fecha válida (DD/MM/AAAA).",
+          abort: true,
+        })
+        .refine((value) => value >= MIN_DATE, {
+          error: `La fecha no puede ser anterior al ${formatDisplayDate(MIN_DATE)}.`,
+          abort: true,
+        })
+        // The upper bound moves with the calendar, so it's read on each check.
+        .refine((value) => value <= endOfYearISO(todayISO()), {
+          error: () =>
+            `La fecha no puede ser posterior al ${formatDisplayDate(endOfYearISO(todayISO()))}.`,
+        })
+    )
+}
+
+// Report filters. Field names are the URL's search params (Spanish, since
+// people see them): /reportes/…?inicio=2026-11-01&fin=2026-11-22.
+// Runs in the form for instant feedback and again on the server when the
+// page reads the URL.
+export const dateRangeSchema = z
+  .object({
+    inicio: dateSchema("Ingresa la fecha de inicio."),
+    fin: dateSchema("Ingresa la fecha de fin."),
+  })
+  // ISO strings compare correctly as text. Reported under "fin".
+  .refine((range) => range.inicio <= range.fin, {
+    error: "La fecha de fin no puede ser anterior a la de inicio.",
+    path: ["fin"],
+  })
+
+export type DateRange = z.infer<typeof dateRangeSchema>

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "autoservicio",
+    "name": "Autoservicio",
+    "dailySales": 78000,
+    "discountRate": 0.012,
+    "returnRate": 0
+  },
+  {
+    "id": "exportacion",
+    "name": "Exportación",
+    "dailySales": 8200,
+    "discountRate": 0.08,
+    "returnRate": 0
+  },
+  {
+    "id": "industrial",
+    "name": "Industrial",
+    "dailySales": 11500,
+    "discountRate": 0,
+    "returnRate": 0
+  },
+  {
+    "id": "mayoreo-central",
+    "name": "Mayoreo Central",
+    "dailySales": 76000,
+    "discountRate": 0.03,
+    "returnRate": 0.012
+  },
+  {
+    "id": "mayoreo-norte",
+    "name": "Mayoreo Norte",
+    "dailySales": 55000,
+    "discountRate": 0.035,
+    "returnRate": 0.003
+  },
+  {
+    "id": "mayoreo-sur",
+    "name": "Mayoreo Sur",
+    "dailySales": 64000,
+    "discountRate": 0.018,
+    "returnRate": 0.004
+  },
+  {
+    "id": "mercadeo",
+    "name": "Mercadeo",
+    "dailySales": 900,
+    "discountRate": 0,
+    "returnRate": 0
+  },
+  {
+    "id": "ruteo-central",
+    "name": "Ruteo Central",
+    "dailySales": 80000,
+    "discountRate": 0,
+    "returnRate": 0.0003
+  },
+  {
+    "id": "ruteo-norte",
+    "name": "Ruteo Norte",
+    "dailySales": 2000,
+    "discountRate": 0,
+    "returnRate": 0
+  },
+  {
+    "id": "ruteo-sur",
+    "name": "Ruteo Sur",
+    "dailySales": 1600,
+    "discountRate": 0,
+    "returnRate": 0
+  },
+  {
+    "id": "tienda-propia",
+    "name": "Tienda propia",
+    "dailySales": 5700,
+    "discountRate": 0,
+    "returnRate": 0
+  },
+  {
+    "id": "venta-directa",
+    "name": "Venta directa",
+    "dailySales": 11800,
+    "discountRate": 0,
+    "returnRate": 0
+  }
+]

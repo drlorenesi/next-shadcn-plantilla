@@ -41,6 +41,21 @@ export const mainNav: NavItem[] = [
       },
     ],
   },
+  {
+    title: "Reportes",
+    items: [
+      {
+        title: "Ventas por canal",
+        href: "/reportes/ventas-por-canal",
+        description: "Ventas, notas de crédito y total neto por canal.",
+      },
+      {
+        title: "Ventas por producto",
+        href: "/reportes/ventas-por-producto",
+        description: "Unidades, venta y utilidad de cada producto.",
+      },
+    ],
+  },
   { title: "Bloques", href: "/bloques" },
   { title: "Página larga", href: "/pagina-larga" },
   { title: "Contacto", href: "/contacto" },

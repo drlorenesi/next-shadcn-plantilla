@@ -39,6 +39,7 @@ The goal is a general app template a developer can start from for either a publi
   - `textarea.tsx`: 16px text below `md`, like `input.tsx`.
   - `spinner.tsx`: Spanish `aria-label` ("Cargando"). Next to visible text that already says what's happening, pass `aria-hidden`.
   - `toast.tsx`: Spanish `aria-label`s on the close button ("Cerrar notificación") and the viewport ("Notificaciones"); the success icon uses `text-success`. Adding it also asks for `button`: decline that overwrite.
+  - `input-group.tsx`: `InputGroupInput` takes our `Input`'s props (`React.ComponentProps<typeof Input>`), since our `size` is a variant, not the native attribute. Adding `input-group` (or anything that depends on it) also asks for `button`, `input` and `textarea`: decline those overwrites.
   - These sizes match login-01's new-york-v4 sizing. See "Density" above for when to use them.
 
 ## Forms
@@ -55,6 +56,7 @@ The goal is a general app template a developer can start from for either a publi
   - Protected actions: once a project has auth, add an `authActionClient = actionClient.use(…)` with a session check in `lib/safe-action.ts`.
 - Auth forms are the exception: they submit through the auth library's client (Better Auth is the suggested choice; it isn't installed, since the template doesn't impose auth or a database), and the library's own API route validates on the server. They still use RHF + Zod for feedback. `/login` shows the browser half, and its `onSubmit` is the place a project fills in.
 - Every `<form>` gets `method="post"`. RHF submits with JavaScript, so a submit before hydration falls back to the browser default, a `GET` with every field (password included) in the URL. With `method="post"` the fallback posts to the page, which just re-renders. Full JavaScript-free submission (progressive enhancement) would need a different library (e.g. Conform); that's a per-project choice.
+  - Exception: report filter forms (`components/report-filters.tsx`) use `method="get"`, because their result *is* a URL (`?inicio=…&fin=…`) and nothing in them is sensitive. Hidden inputs carry the ISO values, so a pre-hydration submit lands on the same URL.
 - Error messages are Spanish, written in the schema. Field rules used by more than one form live in `lib/validation.ts` (`nameSchema`, `emailSchema`, `newPasswordSchema`, `confirmPasswordSchema`, `passwordsMatch`): reuse them, and add a rule there once a second form needs it. It's a plain module, so Server Actions can import it. Put the required check before the format check (`.min(1, …).pipe(z.email(…))`) so an empty field says "Ingresa…" rather than "no válido".
 - `<form noValidate>`: Zod owns validation, so the browser's own bubbles don't show. Keep `type="email"`, `autoComplete`, etc. for keyboards and password managers.
 - Per field: `data-invalid` on `Field`, and `aria-invalid` plus `aria-describedby` pointing at the `FieldError`'s `id` on the input. Render `FieldError` only when invalid.
@@ -62,6 +64,23 @@ The goal is a general app template a developer can start from for either a publi
 - Passwords: length only, 8–128 (`PASSWORD_MIN`/`PASSWORD_MAX` in `lib/validation.ts`, matching Better Auth's defaults), no required character classes (NIST SP 800-63B). Don't trim them. On new-password fields, show the rule up front as a `FieldDescription` and swap it for the `FieldError` when invalid. Login only checks presence.
 - Confirm-password: `z.object({ …, password: newPasswordSchema, confirmPassword: confirmPasswordSchema }).refine(passwordsMatch, passwordsMatchError)`. The error shows under the confirmation, and it's skipped while that field is empty. Give the password `Controller` `rules={{ deps: ["confirmPassword"] }}` so editing either field re-checks the match (after the first submit). `/registro` and `/restablecer` use it.
 - `data-invalid` turns everything inside the `Field` red. Elements that aren't part of the error (like the "¿Olvidaste tu contraseña?" link) need `text-foreground`.
+
+## Data screens (reports)
+
+`/reportes/ventas-por-canal` and `/reportes/ventas-por-producto` are the reference: a date-range form, then KPIs, a chart and a data table, on dummy data.
+
+- **The range lives in the URL** (`?inicio=2026-11-01&fin=2026-11-22`), not in a Server Action. The page reads `searchParams`, validates it with `dateRangeSchema` (`lib/reports/params.ts`), and renders the results in an async Server Component inside `<Suspense key={range}>` with `ReportSkeleton` as fallback. No params → form plus an empty state; an invalid URL → an inline message (expected error, not `error.tsx`). The Next.js docs reserve Server Actions for mutations (they run one at a time), and the URL makes reports linkable, refreshable and back-button friendly.
+- `components/report-page.tsx` is the shared frame (title, `ReportFilters`, empty/invalid/results). A new report is a `page.tsx` that passes it a `(range) => <Results range={range} />` render prop, plus its `results.tsx`, chart and table, colocated like `/contacto`.
+- **Don't re-key `ReportFilters` (or any client form) from server props to reset it on navigation.** Changing its `key` during the router transition left stale copies mounted (two or three filter cards on the page). It syncs to the URL with `form.reset` in an effect instead.
+- **Dates are `YYYY-MM-DD` strings** in form state, the URL and the data layer (`lib/dates.ts`). They become `Date` only inside the calendar and show as DD/MM/YYYY. "Today" uses `APP_TIME_ZONE` (`America/Guatemala`), not the server's zone. Limits: 01/01/2000 to 31/12 of the current year, in `dateRangeSchema` (`lib/validation.ts`), which runs in the form and on the server.
+- `DateField` (`components/date-field.tsx`): typed DD/MM/YYYY (also `D/M/YYYY`, `-`/`.` separators and `DDMMYYYY`, since the iOS numeric keypad has no "/") plus a Spanish calendar popover (month/year dropdowns, weeks starting Sunday). Its value is an ISO string, or the raw text when it doesn't parse so the schema can report it.
+- **Data seam:** `lib/reports/queries.ts` (`server-only`) generates deterministic numbers from `lib/reports/data/*.json` with a simulated delay. A real project replaces only those function bodies with database queries and keeps the signatures (`DateRange` in, `ReportResult<Row>` out).
+- **Formatting:** `lib/format.ts` (`APP_LOCALE` `es-GT`, `APP_CURRENCY` `GTQ`). Tables show amounts without the currency symbol (the header or description names it); KPIs and chart labels use `formatMoney` / `formatMoneyCompact`.
+- **Tables:** `components/data-table/` wraps TanStack Table **v9** (`tableFeatures`, `useTable`, `table.FlexRender`; the v8 `get*RowModel` options are gone). Columns come from `createDataTableColumnHelper<Row>()` and set `meta.label` (header and export name) and `meta.align: "right"` for numbers. A column's `footer` fills the totals row (`sumFiltered` sums the rows that pass the search). Built in: accent-insensitive search, sorting, 15/25/50/all rows, pagination, and CSV (UTF-8 BOM, raw numbers) / clipboard (TSV) export of every filtered row. Column definitions hold functions, so they live in a `"use client"` file next to the table.
+  - The CSV uses a comma separator and "." decimals, which Excel reads correctly where the decimal mark is "." (Guatemala, Mexico, the US). Where it's "," (e.g. Spain, Argentina, Colombia), Excel expects ";", so change the separator in `lib/csv.ts` if a project targets those locales.
+  - "Copiar" uses `navigator.clipboard`, which only works on HTTPS or `localhost`. When testing from a phone over the LAN IP (`ALLOWED_DEV_ORIGINS`) it shows the "No se pudo copiar" toast; that's expected, not a bug.
+- **Charts:** shadcn `chart` (Recharts 3). `--chart-1`…`--chart-8` in `app/globals.css` are a categorical palette in fixed order, validated for color-blind separation with separate light and dark steps. Three light steps are under 3:1 on white, so every chart keeps a legend or labels and its table next to it. More than 8 categories fold into "Otros" (the channel donut shows the top 7). Text in charts uses text tokens, never the series color.
+- `hooks/use-media-query.ts` is for details that may change after load (chart axis width), never for whole layouts (CSS breakpoints).
 
 ## Language: code in English, UI in Spanish
 
@@ -117,9 +136,9 @@ Plantilla is an **installable** PWA with no service worker: Chromium no longer r
 
 Remove each item here once it's done.
 
-- **`loading.tsx`:** deliberately not added. Add it per section once a page fetches data, not at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
+- **`loading.tsx`:** deliberately not added, even now that the reports fetch data. They stream through an explicit `<Suspense>` around the results instead, so the title and form render immediately and stay usable. Add `loading.tsx` per section only where a whole page should show a fallback, never at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
-- **Wide layouts for data screens:** `container-wrapper` caps content at `max-w-7xl` (1280px). Data-heavy routes will likely want a full-width or wider variant (e.g. a `container-wrapper-wide` utility or a layout per route group). Decide when the first real data screen is built, not before.
+- **Wide layouts for data screens:** `container-wrapper` caps content at `max-w-7xl` (1280px). Both example reports fit it (wide tables scroll horizontally inside their card). Revisit with the first real screen that needs more width (e.g. a `container-wrapper-wide` utility or a layout per route group).
 - **Contact form delivery:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Each project adds its email provider (or storage) and spam protection (rate limit, honeypot or captcha) there.
 
 ## Verifying changes
