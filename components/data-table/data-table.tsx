@@ -218,7 +218,7 @@ export function DataTable<TData extends RowData>({
         </div>
       </div>
 
-      <div className="rounded-lg ring-1 ring-foreground/10">
+      <div className="overflow-hidden rounded-lg ring-1 ring-foreground/10">
         <Table aria-label={label}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -358,7 +358,8 @@ function SortableHead<TData extends RowData>({
         variant="ghost"
         size="sm"
         className={cn(
-          "font-medium",
+          // Ghost's hover is bg-muted, invisible on the bg-muted header band.
+          "font-semibold hover:bg-foreground/5 dark:hover:bg-foreground/10",
           right ? "-mr-2 flex-row-reverse" : "-ml-2"
         )}
         onClick={column.getToggleSortingHandler()}
