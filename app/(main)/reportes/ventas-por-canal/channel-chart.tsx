@@ -12,21 +12,27 @@ import { formatMoney, formatMoneyCompact, formatPercent } from "@/lib/format"
 import type { ChannelSalesRow } from "@/lib/reports/types"
 
 /**
- * Slice colors, largest first. Skips the palette's green and red (they read
- * as good/bad) and adds plum; the sequence, plus gray "Otros" and wrapping
- * back to blue, is validated in both modes (see app/globals.css).
+ * The channels that always get their own slice, each with a fixed color and
+ * place: a channel keeps its color whatever the range, so people who read
+ * this every day can rely on it. Every other channel folds into a gray
+ * "Otros", always last. Choose them by long-run volume (a business choice;
+ * keep 7 at most).
+ *
+ * Colors skip the palette's green and red (they read as good/bad) and add
+ * plum. Slices are drawn in this order, never re-sorted by size, so
+ * neighbors are always this validated sequence (plus "Otros", wrapping back
+ * to the first); see app/globals.css. If a channel has no sales in a range,
+ * its slice disappears and its two neighbors touch.
  */
-const SLICE_COLORS = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-  "var(--chart-7)",
-  "var(--chart-plum)",
+const FEATURED_CHANNELS = [
+  { id: "ruteo-central", color: "var(--chart-1)" },
+  { id: "autoservicio", color: "var(--chart-2)" },
+  { id: "mayoreo-central", color: "var(--chart-3)" },
+  { id: "mayoreo-sur", color: "var(--chart-4)" },
+  { id: "mayoreo-norte", color: "var(--chart-5)" },
+  { id: "venta-directa", color: "var(--chart-7)" },
+  { id: "industrial", color: "var(--chart-plum)" },
 ]
-/** Slices beyond this many fold into a gray "Otros". */
-const MAX_SLICES = SLICE_COLORS.length
 
 type Slice = {
   key: string
@@ -38,23 +44,19 @@ type Slice = {
   color: string
 }
 
-// Largest first; the long tail (often fractions of a percent, unreadable as
-// slivers) becomes one "Otros" slice. The table below still lists every
-// channel.
+// Featured channels in their fixed order, then "Otros" with the rest
+// (often fractions of a percent, unreadable as slivers). The table below
+// still lists every channel.
 function toSlices(rows: ChannelSalesRow[]) {
-  const positive = rows
-    .filter((row) => row.net > 0)
-    .sort((a, b) => b.net - a.net)
+  const positive = rows.filter((row) => row.net > 0)
   const total = positive.reduce((sum, row) => sum + row.net, 0)
-  const fold = positive.length > MAX_SLICES
-  const shown = fold ? positive.slice(0, MAX_SLICES) : positive
-  const rest = fold ? positive.slice(MAX_SLICES) : []
+  const featured = new Set(FEATURED_CHANNELS.map((channel) => channel.id))
+  const rest = positive.filter((row) => !featured.has(row.id))
 
-  const entries = shown.map((row, i) => ({
-    name: row.channel,
-    value: row.net,
-    color: SLICE_COLORS[i],
-  }))
+  const entries = FEATURED_CHANNELS.flatMap(({ id, color }) => {
+    const row = positive.find((r) => r.id === id)
+    return row ? [{ name: row.channel, value: row.net, color }] : []
+  })
   if (rest.length) {
     entries.push({
       name: `Otros (${rest.length})`,

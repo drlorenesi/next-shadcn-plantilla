@@ -16,10 +16,10 @@ export function SiteHeader() {
           <Logo size={20} aria-hidden />
           Plantilla
         </Link>
-        <MainNav className="hidden md:flex" />
+        <MainNav className="hidden lg:flex" />
         <div className="ml-auto flex items-center gap-2">
           <ModeToggle />
-          <MobileNav className="md:hidden" />
+          <MobileNav className="lg:hidden" />
         </div>
       </div>
     </header>
