@@ -1,4 +1,4 @@
-import { ReportPeriod, StatGrid } from "@/components/report-summary"
+import { ReportSummary } from "@/components/report-summary"
 import {
   Card,
   CardContent,
@@ -23,9 +23,10 @@ export async function ProductResults({ range }: { range: DateRange }) {
   const units = sum((row) => row.units)
 
   return (
-    <div className="flex flex-col gap-4">
-      <ReportPeriod range={range} generatedAt={generatedAt} />
-      <StatGrid
+    <>
+      <ReportSummary
+        range={range}
+        generatedAt={generatedAt}
         stats={[
           { label: "Venta total sin IVA", value: formatMoney(sales) },
           { label: "Utilidad", value: formatMoney(profit) },
@@ -36,7 +37,7 @@ export async function ProductResults({ range }: { range: DateRange }) {
           { label: "Unidades vendidas", value: formatInteger(units) },
         ]}
       />
-      <Card>
+      <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Los 10 productos más vendidos</CardTitle>
           <CardDescription>Por venta total sin IVA</CardDescription>
@@ -45,7 +46,7 @@ export async function ProductResults({ range }: { range: DateRange }) {
           <ProductChart rows={rows} />
         </CardContent>
       </Card>
-      <Card>
+      <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Detalle por producto</CardTitle>
           <CardDescription>
@@ -56,6 +57,6 @@ export async function ProductResults({ range }: { range: DateRange }) {
           <ProductTable rows={rows} range={range} />
         </CardContent>
       </Card>
-    </div>
+    </>
   )
 }

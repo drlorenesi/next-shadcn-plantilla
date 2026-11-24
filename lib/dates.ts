@@ -70,6 +70,16 @@ export function addDaysISO(iso: string, days: number) {
   return formatISODate(date)
 }
 
+/** Days from `start` to `end`, both included (same day = 1). */
+export function daysInRangeISO(start: string, end: string) {
+  const utc = (iso: string) => {
+    const [year, month, day] = iso.split("-").map(Number)
+    return Date.UTC(year, month - 1, day)
+  }
+  // UTC midnights: no DST hour can shift the division.
+  return Math.round((utc(end) - utc(start)) / 86_400_000) + 1
+}
+
 /** First and last day of the month before the one containing `iso`. */
 export function previousMonthISO(iso: string) {
   const [year, month] = iso.split("-").map(Number)
@@ -112,5 +122,7 @@ export function formatDateTime(isoInstant: string) {
     timeZone: APP_TIME_ZONE,
     dateStyle: "full",
     timeStyle: "short",
+    // 24-hour clock whatever the locale's default (shown with "hrs").
+    hourCycle: "h23",
   }).format(new Date(isoInstant))
 }

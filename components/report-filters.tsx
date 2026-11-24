@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Field,
+  FieldContent,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -107,7 +108,7 @@ export function ReportFilters({
   }
 
   return (
-    <Card className="max-w-xl">
+    <Card className="w-full max-w-sm self-start">
       <CardContent>
         {/* method="get" (not the usual post, see AGENTS.md › Forms): the
             result *is* a URL with the range, and nothing here is sensitive.
@@ -117,13 +118,20 @@ export function ReportFilters({
           <input type="hidden" name="inicio" value={inicio} />
           <input type="hidden" name="fin" value={fin} />
           <FieldGroup>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Controller
-                name="inicio"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="inicio">Inicio</FieldLabel>
+            <Controller
+              name="inicio"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field
+                  orientation="horizontal"
+                  data-invalid={fieldState.invalid}
+                >
+                  {/* h-7 matches the input, so the label stays centered on
+                      it when an error grows the content below. */}
+                  <FieldLabel htmlFor="inicio" className="h-7">
+                    Inicio
+                  </FieldLabel>
+                  <FieldContent className="w-3/5 flex-none">
                     <DateField
                       id="inicio"
                       ref={field.ref}
@@ -142,15 +150,24 @@ export function ReportFilters({
                         errors={[fieldState.error]}
                       />
                     )}
-                  </Field>
-                )}
-              />
-              <Controller
-                name="fin"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="fin">Fin</FieldLabel>
+                  </FieldContent>
+                </Field>
+              )}
+            />
+            <Controller
+              name="fin"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field
+                  orientation="horizontal"
+                  data-invalid={fieldState.invalid}
+                >
+                  {/* h-7 matches the input, so the label stays centered on
+                      it when an error grows the content below. */}
+                  <FieldLabel htmlFor="fin" className="h-7">
+                    Fin
+                  </FieldLabel>
+                  <FieldContent className="w-3/5 flex-none">
                     <DateField
                       id="fin"
                       ref={field.ref}
@@ -166,15 +183,15 @@ export function ReportFilters({
                     {fieldState.invalid && (
                       <FieldError id="fin-error" errors={[fieldState.error]} />
                     )}
-                  </Field>
-                )}
-              />
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  </FieldContent>
+                </Field>
+              )}
+            />
+            <div className="flex flex-col gap-3">
               <div
                 role="group"
                 aria-label="Periodos rápidos"
-                className="flex flex-wrap gap-1"
+                className="flex flex-wrap justify-center gap-1"
               >
                 {presets.map((preset) => (
                   <Button

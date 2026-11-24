@@ -1,4 +1,4 @@
-import { ReportPeriod, StatGrid } from "@/components/report-summary"
+import { ReportSummary } from "@/components/report-summary"
 import {
   Card,
   CardContent,
@@ -24,9 +24,10 @@ export async function ChannelResults({ range }: { range: DateRange }) {
   const activeChannels = rows.filter((row) => row.net > 0).length
 
   return (
-    <div className="flex flex-col gap-4">
-      <ReportPeriod range={range} generatedAt={generatedAt} />
-      <StatGrid
+    <>
+      <ReportSummary
+        range={range}
+        generatedAt={generatedAt}
         stats={[
           { label: "Ventas sin IVA", value: formatMoney(sales) },
           {
@@ -43,7 +44,7 @@ export async function ChannelResults({ range }: { range: DateRange }) {
           },
         ]}
       />
-      <Card>
+      <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Participación por canal</CardTitle>
           <CardDescription>Total neto sin IVA</CardDescription>
@@ -52,7 +53,7 @@ export async function ChannelResults({ range }: { range: DateRange }) {
           <ChannelChart rows={rows} />
         </CardContent>
       </Card>
-      <Card>
+      <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Detalle por canal</CardTitle>
           <CardDescription>Montos en quetzales, sin IVA</CardDescription>
@@ -61,6 +62,6 @@ export async function ChannelResults({ range }: { range: DateRange }) {
           <ChannelTable rows={rows} range={range} />
         </CardContent>
       </Card>
-    </div>
+    </>
   )
 }
