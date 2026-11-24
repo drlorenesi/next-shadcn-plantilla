@@ -24,6 +24,8 @@
     --color-chart-3: var(--chart-3);
     --color-chart-2: var(--chart-2);
     --color-chart-1: var(--chart-1);
+    --color-chart-other: var(--chart-other);
+    --color-chart-plum: var(--chart-plum);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -78,8 +80,9 @@
     /* Categorical chart palette, in fixed order (blue, orange, aqua, yellow,
        magenta, green, violet, red). Validated for color-blind separation;
        aqua, yellow and magenta are under 3:1 on white, so charts using them
-       need a legend/labels or the table next to them. A 9th series folds
-       into "Otros". Dark mode has its own steps below. */
+       need a legend/labels or the table next to them. Slot order is what
+       keeps it color-blind safe: don't reorder, take the first N. A 9th
+       series folds into "Otros". Dark mode has its own steps below. */
     --chart-1: #2a78d6;
     --chart-2: #eb6834;
     --chart-3: #1baf7a;
@@ -88,6 +91,27 @@
     --chart-6: #008300;
     --chart-7: #6250d6;
     --chart-8: #e34948;
+    /* Part-to-whole charts (donuts) skip green (6) and red (8), which read
+       as good/bad: they use slots 1-5, 7, then plum, then gray "Otros".
+       That exact sequence (wrapping back to slot 1) passes the validator
+       in both modes; plum is for this sequence only, not a 9th series. */
+    --chart-plum: #714074;
+    /* "Otros" (a folded tail): neutral gray, so the least important slice
+       recedes instead of borrowing a hue. */
+    --chart-other: #8e8e96;
+    /* Ordinal blue ramp (dataviz skill steps 250→700), 1 = least, 10 = most.
+       Ten steps are too close to tell apart (validator: adjacent ΔL ~0.05),
+       so never use it alone to encode a value people must read. */
+    --chart-seq-1: #86b6ef;
+    --chart-seq-2: #6da7ec;
+    --chart-seq-3: #5598e7;
+    --chart-seq-4: #3987e5;
+    --chart-seq-5: #2a78d6;
+    --chart-seq-6: #256abf;
+    --chart-seq-7: #1c5cab;
+    --chart-seq-8: #184f95;
+    --chart-seq-9: #104281;
+    --chart-seq-10: #0d366b;
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.141 0.005 285.823);
@@ -128,6 +152,19 @@
     --chart-6: #0ca30c;
     --chart-7: #9085e9;
     --chart-8: #e66767;
+    --chart-plum: #93329a;
+    --chart-other: #52525b;
+    /* Dark flips the anchor: more = lighter (steps 550→100). */
+    --chart-seq-1: #1c5cab;
+    --chart-seq-2: #256abf;
+    --chart-seq-3: #2a78d6;
+    --chart-seq-4: #3987e5;
+    --chart-seq-5: #5598e7;
+    --chart-seq-6: #6da7ec;
+    --chart-seq-7: #86b6ef;
+    --chart-seq-8: #9ec5f4;
+    --chart-seq-9: #b7d3f6;
+    --chart-seq-10: #cde2fb;
     --sidebar: oklch(0.21 0.006 285.885);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);

@@ -45,7 +45,14 @@ export function ProductChart({ rows }: { rows: ProductSalesRow[] }) {
       [...rows]
         .filter((row) => row.totalSales > 0)
         .sort((a, b) => b.totalSales - a.totalSales)
-        .slice(0, TOP),
+        .slice(0, TOP)
+        // Each bar a step of the ordinal blue ramp: the top seller gets the
+        // most emphasis (darkest in light mode, lightest in dark). Length
+        // already shows the value; the shade repeats the rank.
+        .map((row, i, list) => ({
+          ...row,
+          fill: `var(--chart-seq-${TOP - Math.round((i * (TOP - 1)) / Math.max(list.length - 1, 1))})`,
+        })),
     [rows]
   )
 
@@ -105,8 +112,8 @@ export function ProductChart({ rows }: { rows: ProductSalesRow[] }) {
         />
         <Bar
           dataKey="totalSales"
-          fill="var(--color-totalSales)"
-          radius={[0, 4, 4, 0]}
+          // No fill: each row carries its own (see `top`).
+          radius={4}
           isAnimationActive={false}
         >
           <LabelList

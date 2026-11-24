@@ -11,8 +11,22 @@ import {
 import { formatMoney, formatMoneyCompact, formatPercent } from "@/lib/format"
 import type { ChannelSalesRow } from "@/lib/reports/types"
 
-/** Slices beyond this many fold into "Otros" (the palette has 8 colors). */
-const MAX_SLICES = 7
+/**
+ * Slice colors, largest first. Skips the palette's green and red (they read
+ * as good/bad) and adds plum; the sequence, plus gray "Otros" and wrapping
+ * back to blue, is validated in both modes (see app/globals.css).
+ */
+const SLICE_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-7)",
+  "var(--chart-plum)",
+]
+/** Slices beyond this many fold into a gray "Otros". */
+const MAX_SLICES = SLICE_COLORS.length
 
 type Slice = {
   key: string
@@ -20,6 +34,8 @@ type Slice = {
   value: number
   share: number
   fill: string
+  /** The token itself, for the legend outside the chart's CSS scope. */
+  color: string
 }
 
 // Largest first; the long tail (often fractions of a percent, unreadable as
@@ -30,15 +46,20 @@ function toSlices(rows: ChannelSalesRow[]) {
     .filter((row) => row.net > 0)
     .sort((a, b) => b.net - a.net)
   const total = positive.reduce((sum, row) => sum + row.net, 0)
-  const fold = positive.length > MAX_SLICES + 1
+  const fold = positive.length > MAX_SLICES
   const shown = fold ? positive.slice(0, MAX_SLICES) : positive
   const rest = fold ? positive.slice(MAX_SLICES) : []
 
-  const entries = shown.map((row) => ({ name: row.channel, value: row.net }))
+  const entries = shown.map((row, i) => ({
+    name: row.channel,
+    value: row.net,
+    color: SLICE_COLORS[i],
+  }))
   if (rest.length) {
     entries.push({
       name: `Otros (${rest.length})`,
       value: rest.reduce((sum, row) => sum + row.net, 0),
+      color: "var(--chart-other)",
     })
   }
 
@@ -49,9 +70,9 @@ function toSlices(rows: ChannelSalesRow[]) {
     fill: `var(--color-s${i + 1})`,
   }))
   const config = Object.fromEntries(
-    slices.map((slice, i) => [
+    slices.map((slice) => [
       slice.key,
-      { label: slice.name, color: `var(--chart-${i + 1})` },
+      { label: slice.name, color: slice.color },
     ])
   ) satisfies ChartConfig
 
@@ -138,7 +159,7 @@ export function ChannelChart({ rows }: { rows: ChannelSalesRow[] }) {
             <span
               aria-hidden="true"
               className="size-2.5 shrink-0 rounded-sm"
-              style={{ background: `var(--chart-${slice.key.slice(1)})` }}
+              style={{ background: slice.color }}
             />
             <span className="min-w-0 flex-1 truncate">{slice.name}</span>
             <span className="text-muted-foreground">
