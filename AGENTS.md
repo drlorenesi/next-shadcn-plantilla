@@ -68,7 +68,7 @@ The goal is a general app template a developer can start from for either a publi
 
 ## Data screens (reports)
 
-`/reportes/ventas-por-canal` and `/reportes/ventas-por-producto` are the reference: a date-range form, then KPIs, a chart and a data table, on dummy data.
+`/reportes/ventas-por-canal` and `/reportes/ventas-por-producto` are the reference: a date-range form, then KPIs, a chart and a data table, on dummy data. The dummy business is a fictional computer parts and accessories store in Guatemala (branches, online store, corporate and wholesale channels). Brands and part numbers are invented on purpose (no real trademarks), and so is the data: this repo is public. `lib/reports/data/products.json` (`code`, `partNumber`, `description`, `category`, `brand`, cost, price) is meant to seed the future product CRUD.
 
 - **The range lives in the URL** (`?inicio=2026-11-01&fin=2026-11-22`), not in a Server Action. The page reads `searchParams`, validates it with `dateRangeSchema` (`lib/reports/params.ts`), and renders the results in an async Server Component inside `<Suspense key={range}>` with `ReportSkeleton` as fallback. No params → form plus an empty state; an invalid URL → an inline message (expected error, not `error.tsx`). The Next.js docs reserve Server Actions for mutations (they run one at a time), and the URL makes reports linkable, refreshable and back-button friendly.
 - `components/report-page.tsx` is the shared frame (title, `ReportFilters`, empty/invalid/results). A new report is a `page.tsx` that passes it a `(range) => <Results range={range} />` render prop, plus its `results.tsx`, chart and table, colocated like `/contacto`.

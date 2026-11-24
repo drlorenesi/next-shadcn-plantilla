@@ -32,7 +32,7 @@ const columns = column.columns([
     meta: { label: "Código" },
     footer: () => "Total",
   }),
-  column.accessor("altCode", { meta: { label: "Cód. alt." } }),
+  column.accessor("partNumber", { meta: { label: "No. de parte" } }),
   column.accessor("description", {
     meta: { label: "Descripción" },
     // Long names wrap instead of widening the table.
@@ -40,6 +40,7 @@ const columns = column.columns([
       <span className="block min-w-48 whitespace-normal">{getValue()}</span>
     ),
   }),
+  column.accessor("category", { meta: { label: "Categoría" } }),
   column.accessor("units", {
     meta: { label: "Unidades", align: "right" },
     cell: ({ getValue }) => formatInteger(getValue()),

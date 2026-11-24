@@ -113,8 +113,9 @@ export async function getSalesByProduct(
       const profit = round2(totalSales - totalCost)
       return {
         code: product.code,
-        altCode: product.altCode,
+        partNumber: product.partNumber,
         description: product.description,
+        category: product.category,
         units,
         totalCost,
         totalSales,

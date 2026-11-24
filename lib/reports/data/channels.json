@@ -1,86 +1,86 @@
 [
   {
-    "id": "autoservicio",
-    "name": "Autoservicio",
-    "dailySales": 78000,
-    "discountRate": 0.012,
-    "returnRate": 0
-  },
-  {
-    "id": "exportacion",
-    "name": "Exportación",
-    "dailySales": 8200,
-    "discountRate": 0.08,
-    "returnRate": 0
-  },
-  {
-    "id": "industrial",
-    "name": "Industrial",
-    "dailySales": 11500,
-    "discountRate": 0,
-    "returnRate": 0
-  },
-  {
-    "id": "mayoreo-central",
-    "name": "Mayoreo Central",
-    "dailySales": 76000,
-    "discountRate": 0.03,
-    "returnRate": 0.012
-  },
-  {
-    "id": "mayoreo-norte",
-    "name": "Mayoreo Norte",
-    "dailySales": 55000,
-    "discountRate": 0.035,
+    "id": "distribuidores",
+    "name": "Distribuidores",
+    "dailySales": 54000,
+    "discountRate": 0.06,
     "returnRate": 0.003
   },
   {
-    "id": "mayoreo-sur",
-    "name": "Mayoreo Sur",
-    "dailySales": 64000,
-    "discountRate": 0.018,
-    "returnRate": 0.004
+    "id": "educacion",
+    "name": "Instituciones educativas",
+    "dailySales": 9000,
+    "discountRate": 0.05,
+    "returnRate": 0
   },
   {
-    "id": "mercadeo",
-    "name": "Mercadeo",
-    "dailySales": 900,
+    "id": "gobierno",
+    "name": "Gobierno y licitaciones",
+    "dailySales": 30000,
     "discountRate": 0,
     "returnRate": 0
   },
   {
-    "id": "ruteo-central",
-    "name": "Ruteo Central",
-    "dailySales": 80000,
-    "discountRate": 0,
-    "returnRate": 0.0003
+    "id": "marketplaces",
+    "name": "Marketplaces",
+    "dailySales": 14000,
+    "discountRate": 0.03,
+    "returnRate": 0.02
   },
   {
-    "id": "ruteo-norte",
-    "name": "Ruteo Norte",
-    "dailySales": 2000,
+    "id": "servicio-tecnico",
+    "name": "Servicio técnico",
+    "dailySales": 3200,
     "discountRate": 0,
     "returnRate": 0
   },
   {
-    "id": "ruteo-sur",
-    "name": "Ruteo Sur",
-    "dailySales": 1600,
+    "id": "sucursal-mixco",
+    "name": "Sucursal Mixco",
+    "dailySales": 36000,
+    "discountRate": 0.01,
+    "returnRate": 0.008
+  },
+  {
+    "id": "sucursal-quetzaltenango",
+    "name": "Sucursal Quetzaltenango",
+    "dailySales": 22000,
+    "discountRate": 0.01,
+    "returnRate": 0.006
+  },
+  {
+    "id": "sucursal-zona-10",
+    "name": "Sucursal Zona 10",
+    "dailySales": 48000,
+    "discountRate": 0.01,
+    "returnRate": 0.008
+  },
+  {
+    "id": "televentas",
+    "name": "Televentas",
+    "dailySales": 5500,
+    "discountRate": 0,
+    "returnRate": 0.01
+  },
+  {
+    "id": "tienda-en-linea",
+    "name": "Tienda en línea",
+    "dailySales": 62000,
+    "discountRate": 0.02,
+    "returnRate": 0.015
+  },
+  {
+    "id": "venta-a-empleados",
+    "name": "Venta a empleados",
+    "dailySales": 800,
     "discountRate": 0,
     "returnRate": 0
   },
   {
-    "id": "tienda-propia",
-    "name": "Tienda propia",
-    "dailySales": 5700,
-    "discountRate": 0,
-    "returnRate": 0
-  },
-  {
-    "id": "venta-directa",
-    "name": "Venta directa",
-    "dailySales": 11800,
-    "discountRate": 0,
-    "returnRate": 0
+    "id": "ventas-corporativas",
+    "name": "Ventas corporativas",
+    "dailySales": 85000,
+    "discountRate": 0.04,
+    "returnRate": 0.005
   }
 ]

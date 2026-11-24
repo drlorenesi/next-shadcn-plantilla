@@ -1,242 +1,382 @@
 [
   {
-    "code": "100101",
-    "altCode": "GA001",
-    "description": "Galleta de avena 30 g - Caja de 24 unidades",
-    "unitCost": 10.2,
-    "unitPrice": 16.5,
-    "dailyUnits": 3100
+    "code": "LAP-1001",
+    "partNumber": "VT-AIR14R5",
+    "description": "Laptop Voltara Air 14\" - Ryzen 5, 16 GB, 512 GB SSD",
+    "category": "Laptops",
+    "brand": "Voltara",
+    "unitCost": 5200,
+    "unitPrice": 5990,
+    "dailyUnits": 4
   },
   {
-    "code": "100102",
-    "altCode": "GA002",
-    "description": "Galleta de avena 250 g - Bolsa",
-    "unitCost": 8.4,
-    "unitPrice": 12.9,
-    "dailyUnits": 900
+    "code": "LAP-1002",
+    "partNumber": "VT-PRO15I7",
+    "description": "Laptop Voltara Pro 15.6\" - Core i7, 16 GB, 1 TB SSD",
+    "category": "Laptops",
+    "brand": "Voltara",
+    "unitCost": 8100,
+    "unitPrice": 9350,
+    "dailyUnits": 2
   },
   {
-    "code": "100110",
-    "altCode": "GM010",
-    "description": "Galleta de miel 30 g - Caja de 24 unidades",
-    "unitCost": 9.8,
-    "unitPrice": 15.75,
-    "dailyUnits": 1450
+    "code": "LAP-1003",
+    "partNumber": "KS-NB14C3",
+    "description": "Laptop Kestrel Nova 14\" - Celeron, 8 GB, 256 GB SSD",
+    "category": "Laptops",
+    "brand": "Kestrel",
+    "unitCost": 2550,
+    "unitPrice": 2990,
+    "dailyUnits": 6
   },
   {
-    "code": "100125",
-    "altCode": "GC025",
-    "description": "Galleta con chispas 45 g - Caja de 12 unidades",
-    "unitCost": 11.6,
-    "unitPrice": 17.25,
-    "dailyUnits": 1200
+    "code": "LAP-1004",
+    "partNumber": "OR-WK16R7",
+    "description": "Laptop Orbis Work 16\" - Ryzen 7, 32 GB, 1 TB SSD",
+    "category": "Laptops",
+    "brand": "Orbis",
+    "unitCost": 10200,
+    "unitPrice": 11800,
+    "dailyUnits": 1
   },
   {
-    "code": "200201",
-    "altCode": "BA101",
-    "description": "Barra de granola 25 g - Caja de 20 unidades",
-    "unitCost": 21.5,
-    "unitPrice": 31.9,
-    "dailyUnits": 640
+    "code": "PC-1101",
+    "partNumber": "OR-AIO24I5",
+    "description": "Todo en uno Orbis 24\" - Core i5, 16 GB, 512 GB SSD",
+    "category": "Computadoras",
+    "brand": "Orbis",
+    "unitCost": 6300,
+    "unitPrice": 7250,
+    "dailyUnits": 1
   },
   {
-    "code": "200205",
-    "altCode": "BA105",
-    "description": "Barra de cereal y fresa 25 g - Caja de 20 unidades",
-    "unitCost": 22.1,
-    "unitPrice": 30.5,
-    "dailyUnits": 520
+    "code": "PC-1102",
+    "partNumber": "TC-MINIR5",
+    "description": "Mini PC Tecnara Cubo - Ryzen 5, 16 GB, 512 GB SSD",
+    "category": "Computadoras",
+    "brand": "Tecnara",
+    "unitCost": 3100,
+    "unitPrice": 3650,
+    "dailyUnits": 2
   },
   {
-    "code": "200210",
-    "altCode": "BA110",
-    "description": "Barra de maní 40 g - Caja de 12 unidades",
-    "unitCost": 18.9,
-    "unitPrice": 27.0,
-    "dailyUnits": 380
+    "code": "MON-2001",
+    "partNumber": "LM-24FH75",
+    "description": "Monitor Lumetra 24\" FHD - IPS, 75 Hz",
+    "category": "Monitores",
+    "brand": "Lumetra",
+    "unitCost": 780,
+    "unitPrice": 1090,
+    "dailyUnits": 12
   },
   {
-    "code": "300301",
-    "altCode": "CE201",
-    "description": "Cereal de maíz 500 g - Caja",
-    "unitCost": 14.3,
-    "unitPrice": 21.8,
-    "dailyUnits": 760
+    "code": "MON-2002",
+    "partNumber": "LM-27QH165",
+    "description": "Monitor Lumetra 27\" QHD - IPS, 165 Hz",
+    "category": "Monitores",
+    "brand": "Lumetra",
+    "unitCost": 1650,
+    "unitPrice": 2150,
+    "dailyUnits": 5
   },
   {
-    "code": "300305",
-    "altCode": "CE205",
-    "description": "Cereal de arroz inflado 350 g - Caja",
-    "unitCost": 12.6,
-    "unitPrice": 18.4,
-    "dailyUnits": 540
+    "code": "MON-2003",
+    "partNumber": "CX-34UW144",
+    "description": "Monitor Corvex 34\" ultrawide - VA curvo, 144 Hz",
+    "category": "Monitores",
+    "brand": "Corvex",
+    "unitCost": 2900,
+    "unitPrice": 3590,
+    "dailyUnits": 2
   },
   {
-    "code": "300310",
-    "altCode": "CE210",
-    "description": "Avena en hojuelas 1 kg - Bolsa",
-    "unitCost": 9.1,
-    "unitPrice": 13.25,
-    "dailyUnits": 1100
+    "code": "CMP-3001",
+    "partNumber": "CX-R57600",
+    "description": "Procesador Corvex R5 7600 - 6 núcleos, AM5",
+    "category": "Componentes",
+    "brand": "Corvex",
+    "unitCost": 1480,
+    "unitPrice": 1690,
+    "dailyUnits": 5
   },
   {
-    "code": "300315",
-    "altCode": "CE215",
-    "description": "Avena instantánea 400 g - Bote",
-    "unitCost": 11.0,
-    "unitPrice": 16.9,
-    "dailyUnits": 610
+    "code": "CMP-3002",
+    "partNumber": "CX-R77800",
+    "description": "Procesador Corvex R7 7800 - 8 núcleos, AM5",
+    "category": "Componentes",
+    "brand": "Corvex",
+    "unitCost": 2700,
+    "unitPrice": 3050,
+    "dailyUnits": 2
   },
   {
-    "code": "400401",
-    "altCode": "BE301",
-    "description": "Bebida de cacao 1.8 kg - Bote",
-    "unitCost": 42.5,
-    "unitPrice": 57.0,
-    "dailyUnits": 470
+    "code": "CMP-3003",
+    "partNumber": "QZ-D5-16G",
+    "description": "Memoria RAM Quarzo 16 GB - DDR5 5600",
+    "category": "Componentes",
+    "brand": "Quarzo",
+    "unitCost": 390,
+    "unitPrice": 520,
+    "dailyUnits": 14
   },
   {
-    "code": "400402",
-    "altCode": "BE302",
-    "description": "Bebida de cacao 1.4 kg - Bolsa",
-    "unitCost": 33.8,
-    "unitPrice": 44.6,
-    "dailyUnits": 430
+    "code": "CMP-3004",
+    "partNumber": "QZ-NV1T4",
+    "description": "SSD Quarzo 1 TB NVMe - PCIe 4.0",
+    "category": "Componentes",
+    "brand": "Quarzo",
+    "unitCost": 520,
+    "unitPrice": 720,
+    "dailyUnits": 16
   },
   {
-    "code": "400403",
-    "altCode": "BE303",
-    "description": "Bebida de cacao 350 g - Bolsa",
-    "unitCost": 9.6,
-    "unitPrice": 13.5,
-    "dailyUnits": 1500
+    "code": "CMP-3005",
+    "partNumber": "QZ-SA480",
+    "description": "SSD Quarzo 480 GB SATA - 2.5\"",
+    "category": "Componentes",
+    "brand": "Quarzo",
+    "unitCost": 210,
+    "unitPrice": 320,
+    "dailyUnits": 18
   },
   {
-    "code": "400410",
-    "altCode": "BE310",
-    "description": "Bebida de vainilla 400 g - Bote",
-    "unitCost": 15.2,
-    "unitPrice": 21.9,
-    "dailyUnits": 290
+    "code": "CMP-3006",
+    "partNumber": "KS-G4060-8",
+    "description": "Tarjeta de video Kestrel 4060 - 8 GB GDDR6",
+    "category": "Componentes",
+    "brand": "Kestrel",
+    "unitCost": 2850,
+    "unitPrice": 3190,
+    "dailyUnits": 3
   },
   {
-    "code": "500501",
-    "altCode": "DU401",
-    "description": "Dulce de leche 40 g - Caja de 12 unidades",
-    "unitCost": 16.4,
-    "unitPrice": 26.0,
-    "dailyUnits": 900
+    "code": "CMP-3007",
+    "partNumber": "TC-B650M",
+    "description": "Tarjeta madre Tecnara B650M - AM5, DDR5",
+    "category": "Componentes",
+    "brand": "Tecnara",
+    "unitCost": 1050,
+    "unitPrice": 1290,
+    "dailyUnits": 4
   },
   {
-    "code": "500502",
-    "altCode": "DU402",
-    "description": "Dulce de leche con nuez 40 g - Caja de 12 unidades",
-    "unitCost": 18.0,
-    "unitPrice": 27.5,
-    "dailyUnits": 760
+    "code": "CMP-3008",
+    "partNumber": "NB-PSU650B",
+    "description": "Fuente de poder Nimbo 650 W - 80 Plus Bronze",
+    "category": "Componentes",
+    "brand": "Nimbo",
+    "unitCost": 420,
+    "unitPrice": 590,
+    "dailyUnits": 6
   },
   {
-    "code": "500510",
-    "altCode": "DU410",
-    "description": "Caramelo suave 10 g - Bolsa de 24 unidades",
-    "unitCost": 6.3,
-    "unitPrice": 10.4,
-    "dailyUnits": 1250
+    "code": "CMP-3009",
+    "partNumber": "NB-CASEM3",
+    "description": "Case Nimbo Aire M3 - Micro ATX, vidrio templado",
+    "category": "Componentes",
+    "brand": "Nimbo",
+    "unitCost": 340,
+    "unitPrice": 520,
+    "dailyUnits": 5
   },
   {
-    "code": "500511",
-    "altCode": "DU411",
-    "description": "Caramelo suave 10 g - Bolsa de 10 unidades",
-    "unitCost": 2.9,
-    "unitPrice": 4.6,
-    "dailyUnits": 2400
+    "code": "ACC-4001",
+    "partNumber": "NB-MSW200",
+    "description": "Mouse inalámbrico Nimbo W200 - 2.4 GHz",
+    "category": "Accesorios",
+    "brand": "Nimbo",
+    "unitCost": 58,
+    "unitPrice": 99,
+    "dailyUnits": 85
   },
   {
-    "code": "500520",
-    "altCode": "DU420",
-    "description": "Mini caramelo 9 g - Bolsa de 36 unidades",
-    "unitCost": 8.8,
-    "unitPrice": 14.2,
-    "dailyUnits": 430
+    "code": "ACC-4002",
+    "partNumber": "CX-MGX7",
+    "description": "Mouse gamer Corvex X7 - 16 000 DPI, RGB",
+    "category": "Accesorios",
+    "brand": "Corvex",
+    "unitCost": 165,
+    "unitPrice": 279,
+    "dailyUnits": 30
   },
   {
-    "code": "600601",
-    "altCode": "IN501",
-    "description": "Cobertura sabor cacao 2.27 kg - Marqueta",
-    "unitCost": 88.0,
-    "unitPrice": 112.0,
-    "dailyUnits": 160
+    "code": "ACC-4003",
+    "partNumber": "NB-KBC100",
+    "description": "Teclado Nimbo C100 - USB, español",
+    "category": "Accesorios",
+    "brand": "Nimbo",
+    "unitCost": 62,
+    "unitPrice": 109,
+    "dailyUnits": 45
   },
   {
-    "code": "600602",
-    "altCode": "IN502",
-    "description": "Cobertura blanca 2.27 kg - Marqueta",
-    "unitCost": 92.5,
-    "unitPrice": 118.0,
-    "dailyUnits": 95
+    "code": "ACC-4004",
+    "partNumber": "CX-KMTKL",
+    "description": "Teclado mecánico Corvex TKL - Switch rojo, RGB",
+    "category": "Accesorios",
+    "brand": "Corvex",
+    "unitCost": 290,
+    "unitPrice": 449,
+    "dailyUnits": 14
   },
   {
-    "code": "600610",
-    "altCode": "IN510",
-    "description": "Cacao en polvo 1 kg - Bolsa",
-    "unitCost": 39.0,
-    "unitPrice": 52.0,
+    "code": "ACC-4005",
+    "partNumber": "VT-COMBOS",
+    "description": "Combo teclado y mouse Voltara - Inalámbrico, español",
+    "category": "Accesorios",
+    "brand": "Voltara",
+    "unitCost": 125,
+    "unitPrice": 199,
+    "dailyUnits": 40
+  },
+  {
+    "code": "ACC-4006",
+    "partNumber": "CX-HSPRO71",
+    "description": "Headset Corvex Pro - Sonido 7.1, USB",
+    "category": "Accesorios",
+    "brand": "Corvex",
+    "unitCost": 230,
+    "unitPrice": 379,
+    "dailyUnits": 18
+  },
+  {
+    "code": "ACC-4007",
+    "partNumber": "LM-WC1080",
+    "description": "Cámara web Lumetra 1080p - Micrófono integrado",
+    "category": "Accesorios",
+    "brand": "Lumetra",
+    "unitCost": 160,
+    "unitPrice": 269,
+    "dailyUnits": 15
+  },
+  {
+    "code": "ACC-4008",
+    "partNumber": "OR-BP156",
+    "description": "Mochila Orbis Urbana 15.6\" - Antirrobo",
+    "category": "Accesorios",
+    "brand": "Orbis",
+    "unitCost": 140,
+    "unitPrice": 249,
+    "dailyUnits": 20
+  },
+  {
+    "code": "ACC-4009",
+    "partNumber": "TC-HDMI2M",
+    "description": "Cable HDMI Tecnara 2 m - 4K",
+    "category": "Accesorios",
+    "brand": "Tecnara",
+    "unitCost": 18,
+    "unitPrice": 39,
     "dailyUnits": 120
   },
   {
-    "code": "600615",
-    "altCode": "IN515",
-    "description": "Grageas de colores 1 kg - Bolsa",
-    "unitCost": 24.0,
-    "unitPrice": 33.5,
+    "code": "ACC-4010",
+    "partNumber": "TC-HUBC7",
+    "description": "Adaptador USB-C Tecnara 7 en 1 - HDMI, USB, lector SD",
+    "category": "Accesorios",
+    "brand": "Tecnara",
+    "unitCost": 160,
+    "unitPrice": 269,
+    "dailyUnits": 16
+  },
+  {
+    "code": "ACC-4011",
+    "partNumber": "NB-PADXL",
+    "description": "Mousepad Nimbo XL - 90 × 40 cm",
+    "category": "Accesorios",
+    "brand": "Nimbo",
+    "unitCost": 45,
+    "unitPrice": 89,
+    "dailyUnits": 35
+  },
+  {
+    "code": "RED-5001",
+    "partNumber": "KS-AX3000",
+    "description": "Router Kestrel AX3000 - Wi-Fi 6, doble banda",
+    "category": "Redes",
+    "brand": "Kestrel",
+    "unitCost": 520,
+    "unitPrice": 749,
+    "dailyUnits": 8
+  },
+  {
+    "code": "RED-5002",
+    "partNumber": "KS-SW16",
+    "description": "Switch Kestrel 16 puertos - 10/100, no administrable",
+    "category": "Redes",
+    "brand": "Kestrel",
+    "unitCost": 210,
+    "unitPrice": 325,
+    "dailyUnits": 5
+  },
+  {
+    "code": "RED-5003",
+    "partNumber": "KS-USBAC6",
+    "description": "Adaptador Wi-Fi USB Kestrel - AC600",
+    "category": "Redes",
+    "brand": "Kestrel",
+    "unitCost": 55,
+    "unitPrice": 99,
+    "dailyUnits": 22
+  },
+  {
+    "code": "IMP-6001",
+    "partNumber": "OR-INKT3",
+    "description": "Impresora Orbis TintaMax T3 - Multifuncional, Wi-Fi",
+    "category": "Impresoras y suministros",
+    "brand": "Orbis",
+    "unitCost": 1520,
+    "unitPrice": 1890,
+    "dailyUnits": 4
+  },
+  {
+    "code": "IMP-6002",
+    "partNumber": "OR-BT664K",
+    "description": "Botella de tinta Orbis 664 - Negra, 70 ml",
+    "category": "Impresoras y suministros",
+    "brand": "Orbis",
+    "unitCost": 48,
+    "unitPrice": 85,
+    "dailyUnits": 60
+  },
+  {
+    "code": "PRO-7001",
+    "partNumber": "VT-UPS1000",
+    "description": "UPS Voltara 1000 VA - 8 tomas, pantalla LCD",
+    "category": "Protección eléctrica",
+    "brand": "Voltara",
+    "unitCost": 980,
+    "unitPrice": 1350,
+    "dailyUnits": 7
+  },
+  {
+    "code": "PRO-7002",
+    "partNumber": "VT-AVR1200",
+    "description": "Regulador Voltara 1200 VA - 8 tomas",
+    "category": "Protección eléctrica",
+    "brand": "Voltara",
+    "unitCost": 165,
+    "unitPrice": 259,
+    "dailyUnits": 18
+  },
+  {
+    "code": "ALM-8001",
+    "partNumber": "QZ-HDD2TB",
+    "description": "Disco duro externo Quarzo 2 TB - USB 3.2",
+    "category": "Almacenamiento externo",
+    "brand": "Quarzo",
+    "unitCost": 520,
+    "unitPrice": 699,
+    "dailyUnits": 10
+  },
+  {
+    "code": "ALM-8002",
+    "partNumber": "QZ-USB64",
+    "description": "Memoria USB Quarzo 64 GB - USB 3.2",
+    "category": "Almacenamiento externo",
+    "brand": "Quarzo",
+    "unitCost": 32,
+    "unitPrice": 65,
     "dailyUnits": 70
-  },
-  {
-    "code": "700701",
-    "altCode": "SN601",
-    "description": "Mezcla de nueces 100 g - Bolsa",
-    "unitCost": 13.7,
-    "unitPrice": 19.9,
-    "dailyUnits": 330
-  },
-  {
-    "code": "700705",
-    "altCode": "SN605",
-    "description": "Maní salado 200 g - Bolsa",
-    "unitCost": 7.2,
-    "unitPrice": 10.5,
-    "dailyUnits": 680
-  },
-  {
-    "code": "700710",
-    "altCode": "SN610",
-    "description": "Pasas cubiertas 150 g - Bolsa",
-    "unitCost": 11.9,
-    "unitPrice": 17.0,
-    "dailyUnits": 260
-  },
-  {
-    "code": "800801",
-    "altCode": "TE701",
-    "description": "Tableta de leche 40 g - Caja de 12 unidades",
-    "unitCost": 34.0,
-    "unitPrice": 50.5,
-    "dailyUnits": 360
-  },
-  {
-    "code": "800802",
-    "altCode": "TE702",
-    "description": "Tableta de leche con arroz 40 g - Caja de 12 unidades",
-    "unitCost": 35.2,
-    "unitPrice": 50.5,
-    "dailyUnits": 300
-  },
-  {
-    "code": "800810",
-    "altCode": "TE710",
-    "description": "Tableta amarga 70 % 80 g - Unidad",
-    "unitCost": 9.4,
-    "unitPrice": 15.9,
-    "dailyUnits": 210
   }
 ]

@@ -16,8 +16,10 @@ export type ChannelSalesRow = {
 
 export type ProductSalesRow = {
   code: string
-  altCode: string
+  /** Manufacturer part number. */
+  partNumber: string
   description: string
+  category: string
   units: number
   totalCost: number
   /** Sales before VAT. */

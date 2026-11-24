@@ -25,13 +25,13 @@ import type { ChannelSalesRow } from "@/lib/reports/types"
  * its slice disappears and its two neighbors touch.
  */
 const FEATURED_CHANNELS = [
-  { id: "ruteo-central", color: "var(--chart-1)" },
-  { id: "autoservicio", color: "var(--chart-2)" },
-  { id: "mayoreo-central", color: "var(--chart-3)" },
-  { id: "mayoreo-sur", color: "var(--chart-4)" },
-  { id: "mayoreo-norte", color: "var(--chart-5)" },
-  { id: "venta-directa", color: "var(--chart-7)" },
-  { id: "industrial", color: "var(--chart-plum)" },
+  { id: "ventas-corporativas", color: "var(--chart-1)" },
+  { id: "tienda-en-linea", color: "var(--chart-2)" },
+  { id: "distribuidores", color: "var(--chart-3)" },
+  { id: "sucursal-zona-10", color: "var(--chart-4)" },
+  { id: "sucursal-mixco", color: "var(--chart-5)" },
+  { id: "gobierno", color: "var(--chart-7)" },
+  { id: "sucursal-quetzaltenango", color: "var(--chart-plum)" },
 ]
 
 type Slice = {

@@ -31,8 +31,8 @@ const config = {
   totalSales: { label: "Venta total", color: "var(--chart-1)" },
 } satisfies ChartConfig
 
-// Axis label: the product name without the pack ("Galleta de avena 30 g -
-// Caja de 24 unidades" → "Galleta de avena 30 g"), on one line.
+// Axis label: the product name without its specs ("Monitor Lumetra 24\" FHD -
+// IPS, 75 Hz" → "Monitor Lumetra 24\" FHD"), on one line.
 function shortName(description: string, chars: number) {
   const name = description.split(" - ")[0]
   return name.length > chars ? `${name.slice(0, chars - 1)}…` : name
