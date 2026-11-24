@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins,
   // Don't advertise the framework (drops `X-Powered-By: Next.js`).
   poweredByHeader: false,
+  // Health probes hit every few seconds; keep them out of the request log.
+  logging: {
+    incomingRequests: { ignore: [/^\/api\/health$/] },
+  },
   async headers() {
     return [
       {

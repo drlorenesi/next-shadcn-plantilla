@@ -113,6 +113,17 @@ The goal is a general app template a developer can start from for either a publi
 - The Sheet header (`box-content h-14 border-b`) mirrors `SiteHeader`'s `h-14` row + `border-b`, so the two dividers line up. Change them together.
 - `MobileNav` stays mounted across navigations (it lives in the `(main)` layout), so its Collapsibles are **controlled**. `defaultOpen` triggers a Base UI warning. Open groups reset to the current page's group each time the Sheet opens.
 
+## Health check
+
+`GET /api/health` (`app/api/health/route.ts`) returns `{ "status": "ok" }` with `Cache-Control: no-store`, for load balancers, container platforms (Docker, Kubernetes, Fly.io, Railway…) and uptime monitors. Serverless hosts like Vercel don't need it, but it's harmless.
+
+- It's machine-facing, so it's an English path (exception to the Spanish URL rule). Not `/healthz`: Cloud Run reserves paths ending in `z`.
+- **Keep it shallow and silent:** it touches no database or external service (so it can't be used to load the backend) and returns nothing beyond the status (no version, commit, hostname or environment, which would help fingerprint the stack).
+- A readiness check that pings dependencies goes on a separate route, protected by a secret header (compared with `crypto.timingSafeEqual`) or reachable only on the internal network, with a short timeout.
+- It must stay dynamic: `next build` should list it as `ƒ`, not `○`, or it would answer a cached "ok".
+- If a project adds auth via `proxy.ts`, it must not block `/api/health`, or the platform marks every instance as down.
+- `logging.incomingRequests.ignore` in `next.config.ts` keeps probes out of the dev request log. Sample it out of traces too if monitoring (Sentry/OpenTelemetry) is added.
+
 ## PWA
 
 Plantilla is an **installable** PWA with no service worker: Chromium no longer requires one to install, and offline support is a separate later step (`node_modules/next/dist/docs/01-app/02-guides/offline-support.md`). Guides: `01-app/02-guides/progressive-web-apps.md`, `03-api-reference/03-file-conventions/01-metadata/{manifest,app-icons}.md`.

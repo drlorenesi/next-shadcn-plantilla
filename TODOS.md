@@ -4,7 +4,6 @@
 
 - **Typed environment variables:** add `lib/env.ts`, which validates env vars with Zod at startup and exports them typed, so a missing or malformed variable fails fast instead of at runtime. It becomes useful as soon as a project adds an email provider, a database or auth secrets. Keep it working with zero variables, since none are required today.
 - If the user needs **authentication**, https://better-auth.com/ is recommended.
-- Add App "Health Check" API route. Is it a recommended best practice?
 
 ## Optional
 
