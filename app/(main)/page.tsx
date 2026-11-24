@@ -15,12 +15,6 @@ export default function Page() {
         <Link href="/docs" className={buttonVariants()}>
           Leer la documentación
         </Link>
-        <Link
-          href="/pagina-larga"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          Página larga
-        </Link>
       </div>
     </div>
   )

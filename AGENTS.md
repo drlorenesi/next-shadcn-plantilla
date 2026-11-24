@@ -88,7 +88,7 @@ The goal is a general app template a developer can start from for either a publi
 
 - Developers work in English: component/function/variable names, files in `components/` and `lib/`, Next.js file conventions, comments.
 - End users see Spanish (neutral / Latin American, tú): all visible text, `metadata.title`, sr-only and `title` labels, and URLs. `<html lang="es">`.
-- Route folders are Spanish slugs without accents (`/componentes/boton`, `/pagina-larga`). Deliberate English exceptions: `/docs`, and `/login`, which most Spanish-language sites use (often next to `/registro`). Keep auth slugs to one word: no site puts "contraseña" in a URL.
+- Route folders are Spanish slugs without accents (`/componentes/boton`, `/reportes/ventas-por-canal`). Deliberate English exceptions: `/docs`, and `/login`, which most Spanish-language sites use (often next to `/registro`). Keep auth slugs to one word: no site puts "contraseña" in a URL.
 - Files in `components/` are lowercase kebab-case (`logo.tsx`, not `Logo.tsx`). macOS hides casing mismatches, but Linux builds fail on them.
 - External links open in a new tab (`target="_blank" rel="noreferrer"`) with an sr-only "(se abre en una pestaña nueva)". See `ExternalLink` in `components/site-footer.tsx`.
 

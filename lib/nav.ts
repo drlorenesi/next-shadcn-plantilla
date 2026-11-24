@@ -57,7 +57,6 @@ export const mainNav: NavItem[] = [
     ],
   },
   { title: "Bloques", href: "/bloques" },
-  { title: "Página larga", href: "/pagina-larga" },
   { title: "Contacto", href: "/contacto" },
 ]
 
