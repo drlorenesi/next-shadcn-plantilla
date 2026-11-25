@@ -8,14 +8,9 @@ import {
   sumFiltered,
 } from "@/components/data-table/columns"
 import { formatDecimal, formatInteger, formatPercent } from "@/lib/format"
+import { TARGET_MARGIN } from "@/lib/reports/config"
 import type { ProductSalesRow } from "@/lib/reports/types"
 import type { DateRange } from "@/lib/validation"
-
-/**
- * Margins at or above this read as healthy (green), below it as low (red).
- * Placeholder: each business sets its own threshold.
- */
-const TARGET_MARGIN = 0.25
 
 const column = createDataTableColumnHelper<ProductSalesRow>()
 

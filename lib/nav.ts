@@ -54,6 +54,11 @@ export const mainNav: NavItem[] = [
         href: "/reportes/ventas-por-producto",
         description: "Unidades, venta y utilidad de cada producto.",
       },
+      {
+        title: "Ventas por categoría",
+        href: "/reportes/ventas-por-categoria",
+        description: "Venta y utilidad por categoría, en el tiempo.",
+      },
     ],
   },
   { title: "Bloques", href: "/bloques" },
