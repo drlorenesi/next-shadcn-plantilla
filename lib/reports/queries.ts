@@ -3,6 +3,8 @@ import "server-only"
 import { addDaysISO, daysInRangeISO, todayISO } from "@/lib/dates"
 import type { DateRange } from "@/lib/validation"
 
+import { TARGET_GROWTH } from "./config"
+
 import channels from "./data/channels.json"
 import products from "./data/products.json"
 import type {
@@ -11,8 +13,11 @@ import type {
   CategorySalesRow,
   ChannelSalesRow,
   Granularity,
+  Period,
   ProductSalesRow,
   ReportResult,
+  TrendPeriod,
+  TrendReportResult,
 } from "./types"
 
 // Dummy data source. This file is the one seam a project replaces with real
@@ -22,6 +27,8 @@ import type {
 // Numbers are generated from the JSON catalogs, day by day, with a
 // deterministic hash: the same range always returns the same figures, and a
 // different range returns different ones. Days after today have no sales.
+// Volume grows year over year and follows a seasonal calendar (see
+// dayFactor), so trend and year-over-year charts have something to show.
 
 /** Guatemala's VAT (IVA), used for the average price with VAT. */
 const VAT_RATE = 0.12
@@ -52,10 +59,34 @@ function daysIn({ inicio, fin }: DateRange) {
   return days
 }
 
-/** Daily volume factor: around 1, lower on Sundays. */
+/** Yearly growth of the dummy business (compounding). */
+const ANNUAL_GROWTH = 0.06
+/** The date where the growth factor is 1: today's catalog volumes. */
+const GROWTH_BASE = "2026-07-01"
+
+/**
+ * Monthly seasonality of an electronics retailer in Guatemala (average ≈ 1):
+ * back to school in January, a dip around Semana Santa (April), Bono 14 in
+ * July, Black Friday in November and the aguinaldo in December.
+ */
+const SEASONALITY = [
+  1.1, 0.95, 0.92, 0.88, 0.92, 0.95, 1.15, 0.95, 0.92, 0.95, 1.12, 1.3,
+]
+
+/**
+ * Daily volume factor: random noise around 1, lower on Sundays, times the
+ * month's seasonality and the long-run growth.
+ */
 function dayFactor(day: string, id: string) {
-  const sunday = new Date(`${day}T12:00:00Z`).getUTCDay() === 0
-  return (0.6 + hash(`${day}:${id}`) * 0.8) * (sunday ? 0.45 : 1)
+  const date = new Date(`${day}T12:00:00Z`)
+  const sunday = date.getUTCDay() === 0
+  const years = (daysInRangeISO(GROWTH_BASE, day) - 1) / 365.25
+  return (
+    (0.6 + hash(`${day}:${id}`) * 0.8) *
+    (sunday ? 0.45 : 1) *
+    SEASONALITY[date.getUTCMonth()] *
+    (1 + ANNUAL_GROWTH) ** years
+  )
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -107,23 +138,45 @@ function productDay(product: Product, day: string) {
   return { units, sales: units * price }
 }
 
+/** Every product's units and sales over `days`, sales rounded per product. */
+function productTotals(days: string[]) {
+  return products.map((product) => {
+    let units = 0
+    let sales = 0
+    for (const day of days) {
+      const sold = productDay(product, day)
+      units += sold.units
+      sales += sold.sales
+    }
+    return {
+      product,
+      units,
+      totalSales: round2(sales),
+      totalCost: round2(units * product.unitCost),
+    }
+  })
+}
+
+/** Sales and cost (before VAT) of the whole catalog on one day. */
+function dayTotals(day: string) {
+  let sales = 0
+  let cost = 0
+  for (const product of products) {
+    const sold = productDay(product, day)
+    sales += sold.sales
+    cost += sold.units * product.unitCost
+  }
+  return { sales, cost }
+}
+
 export async function getSalesByProduct(
   range: DateRange
 ): Promise<ReportResult<ProductSalesRow>> {
   await sleep(LATENCY_MS)
   const days = daysIn(range)
 
-  const rows = products
-    .map((product) => {
-      let units = 0
-      let totalSales = 0
-      for (const day of days) {
-        const sold = productDay(product, day)
-        units += sold.units
-        totalSales += sold.sales
-      }
-      totalSales = round2(totalSales)
-      const totalCost = round2(units * product.unitCost)
+  const rows = productTotals(days)
+    .map(({ product, units, totalSales, totalCost }) => {
       const profit = round2(totalSales - totalCost)
       return {
         code: product.code,
@@ -145,8 +198,8 @@ export async function getSalesByProduct(
 }
 
 /**
- * Column size for the category chart, from the range length: about 31
- * columns at most, so bars stay readable on a phone.
+ * Column (or point) size for the time reports, from the range length: about
+ * 31 at most, so columns stay readable on a phone.
  */
 function granularityFor({ inicio, fin }: DateRange): Granularity {
   const days = daysInRangeISO(inicio, fin)
@@ -189,20 +242,20 @@ function periodBounds(day: string, granularity: Granularity) {
   }
 }
 
-export async function getSalesByCategory(
-  range: DateRange
-): Promise<CategoryReportResult> {
-  await sleep(LATENCY_MS)
-  const granularity = granularityFor(range)
+/**
+ * Every period in the range, in order and clipped to it, including future
+ * ones (no sales), so the axis always covers the whole range. `counted` are
+ * the period's days that count: in the range and not after today.
+ *
+ * A period is partial when fewer of its days count than the calendar period
+ * has: the range cuts it, or part of it hasn't happened yet. Days with no
+ * sales (a closed Sunday, a holiday) still count: the period is complete,
+ * just slow.
+ */
+function buildPeriods(range: DateRange, granularity: Granularity) {
   const today = todayISO()
-
-  // Every period in the range, clipped to it, including future ones (no
-  // sales), so the axis always covers the whole range. A period is partial
-  // when fewer of its days count than the calendar period has: the range cuts
-  // it, or part of it hasn't happened yet. Days with no sales (a closed
-  // Sunday, a holiday) still count: the period is complete, just slow.
-  const periods: CategoryPeriod[] = []
-  const periodOf = new Map<string, CategoryPeriod>()
+  const periods: (Period & { all: string[]; counted: string[] })[] = []
+  const periodOf = new Map<string, (typeof periods)[number]>()
   for (let day = range.inicio; day <= range.fin; day = addDaysISO(day, 1)) {
     const bounds = periodBounds(day, granularity)
     let period = periodOf.get(bounds.start)
@@ -213,32 +266,49 @@ export async function getSalesByCategory(
         end: day,
         days: 0,
         periodDays: daysInRangeISO(bounds.start, bounds.end),
-        values: {},
+        all: [],
+        counted: [],
       }
       periods.push(period)
       periodOf.set(bounds.start, period)
     }
     period.end = day
-    if (day > today) continue
-    period.days += 1
-    for (const product of products) {
-      const { sales } = productDay(product, day)
-      period.values[product.category] =
-        (period.values[product.category] ?? 0) + sales
+    period.all.push(day)
+    if (day <= today) {
+      period.days += 1
+      period.counted.push(day)
     }
   }
-  for (const period of periods) {
-    for (const category in period.values) {
-      period.values[category] = round2(period.values[category])
+  return periods
+}
+
+export async function getSalesByCategory(
+  range: DateRange
+): Promise<CategoryReportResult> {
+  await sleep(LATENCY_MS)
+  const granularity = granularityFor(range)
+
+  const periods: CategoryPeriod[] = buildPeriods(range, granularity).map(
+    ({ counted, ...period }) => {
+      const values: Record<string, number> = {}
+      for (const day of counted) {
+        for (const product of products) {
+          const { sales } = productDay(product, day)
+          values[product.category] = (values[product.category] ?? 0) + sales
+        }
+      }
+      for (const category in values) values[category] = round2(values[category])
+      return { ...period, values }
     }
-  }
+  )
 
   const totals = new Map<
     string,
     { productCount: number; units: number; totalCost: number; sales: number }
   >()
-  const days = daysIn(range)
-  for (const product of products) {
+  for (const { product, units, totalSales, totalCost } of productTotals(
+    daysIn(range)
+  )) {
     const total = totals.get(product.category) ?? {
       productCount: 0,
       units: 0,
@@ -246,17 +316,9 @@ export async function getSalesByCategory(
       sales: 0,
     }
     total.productCount += 1
-    let units = 0
-    let sales = 0
-    for (const day of days) {
-      const sold = productDay(product, day)
-      units += sold.units
-      sales += sold.sales
-    }
-    // Rounded per product, like the product report, so both totals match.
     total.units += units
-    total.totalCost += round2(units * product.unitCost)
-    total.sales += round2(sales)
+    total.totalCost += totalCost
+    total.sales += totalSales
     totals.set(product.category, total)
   }
 
@@ -283,6 +345,110 @@ export async function getSalesByCategory(
     rows,
     granularity,
     periods,
+    generatedAt: new Date().toISOString(),
+  }
+}
+
+/** Days between a day and the same weekday a year earlier (52 weeks). */
+const PRIOR_YEAR_DAYS = 364
+
+export async function getSalesTrend(
+  range: DateRange
+): Promise<TrendReportResult> {
+  await sleep(LATENCY_MS)
+  const granularity = granularityFor(range)
+  const frames = buildPeriods(range, granularity)
+
+  // Per period: actual sales and cost on counted days, and the prior year
+  // for the same weekdays (whole period, and counted days only).
+  const raw = frames.map(({ all, counted, ...period }) => {
+    let sales = 0
+    let cost = 0
+    for (const day of counted) {
+      const totals = dayTotals(day)
+      sales += totals.sales
+      cost += totals.cost
+    }
+    // Counted days are the period's first ones (up to today).
+    const lastCounted = counted.at(-1)
+    let priorSales = 0
+    let priorSalesToDate = 0
+    for (const day of all) {
+      const prior = dayTotals(addDaysISO(day, -PRIOR_YEAR_DAYS)).sales
+      priorSales += prior
+      if (lastCounted && day <= lastCounted) priorSalesToDate += prior
+    }
+    return {
+      period,
+      hasData: counted.length > 0,
+      sales,
+      cost,
+      priorSales,
+      priorSalesToDate,
+    }
+  })
+
+  // Goal and pace. The goal follows last year's curve (seasonality
+  // included), so "ahead of goal" means ahead for this time of year.
+  const goalFactor = 1 + TARGET_GROWTH
+  const salesToDate = raw.reduce((sum, p) => sum + p.sales, 0)
+  const goalToDate =
+    raw.reduce((sum, p) => sum + p.priorSalesToDate, 0) * goalFactor
+  const pace = goalToDate ? salesToDate / goalToDate : 0
+  const lastWithData = raw.findLastIndex((p) => p.hasData)
+  const ongoing = range.fin > todayISO() && lastWithData >= 0
+
+  let cumulativeSales = 0
+  let cumulativeGoal = 0
+  const rows: TrendPeriod[] = raw.map((p, i) => {
+    cumulativeSales += p.sales
+    const cumulativeGoalToDate =
+      cumulativeGoal + p.priorSalesToDate * goalFactor
+    cumulativeGoal += p.priorSales * goalFactor
+    // Projection: from the last actual point, add the rest of the goal at
+    // the current pace vs. the goal.
+    const projection = !ongoing
+      ? null
+      : i === lastWithData
+        ? cumulativeSales
+        : i > lastWithData
+          ? salesToDate + (cumulativeGoal - goalToDate) * pace
+          : null
+    return {
+      ...p.period,
+      sales: p.hasData ? round2(p.sales) : null,
+      cost: p.hasData ? round2(p.cost) : null,
+      profit: p.hasData ? round2(p.sales - p.cost) : null,
+      margin: p.hasData && p.sales ? (p.sales - p.cost) / p.sales : null,
+      priorSales: round2(p.priorSales),
+      priorSalesToDate: round2(p.priorSalesToDate),
+      cumulativeSales: p.hasData ? round2(cumulativeSales) : null,
+      cumulativeGoal: round2(cumulativeGoal),
+      cumulativeGoalToDate: round2(cumulativeGoalToDate),
+      projection: projection === null ? null : round2(projection),
+    }
+  })
+
+  // Headline totals rounded per product, like the other reports, so this
+  // report's sales match theirs for the same range.
+  const byProduct = productTotals(daysIn(range))
+  const sales = round2(byProduct.reduce((sum, p) => sum + p.totalSales, 0))
+  const cost = round2(byProduct.reduce((sum, p) => sum + p.totalCost, 0))
+
+  return {
+    rows,
+    granularity,
+    summary: {
+      sales,
+      cost,
+      profit: round2(sales - cost),
+      priorSalesToDate: round2(
+        raw.reduce((sum, p) => sum + p.priorSalesToDate, 0)
+      ),
+      goalToDate: round2(goalToDate),
+      goal: round2(cumulativeGoal),
+      projectedSales: ongoing ? rows.at(-1)!.projection : null,
+    },
     generatedAt: new Date().toISOString(),
   }
 }

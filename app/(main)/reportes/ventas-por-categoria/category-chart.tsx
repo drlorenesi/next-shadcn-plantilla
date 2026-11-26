@@ -8,8 +8,13 @@ import {
   ChartTooltip,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { formatDisplayDate } from "@/lib/dates"
-import { APP_LOCALE, formatMoney, formatMoneyCompact } from "@/lib/format"
+import {
+  periodAxisLabel,
+  periodTickInterval,
+  periodPartial,
+  periodTitle,
+} from "@/components/report-chart/periods"
+import { formatMoney, formatMoneyCompact } from "@/lib/format"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import type { CategoryPeriod, Granularity } from "@/lib/reports/types"
 
@@ -40,49 +45,6 @@ type Column = {
   [series: string]: number | string | undefined
 }
 
-const monthShort = new Intl.DateTimeFormat(APP_LOCALE, {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-})
-const monthLong = new Intl.DateTimeFormat(APP_LOCALE, {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-})
-const utc = (iso: string) => new Date(`${iso}T12:00:00Z`)
-
-/** Axis label: short, from the period's first day. */
-function axisLabel(period: CategoryPeriod, granularity: Granularity) {
-  switch (granularity) {
-    case "day":
-    case "week":
-      return formatDisplayDate(period.start).slice(0, 5)
-    case "month":
-      return monthShort.format(utc(period.start)).replace(".", "")
-    case "year":
-      return period.start.slice(0, 4)
-  }
-}
-
-/** Tooltip heading, plus the exact days when the period spans several. */
-function tooltipTitle(period: CategoryPeriod, granularity: Granularity) {
-  const span =
-    period.start === period.end
-      ? undefined
-      : `Del ${formatDisplayDate(period.start)} al ${formatDisplayDate(period.end)}`
-  switch (granularity) {
-    case "day":
-      return { title: formatDisplayDate(period.start) }
-    case "week":
-      return { title: "Semana", span }
-    case "month":
-      return { title: monthLong.format(utc(period.start)), span }
-    case "year":
-      return { title: period.start.slice(0, 4), span }
-  }
-}
-
 // Featured categories keep their slot (s1…s7) and color whatever the range;
 // every other category sums into "otros", stacked last (on top).
 function toColumns(periods: CategoryPeriod[], granularity: Granularity) {
@@ -92,14 +54,9 @@ function toColumns(periods: CategoryPeriod[], granularity: Granularity) {
   const columns = periods.map((period) => {
     const column: Column = {
       key: period.key,
-      label: axisLabel(period, granularity),
-      ...tooltipTitle(period, granularity),
-      // Partial: the range cuts the period, or part of it hasn't happened
-      // yet. A period with no counted days (all in the future) is just empty.
-      partial:
-        period.days > 0 && period.days < period.periodDays
-          ? `${period.days} de ${period.periodDays} días`
-          : undefined,
+      label: periodAxisLabel(period, granularity),
+      ...periodTitle(period, granularity),
+      partial: periodPartial(period),
       total: 0,
     }
     FEATURED_CATEGORIES.forEach((category, i) => {
@@ -225,8 +182,7 @@ export function CategoryChart({
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            interval="preserveStartEnd"
-            minTickGap={wide ? 16 : 8}
+            interval={periodTickInterval(columns.length, wide)}
           />
           <YAxis
             tickLine={false}

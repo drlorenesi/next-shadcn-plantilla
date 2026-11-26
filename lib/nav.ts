@@ -59,6 +59,11 @@ export const mainNav: NavItem[] = [
         href: "/reportes/ventas-por-categoria",
         description: "Venta y utilidad por categoría, en el tiempo.",
       },
+      {
+        title: "Tendencia de ventas",
+        href: "/reportes/tendencia-de-ventas",
+        description: "Venta vs. año anterior, avance de meta y margen.",
+      },
     ],
   },
   { title: "Bloques", href: "/bloques" },

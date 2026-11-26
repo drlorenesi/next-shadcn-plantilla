@@ -1,3 +1,4 @@
+import { PER_PERIOD } from "@/components/report-chart/periods"
 import { ReportSummary } from "@/components/report-summary"
 import {
   Card,
@@ -8,18 +9,10 @@ import {
 } from "@/components/ui/card"
 import { formatMoney, formatPercent } from "@/lib/format"
 import { getSalesByCategory } from "@/lib/reports/queries"
-import type { Granularity } from "@/lib/reports/types"
 import type { DateRange } from "@/lib/validation"
 
 import { CategoryChart } from "./category-chart"
 import { CategoryTable } from "./category-table"
-
-const PER: Record<Granularity, string> = {
-  day: "por día",
-  week: "por semana",
-  month: "por mes",
-  year: "por año",
-}
 
 export async function CategoryResults({ range }: { range: DateRange }) {
   const { rows, periods, granularity, generatedAt } =
@@ -52,7 +45,9 @@ export async function CategoryResults({ range }: { range: DateRange }) {
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Evolución por categoría</CardTitle>
-          <CardDescription>Venta sin IVA {PER[granularity]}</CardDescription>
+          <CardDescription>
+            Venta sin IVA {PER_PERIOD[granularity]}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <CategoryChart periods={periods} granularity={granularity} />
