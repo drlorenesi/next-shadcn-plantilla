@@ -12,6 +12,8 @@ import { TARGET_MARGIN } from "@/lib/reports/config"
 import type { ProductSalesRow } from "@/lib/reports/types"
 import type { DateRange } from "@/lib/validation"
 
+import { ABC_COLORS } from "./analysis"
+
 const column = createDataTableColumnHelper<ProductSalesRow>()
 
 function amount(key: "totalCost" | "totalSales" | "profit", label: string) {
@@ -36,6 +38,20 @@ const columns = column.columns([
     ),
   }),
   column.accessor("category", { meta: { label: "Categoría" } }),
+  column.accessor("abc", {
+    meta: { label: "ABC" },
+    // The Pareto chart's swatch, so the table doubles as its key.
+    cell: ({ getValue }) => (
+      <span className="flex items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          className="size-2.5 shrink-0 rounded-sm"
+          style={{ background: ABC_COLORS[getValue()] }}
+        />
+        {getValue()}
+      </span>
+    ),
+  }),
   column.accessor("units", {
     meta: { label: "Unidades", align: "right" },
     cell: ({ getValue }) => formatInteger(getValue()),

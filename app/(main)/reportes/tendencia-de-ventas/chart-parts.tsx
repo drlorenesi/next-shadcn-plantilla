@@ -2,14 +2,12 @@
 // labels, the tooltip frame, line keys and the legend.
 
 import type * as React from "react"
-import { cn } from "cn"
 
 import {
   periodAxisLabel,
   periodPartial,
   periodTitle,
 } from "@/components/report-chart/periods"
-import { formatPercent } from "@/lib/format"
 import type { Granularity, TrendPeriod } from "@/lib/reports/types"
 
 export type TrendPoint = TrendPeriod & {
@@ -137,18 +135,5 @@ export function TooltipRow({
   )
 }
 
-/** "▲ 8.3 %" / "▼ 2.1 %": the arrow carries the direction, not only color. */
-export function Change({ ratio }: { ratio: number | null }) {
-  if (ratio === null || !Number.isFinite(ratio)) return <span>—</span>
-  const up = ratio >= 0
-  return (
-    <span className={cn(up ? "text-success" : "text-destructive")}>
-      {up ? "▲" : "▼"} {formatPercent(Math.abs(ratio))}
-    </span>
-  )
-}
-
-/** sales / prior − 1, or null when there's nothing to compare. */
-export function changeRatio(sales: number | null, prior: number) {
-  return sales === null || !prior ? null : sales / prior - 1
-}
+// The ▲/▼ change is shared with the other comparison reports.
+export { Change, changeRatio } from "@/components/report-chart/change"

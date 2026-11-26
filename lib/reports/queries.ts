@@ -3,7 +3,7 @@ import "server-only"
 import { addDaysISO, daysInRangeISO, todayISO } from "@/lib/dates"
 import type { DateRange } from "@/lib/validation"
 
-import { TARGET_GROWTH } from "./config"
+import { ABC_LIMITS, TARGET_GROWTH } from "./config"
 
 import channels from "./data/channels.json"
 import products from "./data/products.json"
@@ -12,7 +12,11 @@ import type {
   CategoryReportResult,
   CategorySalesRow,
   ChannelSalesRow,
+  ChannelSeasonalityResult,
+  ChannelSeasonalityRow,
   Granularity,
+  MonthComparison,
+  MonthlyComparisonResult,
   Period,
   ProductSalesRow,
   ReportResult,
@@ -67,7 +71,9 @@ const GROWTH_BASE = "2026-07-01"
 /**
  * Monthly seasonality of an electronics retailer in Guatemala (average ≈ 1):
  * back to school in January, a dip around Semana Santa (April), Bono 14 in
- * July, Black Friday in November and the aguinaldo in December.
+ * July, Black Friday in November and the aguinaldo in December. Products
+ * follow it; each channel has its own profile in channels.json (schools in
+ * January, government at fiscal year-end, online on Black Friday…).
  */
 const SEASONALITY = [
   1.1, 0.95, 0.92, 0.88, 0.92, 0.95, 1.15, 0.95, 0.92, 0.95, 1.12, 1.3,
@@ -77,14 +83,14 @@ const SEASONALITY = [
  * Daily volume factor: random noise around 1, lower on Sundays, times the
  * month's seasonality and the long-run growth.
  */
-function dayFactor(day: string, id: string) {
+function dayFactor(day: string, id: string, seasonality = SEASONALITY) {
   const date = new Date(`${day}T12:00:00Z`)
   const sunday = date.getUTCDay() === 0
   const years = (daysInRangeISO(GROWTH_BASE, day) - 1) / 365.25
   return (
     (0.6 + hash(`${day}:${id}`) * 0.8) *
     (sunday ? 0.45 : 1) *
-    SEASONALITY[date.getUTCMonth()] *
+    seasonality[date.getUTCMonth()] *
     (1 + ANNUAL_GROWTH) ** years
   )
 }
@@ -102,7 +108,8 @@ export async function getSalesByChannel(
     let discountNotes = 0
     let returnNotes = 0
     for (const day of days) {
-      const daySales = channel.dailySales * dayFactor(day, channel.id)
+      const daySales =
+        channel.dailySales * dayFactor(day, channel.id, channel.seasonality)
       sales += daySales
       discountNotes +=
         daySales * channel.discountRate * hash(`${day}:${channel.id}:d`) * 2
@@ -131,7 +138,13 @@ type Product = (typeof products)[number]
 
 /** One product's units and sales (before VAT) on one day. */
 function productDay(product: Product, day: string) {
-  const units = Math.round(product.dailyUnits * dayFactor(day, product.code))
+  // dailyUnits can be fractional (0.3 ≈ two units a week for a slow mover).
+  // Round the expected units up or down at random (deterministically), so
+  // the long-run average matches instead of always rounding to 0.
+  const expected = product.dailyUnits * dayFactor(day, product.code)
+  const units =
+    Math.floor(expected) +
+    (hash(`${day}:${product.code}:u`) < expected % 1 ? 1 : 0)
   // Price varies a little by day (promotions, customer price lists).
   const price =
     product.unitPrice * (0.94 + hash(`${day}:${product.code}:p`) * 0.08)
@@ -175,7 +188,7 @@ export async function getSalesByProduct(
   await sleep(LATENCY_MS)
   const days = daysIn(range)
 
-  const rows = productTotals(days)
+  const sorted = productTotals(days)
     .map(({ product, units, totalSales, totalCost }) => {
       const profit = round2(totalSales - totalCost)
       return {
@@ -193,6 +206,29 @@ export async function getSalesByProduct(
     })
     // Best sellers first, like the report's default order.
     .sort((a, b) => b.totalSales - a.totalSales)
+
+  // ABC (Pareto) classes, best sellers first: A until 80 % of sales, B
+  // until 95 %, C for the rest. The product that crosses a line belongs to
+  // the class it starts in, so A is never empty when anything sold.
+  const total = sorted.reduce((sum, row) => sum + row.totalSales, 0)
+  let cumulative = 0
+  const rows: ProductSalesRow[] = sorted.map((row) => {
+    const before = total ? cumulative / total : 0
+    cumulative += row.totalSales
+    const share = total ? row.totalSales / total : 0
+    return {
+      ...row,
+      share,
+      cumulativeShare: total ? cumulative / total : 0,
+      abc: !row.totalSales
+        ? "C"
+        : before < ABC_LIMITS.A
+          ? "A"
+          : before < ABC_LIMITS.B
+            ? "B"
+            : "C",
+    }
+  })
 
   return { rows, generatedAt: new Date().toISOString() }
 }
@@ -451,4 +487,126 @@ export async function getSalesTrend(
     },
     generatedAt: new Date().toISOString(),
   }
+}
+
+/**
+ * Each month of `year` against the same calendar month a year earlier.
+ * Last year's months are always complete. This year's month in progress
+ * counts up to today, and also gets last year's sales for the same days of
+ * the month (priorSalesToDate), so its change is like-for-like.
+ */
+export async function getMonthlyComparison(
+  year: number
+): Promise<MonthlyComparisonResult> {
+  await sleep(LATENCY_MS)
+  const today = todayISO()
+  const pad = (n: number) => String(n).padStart(2, "0")
+
+  const rows: MonthComparison[] = Array.from({ length: 12 }, (_, i) => {
+    const month = i + 1
+    const start = `${year}-${pad(month)}-01`
+    const { end } = periodBounds(start, "month")
+    const priorStart = `${year - 1}-${pad(month)}-01`
+    const { end: priorEnd } = periodBounds(priorStart, "month")
+
+    let sales = 0
+    let days = 0
+    for (
+      let day = start;
+      day <= end && day <= today;
+      day = addDaysISO(day, 1)
+    ) {
+      sales += dayTotals(day).sales
+      days += 1
+    }
+    let priorSales = 0
+    let priorSalesToDate = 0
+    for (let day = priorStart; day <= priorEnd; day = addDaysISO(day, 1)) {
+      const prior = dayTotals(day).sales
+      priorSales += prior
+      // Same day of the month as one that counts this year.
+      if (Number(day.slice(8)) <= days) priorSalesToDate += prior
+    }
+
+    return {
+      key: start,
+      start,
+      end,
+      days,
+      periodDays: daysInRangeISO(start, end),
+      month,
+      sales: days ? round2(sales) : null,
+      priorSales: round2(priorSales),
+      priorSalesToDate: round2(priorSalesToDate),
+    }
+  })
+
+  return {
+    rows,
+    year,
+    priorYear: year - 1,
+    generatedAt: new Date().toISOString(),
+  }
+}
+
+/**
+ * Sales (before VAT) of each channel in each month of `year`, with an index
+ * of how strong the month is for that channel: its average daily sales in
+ * the month over its average daily sales in the year (1 = a normal month).
+ * Daily averages keep February and a month in progress comparable.
+ */
+export async function getChannelSeasonality(
+  year: number
+): Promise<ChannelSeasonalityResult> {
+  await sleep(LATENCY_MS)
+  const today = todayISO()
+  const pad = (n: number) => String(n).padStart(2, "0")
+
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const start = `${year}-${pad(i + 1)}-01`
+    const { end } = periodBounds(start, "month")
+    let days = 0
+    for (
+      let day = start;
+      day <= end && day <= today;
+      day = addDaysISO(day, 1)
+    ) {
+      days += 1
+    }
+    return {
+      key: start,
+      start,
+      end,
+      days,
+      periodDays: daysInRangeISO(start, end),
+    }
+  })
+
+  // Steady order (long-run volume), not this year's ranking, so a channel
+  // keeps its row whatever the year.
+  const rows: ChannelSeasonalityRow[] = [...channels]
+    .sort((a, b) => b.dailySales - a.dailySales)
+    .map((channel) => {
+      const sales = months.map((month) => {
+        if (!month.days) return null
+        let total = 0
+        for (let i = 0, day = month.start; i < month.days; i++) {
+          total +=
+            channel.dailySales * dayFactor(day, channel.id, channel.seasonality)
+          day = addDaysISO(day, 1)
+        }
+        return round2(total)
+      })
+      const countedDays = months.reduce((sum, m) => sum + m.days, 0)
+      const total = round2(sales.reduce<number>((sum, v) => sum + (v ?? 0), 0))
+      const yearlyDaily = countedDays ? total / countedDays : 0
+      const index = sales.map((value, i) =>
+        value === null || !yearlyDaily
+          ? null
+          : value / months[i].days / yearlyDaily
+      )
+      return { id: channel.id, channel: channel.name, sales, index, total }
+    })
+
+  return { rows, months, year, generatedAt: new Date().toISOString() }
 }

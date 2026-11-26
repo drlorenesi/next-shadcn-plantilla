@@ -7,7 +7,7 @@
     "brand": "Voltara",
     "unitCost": 5200,
     "unitPrice": 5990,
-    "dailyUnits": 4
+    "dailyUnits": 9.2
   },
   {
     "code": "LAP-1002",
@@ -17,7 +17,7 @@
     "brand": "Voltara",
     "unitCost": 8100,
     "unitPrice": 9350,
-    "dailyUnits": 2
+    "dailyUnits": 3.13
   },
   {
     "code": "LAP-1003",
@@ -27,7 +27,7 @@
     "brand": "Kestrel",
     "unitCost": 2550,
     "unitPrice": 2990,
-    "dailyUnits": 6
+    "dailyUnits": 14.93
   },
   {
     "code": "LAP-1004",
@@ -37,7 +37,7 @@
     "brand": "Orbis",
     "unitCost": 10200,
     "unitPrice": 11800,
-    "dailyUnits": 1
+    "dailyUnits": 0.87
   },
   {
     "code": "PC-1101",
@@ -47,7 +47,7 @@
     "brand": "Orbis",
     "unitCost": 6300,
     "unitPrice": 7250,
-    "dailyUnits": 1
+    "dailyUnits": 0.49
   },
   {
     "code": "PC-1102",
@@ -57,7 +57,7 @@
     "brand": "Tecnara",
     "unitCost": 3100,
     "unitPrice": 3650,
-    "dailyUnits": 2
+    "dailyUnits": 0.15
   },
   {
     "code": "MON-2001",
@@ -67,7 +67,7 @@
     "brand": "Lumetra",
     "unitCost": 780,
     "unitPrice": 1090,
-    "dailyUnits": 12
+    "dailyUnits": 33.18
   },
   {
     "code": "MON-2002",
@@ -77,7 +77,7 @@
     "brand": "Lumetra",
     "unitCost": 1650,
     "unitPrice": 2150,
-    "dailyUnits": 5
+    "dailyUnits": 5.86
   },
   {
     "code": "MON-2003",
@@ -87,7 +87,7 @@
     "brand": "Corvex",
     "unitCost": 2900,
     "unitPrice": 3590,
-    "dailyUnits": 2
+    "dailyUnits": 0.35
   },
   {
     "code": "CMP-3001",
@@ -97,7 +97,7 @@
     "brand": "Corvex",
     "unitCost": 1480,
     "unitPrice": 1690,
-    "dailyUnits": 5
+    "dailyUnits": 1.71
   },
   {
     "code": "CMP-3002",
@@ -107,7 +107,7 @@
     "brand": "Corvex",
     "unitCost": 2700,
     "unitPrice": 3050,
-    "dailyUnits": 2
+    "dailyUnits": 0.05
   },
   {
     "code": "CMP-3003",
@@ -117,7 +117,7 @@
     "brand": "Quarzo",
     "unitCost": 390,
     "unitPrice": 520,
-    "dailyUnits": 14
+    "dailyUnits": 2.95
   },
   {
     "code": "CMP-3004",
@@ -127,7 +127,7 @@
     "brand": "Quarzo",
     "unitCost": 520,
     "unitPrice": 720,
-    "dailyUnits": 16
+    "dailyUnits": 32.95
   },
   {
     "code": "CMP-3005",
@@ -137,7 +137,7 @@
     "brand": "Quarzo",
     "unitCost": 210,
     "unitPrice": 320,
-    "dailyUnits": 18
+    "dailyUnits": 1.35
   },
   {
     "code": "CMP-3006",
@@ -147,7 +147,7 @@
     "brand": "Kestrel",
     "unitCost": 2850,
     "unitPrice": 3190,
-    "dailyUnits": 3
+    "dailyUnits": 2.1
   },
   {
     "code": "CMP-3007",
@@ -157,7 +157,7 @@
     "brand": "Tecnara",
     "unitCost": 1050,
     "unitPrice": 1290,
-    "dailyUnits": 4
+    "dailyUnits": 0.06
   },
   {
     "code": "CMP-3008",
@@ -167,7 +167,7 @@
     "brand": "Nimbo",
     "unitCost": 420,
     "unitPrice": 590,
-    "dailyUnits": 6
+    "dailyUnits": 0.07
   },
   {
     "code": "CMP-3009",
@@ -177,7 +177,7 @@
     "brand": "Nimbo",
     "unitCost": 340,
     "unitPrice": 520,
-    "dailyUnits": 5
+    "dailyUnits": 0.05
   },
   {
     "code": "ACC-4001",
@@ -187,7 +187,7 @@
     "brand": "Nimbo",
     "unitCost": 58,
     "unitPrice": 99,
-    "dailyUnits": 85
+    "dailyUnits": 194.13
   },
   {
     "code": "ACC-4002",
@@ -197,7 +197,7 @@
     "brand": "Corvex",
     "unitCost": 165,
     "unitPrice": 279,
-    "dailyUnits": 30
+    "dailyUnits": 19.45
   },
   {
     "code": "ACC-4003",
@@ -207,7 +207,7 @@
     "brand": "Nimbo",
     "unitCost": 62,
     "unitPrice": 109,
-    "dailyUnits": 45
+    "dailyUnits": 7.47
   },
   {
     "code": "ACC-4004",
@@ -217,7 +217,7 @@
     "brand": "Corvex",
     "unitCost": 290,
     "unitPrice": 449,
-    "dailyUnits": 14
+    "dailyUnits": 0.22
   },
   {
     "code": "ACC-4005",
@@ -227,7 +227,7 @@
     "brand": "Voltara",
     "unitCost": 125,
     "unitPrice": 199,
-    "dailyUnits": 40
+    "dailyUnits": 78.23
   },
   {
     "code": "ACC-4006",
@@ -237,7 +237,7 @@
     "brand": "Corvex",
     "unitCost": 230,
     "unitPrice": 379,
-    "dailyUnits": 18
+    "dailyUnits": 0.93
   },
   {
     "code": "ACC-4007",
@@ -247,7 +247,7 @@
     "brand": "Lumetra",
     "unitCost": 160,
     "unitPrice": 269,
-    "dailyUnits": 15
+    "dailyUnits": 0.69
   },
   {
     "code": "ACC-4008",
@@ -257,7 +257,7 @@
     "brand": "Orbis",
     "unitCost": 140,
     "unitPrice": 249,
-    "dailyUnits": 20
+    "dailyUnits": 0.92
   },
   {
     "code": "ACC-4009",
@@ -267,7 +267,7 @@
     "brand": "Tecnara",
     "unitCost": 18,
     "unitPrice": 39,
-    "dailyUnits": 120
+    "dailyUnits": 48.53
   },
   {
     "code": "ACC-4010",
@@ -277,7 +277,7 @@
     "brand": "Tecnara",
     "unitCost": 160,
     "unitPrice": 269,
-    "dailyUnits": 16
+    "dailyUnits": 0.24
   },
   {
     "code": "ACC-4011",
@@ -287,7 +287,7 @@
     "brand": "Nimbo",
     "unitCost": 45,
     "unitPrice": 89,
-    "dailyUnits": 35
+    "dailyUnits": 0.39
   },
   {
     "code": "RED-5001",
@@ -297,7 +297,7 @@
     "brand": "Kestrel",
     "unitCost": 520,
     "unitPrice": 749,
-    "dailyUnits": 8
+    "dailyUnits": 0.88
   },
   {
     "code": "RED-5002",
@@ -307,7 +307,7 @@
     "brand": "Kestrel",
     "unitCost": 210,
     "unitPrice": 325,
-    "dailyUnits": 5
+    "dailyUnits": 0.07
   },
   {
     "code": "RED-5003",
@@ -317,7 +317,7 @@
     "brand": "Kestrel",
     "unitCost": 55,
     "unitPrice": 99,
-    "dailyUnits": 22
+    "dailyUnits": 0.53
   },
   {
     "code": "IMP-6001",
@@ -327,7 +327,7 @@
     "brand": "Orbis",
     "unitCost": 1520,
     "unitPrice": 1890,
-    "dailyUnits": 4
+    "dailyUnits": 2.33
   },
   {
     "code": "IMP-6002",
@@ -337,7 +337,7 @@
     "brand": "Orbis",
     "unitCost": 48,
     "unitPrice": 85,
-    "dailyUnits": 60
+    "dailyUnits": 11.83
   },
   {
     "code": "PRO-7001",
@@ -347,7 +347,7 @@
     "brand": "Voltara",
     "unitCost": 980,
     "unitPrice": 1350,
-    "dailyUnits": 7
+    "dailyUnits": 6.13
   },
   {
     "code": "PRO-7002",
@@ -357,7 +357,7 @@
     "brand": "Voltara",
     "unitCost": 165,
     "unitPrice": 259,
-    "dailyUnits": 18
+    "dailyUnits": 1.1
   },
   {
     "code": "ALM-8001",
@@ -367,7 +367,7 @@
     "brand": "Quarzo",
     "unitCost": 520,
     "unitPrice": 699,
-    "dailyUnits": 10
+    "dailyUnits": 3.34
   },
   {
     "code": "ALM-8002",
@@ -377,6 +377,6 @@
     "brand": "Quarzo",
     "unitCost": 32,
     "unitPrice": 65,
-    "dailyUnits": 70
+    "dailyUnits": 1.88
   }
 ]

@@ -30,6 +30,12 @@ export type ProductSalesRow = {
   margin: number
   /** Average unit price with VAT. */
   averagePrice: number
+  /** totalSales / the sum over every product */
+  share: number
+  /** Share of this product plus every better seller (Pareto curve). */
+  cumulativeShare: number
+  /** ABC class from cumulativeShare (see ABC_LIMITS). */
+  abc: "A" | "B" | "C"
 }
 
 export type CategorySalesRow = {
@@ -122,4 +128,41 @@ export type TrendReportResult = ReportResult<TrendPeriod> & {
     /** Projected sales for the whole range; null when it has already ended. */
     projectedSales: number | null
   }
+}
+
+/** One month of the year-over-year comparison. Amounts are before VAT. */
+export type MonthComparison = Period & {
+  /** 1–12 */
+  month: number
+  /** This year's sales on the days that count; null if the month hasn't started. */
+  sales: number | null
+  /** The whole month last year. */
+  priorSales: number
+  /** Last year, same days of the month as the ones that count (like-for-like). */
+  priorSalesToDate: number
+}
+
+export type MonthlyComparisonResult = ReportResult<MonthComparison> & {
+  year: number
+  priorYear: number
+}
+
+export type ChannelSeasonalityRow = {
+  id: string
+  channel: string
+  /** Sales before VAT per month (Jan…Dec); null before the month starts. */
+  sales: (number | null)[]
+  /**
+   * Month strength for this channel: its average daily sales in the month
+   * over its average daily sales in the year (1 = a normal month).
+   */
+  index: (number | null)[]
+  /** Sales before VAT for the year (to date). */
+  total: number
+}
+
+export type ChannelSeasonalityResult = ReportResult<ChannelSeasonalityRow> & {
+  year: number
+  /** The 12 months, with how many of their days count (see Period). */
+  months: Period[]
 }

@@ -23,7 +23,7 @@ const TOP = 10
  * tooltip has the full name). Phones get a narrower axis so bars stay visible.
  */
 const AXIS = {
-  wide: { width: 170, chars: 26 },
+  wide: { width: 190, chars: 26 },
   narrow: { width: 112, chars: 16 },
 }
 

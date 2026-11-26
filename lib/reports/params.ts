@@ -1,3 +1,4 @@
+import { MIN_DATE } from "@/lib/dates"
 import { dateRangeSchema, type DateRange } from "@/lib/validation"
 
 type SearchParams = Record<string, string | string[] | undefined>
@@ -38,4 +39,39 @@ export function parseRangeParams(searchParams: SearchParams): RangeParams {
     })
     .map((issue) => issue.message)
   return { status: "invalid", errors }
+}
+
+/** Earliest year a comparison can show: its prior year must be ≥ MIN_DATE. */
+export const MIN_COMPARISON_YEAR = Number(MIN_DATE.slice(0, 4)) + 1
+
+export type YearParams =
+  { status: "invalid"; error: string } | { status: "valid"; year: number }
+
+/**
+ * Reads ?anio=2025. No year means the current one, so the report shows
+ * something right away. The URL is user input: validated before any query.
+ */
+export function parseYearParam(
+  searchParams: SearchParams,
+  today: string
+): YearParams {
+  const currentYear = Number(today.slice(0, 4))
+  const value = first(searchParams.anio)
+  if (value === undefined || value === "") {
+    return { status: "valid", year: currentYear }
+  }
+  const year = Number(value)
+  if (!/^\d{4}$/.test(value) || year < MIN_COMPARISON_YEAR) {
+    return {
+      status: "invalid",
+      error: `El año debe estar entre ${MIN_COMPARISON_YEAR} y ${currentYear}.`,
+    }
+  }
+  if (year > currentYear) {
+    return {
+      status: "invalid",
+      error: `El año no puede ser posterior a ${currentYear}.`,
+    }
+  }
+  return { status: "valid", year }
 }

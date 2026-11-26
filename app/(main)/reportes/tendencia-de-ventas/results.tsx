@@ -13,6 +13,7 @@ import { getSalesTrend } from "@/lib/reports/queries"
 import type { DateRange } from "@/lib/validation"
 
 import { GoalChart } from "./goal-chart"
+import { GoalRadial } from "./goal-radial"
 import { MarginChart } from "./margin-chart"
 import { SalesVsPriorChart } from "./sales-vs-prior-chart"
 import { TrendTable } from "./trend-table"
@@ -83,7 +84,12 @@ export async function TrendResults({ range }: { range: DateRange }) {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {outlook && <p className="text-sm font-medium">{outlook}</p>}
-          <GoalChart rows={rows} granularity={granularity} />
+          {/* The radial answers "where are we?"; the curve, "how did we get
+              here, and where are we heading?". Side by side on md. */}
+          <div className="grid items-center gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+            <GoalRadial sales={sales} goalToDate={goalToDate} goal={goal} />
+            <GoalChart rows={rows} granularity={granularity} />
+          </div>
         </CardContent>
       </Card>
       <Card className="lg:col-span-2">

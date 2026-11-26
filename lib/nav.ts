@@ -50,6 +50,11 @@ export const mainNav: NavItem[] = [
         description: "Ventas, notas de crédito y total neto por canal.",
       },
       {
+        title: "Estacionalidad por canal",
+        href: "/reportes/estacionalidad-por-canal",
+        description: "Qué meses son fuertes o flojos para cada canal.",
+      },
+      {
         title: "Ventas por producto",
         href: "/reportes/ventas-por-producto",
         description: "Unidades, venta y utilidad de cada producto.",
@@ -63,6 +68,11 @@ export const mainNav: NavItem[] = [
         title: "Tendencia de ventas",
         href: "/reportes/tendencia-de-ventas",
         description: "Venta vs. año anterior, avance de meta y margen.",
+      },
+      {
+        title: "Comparativo anual",
+        href: "/reportes/comparativo-anual",
+        description: "Venta de cada mes contra el mismo mes del año anterior.",
       },
     ],
   },
