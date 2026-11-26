@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { Badge } from "@/components/ui/badge"
 import { getCategories } from "@/data/categories"
 import { getBrands, getProduct } from "@/data/products"
 
-import { ProductForm } from "./product-form"
+import { ProductForm } from "../product-form"
 
 // The product is read without a <Suspense> around it, so an unknown code
 // calls notFound() before streaming starts and the response is a real 404.
@@ -33,9 +34,16 @@ export default async function Page(
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p className="font-mono text-xs text-muted-foreground">
-          {product.code}
-        </p>
+        <div className="flex items-center gap-2">
+          <p className="font-mono text-xs text-muted-foreground">
+            {product.code}
+          </p>
+          {product.status === "inactive" && (
+            <Badge variant="outline" className="text-muted-foreground">
+              Inactivo
+            </Badge>
+          )}
+        </div>
         <h1 className="text-2xl font-semibold tracking-tight">
           {product.description}
         </h1>

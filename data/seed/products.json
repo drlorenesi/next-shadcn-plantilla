@@ -5,6 +5,7 @@
     "description": "Laptop Voltara Air 14\" - Ryzen 5, 16 GB, 512 GB SSD",
     "categoryCode": "LAP",
     "brand": "Voltara",
+    "status": "active",
     "unitCost": 5200,
     "pricing": {
       "method": "category",
@@ -19,6 +20,7 @@
     "description": "Laptop Voltara Pro 15.6\" - Core i7, 16 GB, 1 TB SSD",
     "categoryCode": "LAP",
     "brand": "Voltara",
+    "status": "active",
     "unitCost": 8100,
     "pricing": {
       "method": "category",
@@ -33,6 +35,7 @@
     "description": "Laptop Kestrel Nova 14\" - Celeron, 8 GB, 256 GB SSD",
     "categoryCode": "LAP",
     "brand": "Kestrel",
+    "status": "active",
     "unitCost": 2550,
     "pricing": {
       "method": "markup",
@@ -47,6 +50,7 @@
     "description": "Laptop Orbis Work 16\" - Ryzen 7, 32 GB, 1 TB SSD",
     "categoryCode": "LAP",
     "brand": "Orbis",
+    "status": "active",
     "unitCost": 10200,
     "pricing": {
       "method": "category",
@@ -61,6 +65,7 @@
     "description": "Todo en uno Orbis 24\" - Core i5, 16 GB, 512 GB SSD",
     "categoryCode": "PC",
     "brand": "Orbis",
+    "status": "active",
     "unitCost": 6300,
     "pricing": {
       "method": "margin",
@@ -75,6 +80,7 @@
     "description": "Mini PC Tecnara Cubo - Ryzen 5, 16 GB, 512 GB SSD",
     "categoryCode": "PC",
     "brand": "Tecnara",
+    "status": "active",
     "unitCost": 3100,
     "pricing": {
       "method": "margin",
@@ -89,6 +95,7 @@
     "description": "Monitor Lumetra 24\" FHD - IPS, 75 Hz",
     "categoryCode": "MON",
     "brand": "Lumetra",
+    "status": "active",
     "unitCost": 780,
     "pricing": {
       "method": "margin",
@@ -103,6 +110,7 @@
     "description": "Monitor Lumetra 27\" QHD - IPS, 165 Hz",
     "categoryCode": "MON",
     "brand": "Lumetra",
+    "status": "active",
     "unitCost": 1650,
     "pricing": {
       "method": "category",
@@ -117,6 +125,7 @@
     "description": "Monitor Corvex 34\" ultrawide - VA curvo, 144 Hz",
     "categoryCode": "MON",
     "brand": "Corvex",
+    "status": "active",
     "unitCost": 2900,
     "pricing": {
       "method": "margin",
@@ -131,6 +140,7 @@
     "description": "Procesador Corvex R5 7600 - 6 núcleos, AM5",
     "categoryCode": "CMP",
     "brand": "Corvex",
+    "status": "active",
     "unitCost": 1480,
     "pricing": {
       "method": "margin",
@@ -145,6 +155,7 @@
     "description": "Procesador Corvex R7 7800 - 8 núcleos, AM5",
     "categoryCode": "CMP",
     "brand": "Corvex",
+    "status": "active",
     "unitCost": 2700,
     "pricing": {
       "method": "markup",
@@ -159,6 +170,7 @@
     "description": "Memoria RAM Quarzo 16 GB - DDR5 5600",
     "categoryCode": "CMP",
     "brand": "Quarzo",
+    "status": "active",
     "unitCost": 390,
     "pricing": {
       "method": "category",
@@ -173,6 +185,7 @@
     "description": "SSD Quarzo 1 TB NVMe - PCIe 4.0",
     "categoryCode": "CMP",
     "brand": "Quarzo",
+    "status": "active",
     "unitCost": 520,
     "pricing": {
       "method": "margin",
@@ -187,6 +200,7 @@
     "description": "SSD Quarzo 480 GB SATA - 2.5\"",
     "categoryCode": "CMP",
     "brand": "Quarzo",
+    "status": "active",
     "unitCost": 210,
     "pricing": {
       "method": "margin",
@@ -201,6 +215,7 @@
     "description": "Tarjeta de video Kestrel 4060 - 8 GB GDDR6",
     "categoryCode": "CMP",
     "brand": "Kestrel",
+    "status": "active",
     "unitCost": 2850,
     "pricing": {
       "method": "markup",
@@ -215,6 +230,7 @@
     "description": "Tarjeta madre Tecnara B650M - AM5, DDR5",
     "categoryCode": "CMP",
     "brand": "Tecnara",
+    "status": "active",
     "unitCost": 1050,
     "pricing": {
       "method": "margin",
@@ -229,6 +245,7 @@
     "description": "Fuente de poder Nimbo 650 W - 80 Plus Bronze",
     "categoryCode": "CMP",
     "brand": "Nimbo",
+    "status": "active",
     "unitCost": 420,
     "pricing": {
       "method": "margin",
@@ -243,6 +260,7 @@
     "description": "Case Nimbo Aire M3 - Micro ATX, vidrio templado",
     "categoryCode": "CMP",
     "brand": "Nimbo",
+    "status": "active",
     "unitCost": 340,
     "pricing": {
       "method": "margin",
@@ -257,6 +275,7 @@
     "description": "Mouse inalámbrico Nimbo W200 - 2.4 GHz",
     "categoryCode": "ACC",
     "brand": "Nimbo",
+    "status": "active",
     "unitCost": 58,
     "pricing": {
       "method": "category",
@@ -271,6 +290,7 @@
     "description": "Mouse gamer Corvex X7 - 16 000 DPI, RGB",
     "categoryCode": "ACC",
     "brand": "Corvex",
+    "status": "active",
     "unitCost": 165,
     "pricing": {
       "method": "category",
@@ -285,6 +305,7 @@
     "description": "Teclado Nimbo C100 - USB, español",
     "categoryCode": "ACC",
     "brand": "Nimbo",
+    "status": "active",
     "unitCost": 62,
     "pricing": {
       "method": "category",
@@ -299,6 +320,7 @@
     "description": "Teclado mecánico Corvex TKL - Switch rojo, RGB",
     "categoryCode": "ACC",
     "brand": "Corvex",
+    "status": "active",
     "unitCost": 290,
     "pricing": {
       "method": "margin",
@@ -313,6 +335,7 @@
     "description": "Combo teclado y mouse Voltara - Inalámbrico, español",
     "categoryCode": "ACC",
     "brand": "Voltara",
+    "status": "active",
     "unitCost": 125,
     "pricing": {
       "method": "margin",
@@ -327,6 +350,7 @@
     "description": "Headset Corvex Pro - Sonido 7.1, USB",
     "categoryCode": "ACC",
     "brand": "Corvex",
+    "status": "active",
     "unitCost": 230,
     "pricing": {
       "method": "margin",
@@ -341,6 +365,7 @@
     "description": "Cámara web Lumetra 1080p - Micrófono integrado",
     "categoryCode": "ACC",
     "brand": "Lumetra",
+    "status": "active",
     "unitCost": 160,
     "pricing": {
       "method": "category",
@@ -355,6 +380,7 @@
     "description": "Mochila Orbis Urbana 15.6\" - Antirrobo",
     "categoryCode": "ACC",
     "brand": "Orbis",
+    "status": "active",
     "unitCost": 140,
     "pricing": {
       "method": "margin",
@@ -369,6 +395,7 @@
     "description": "Cable HDMI Tecnara 2 m - 4K",
     "categoryCode": "ACC",
     "brand": "Tecnara",
+    "status": "active",
     "unitCost": 18,
     "pricing": {
       "method": "category",
@@ -383,6 +410,7 @@
     "description": "Adaptador USB-C Tecnara 7 en 1 - HDMI, USB, lector SD",
     "categoryCode": "ACC",
     "brand": "Tecnara",
+    "status": "active",
     "unitCost": 160,
     "pricing": {
       "method": "category",
@@ -397,6 +425,7 @@
     "description": "Mousepad Nimbo XL - 90 × 40 cm",
     "categoryCode": "ACC",
     "brand": "Nimbo",
+    "status": "active",
     "unitCost": 45,
     "pricing": {
       "method": "margin",
@@ -411,6 +440,7 @@
     "description": "Router Kestrel AX3000 - Wi-Fi 6, doble banda",
     "categoryCode": "RED",
     "brand": "Kestrel",
+    "status": "active",
     "unitCost": 520,
     "pricing": {
       "method": "margin",
@@ -425,6 +455,7 @@
     "description": "Switch Kestrel 16 puertos - 10/100, no administrable",
     "categoryCode": "RED",
     "brand": "Kestrel",
+    "status": "active",
     "unitCost": 210,
     "pricing": {
       "method": "category",
@@ -439,6 +470,7 @@
     "description": "Adaptador Wi-Fi USB Kestrel - AC600",
     "categoryCode": "RED",
     "brand": "Kestrel",
+    "status": "active",
     "unitCost": 55,
     "pricing": {
       "method": "margin",
@@ -453,6 +485,7 @@
     "description": "Impresora Orbis TintaMax T3 - Multifuncional, Wi-Fi",
     "categoryCode": "IMP",
     "brand": "Orbis",
+    "status": "active",
     "unitCost": 1520,
     "pricing": {
       "method": "markup",
@@ -467,6 +500,7 @@
     "description": "Botella de tinta Orbis 664 - Negra, 70 ml",
     "categoryCode": "IMP",
     "brand": "Orbis",
+    "status": "active",
     "unitCost": 48,
     "pricing": {
       "method": "margin",
@@ -481,6 +515,7 @@
     "description": "UPS Voltara 1000 VA - 8 tomas, pantalla LCD",
     "categoryCode": "PRO",
     "brand": "Voltara",
+    "status": "active",
     "unitCost": 980,
     "pricing": {
       "method": "margin",
@@ -495,6 +530,7 @@
     "description": "Regulador Voltara 1200 VA - 8 tomas",
     "categoryCode": "PRO",
     "brand": "Voltara",
+    "status": "active",
     "unitCost": 165,
     "pricing": {
       "method": "margin",
@@ -509,6 +545,7 @@
     "description": "Disco duro externo Quarzo 2 TB - USB 3.2",
     "categoryCode": "ALM",
     "brand": "Quarzo",
+    "status": "active",
     "unitCost": 520,
     "pricing": {
       "method": "margin",
@@ -523,6 +560,7 @@
     "description": "Memoria USB Quarzo 64 GB - USB 3.2",
     "categoryCode": "ALM",
     "brand": "Quarzo",
+    "status": "active",
     "unitCost": 32,
     "pricing": {
       "method": "markup",

@@ -27,21 +27,6 @@ export const mainNav: NavItem[] = [
     ],
   },
   {
-    title: "Catálogos",
-    items: [
-      {
-        title: "Productos",
-        href: "/catalogos/productos",
-        description: "Datos de cada producto y su regla de precio.",
-      },
-      {
-        title: "Categorías",
-        href: "/catalogos/categorias",
-        description: "Agrupan productos y fijan su margen meta.",
-      },
-    ],
-  },
-  {
     title: "Reportes",
     items: [
       {
@@ -73,6 +58,21 @@ export const mainNav: NavItem[] = [
         title: "Comparativo anual",
         href: "/reportes/comparativo-anual",
         description: "Venta de cada mes contra el mismo mes del año anterior.",
+      },
+    ],
+  },
+  {
+    title: "Catálogos",
+    items: [
+      {
+        title: "Productos",
+        href: "/catalogos/productos",
+        description: "Datos de cada producto y su regla de precio.",
+      },
+      {
+        title: "Categorías",
+        href: "/catalogos/categorias",
+        description: "Agrupan productos y fijan su margen meta.",
       },
     ],
   },

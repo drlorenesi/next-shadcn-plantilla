@@ -2,17 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
+import { useRouter } from "next/navigation"
 import { Controller, useWatch } from "react-hook-form"
 
 import { BackButton } from "@/components/back-button"
 import { FormRow } from "@/components/form-row"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldLabel,
   FieldLegend,
   FieldSeparator,
   FieldSet,
@@ -46,19 +50,38 @@ import {
   withVat,
 } from "@/lib/pricing"
 
-import { updateProductAction } from "./actions"
+import { createProductAction, updateProductAction } from "./actions"
 import { productSchema, type ProductValues } from "./schema"
 
 type CategoryOption = { code: string; name: string; targetMargin: number }
 type TextField = "partNumber" | "description" | "brand"
 type SelectFieldName = "categoryCode" | "pricingMethod" | "rounding"
 
+const LIST = "/catalogos/productos"
+
+const EMPTY: ProductValues = {
+  code: "",
+  unitCost: "",
+  partNumber: "",
+  description: "",
+  categoryCode: "",
+  brand: "",
+  // New products start active; the status shows only when editing.
+  status: "active",
+  pricingMethod: "category",
+  rate: "",
+  rounding: "unit",
+}
+
 function toValues(product: Product): ProductValues {
   return {
+    code: product.code,
+    unitCost: product.unitCost.toFixed(2),
     partNumber: product.partNumber,
     description: product.description,
     categoryCode: product.categoryCode,
     brand: product.brand,
+    status: product.status,
     pricingMethod: product.pricing.method,
     rate:
       product.pricing.rate === null
@@ -77,29 +100,46 @@ const roundingItems = ROUNDINGS.map((value) => ({
   label: ROUNDING_LABELS[value],
 }))
 
+/**
+ * Creates a product, or edits `product` when it's given. The code and the
+ * starting cost are typed only when creating.
+ */
 export function ProductForm({
   product,
   categories,
   brands,
+  nextCodes = {},
 }: {
-  product: Product
+  product?: Product
   categories: CategoryOption[]
   brands: string[]
+  /** Suggested code per category, for a new product (see getNextProductCodes). */
+  nextCodes?: Record<string, string>
 }) {
+  const router = useRouter()
+  const editing = product !== undefined
+
   const { form, action, handleSubmitWithAction } = useHookFormAction(
-    updateProductAction.bind(null, product.code),
+    // Same schema for both; when editing, the action uses the bound code.
+    editing
+      ? updateProductAction.bind(null, product.code)
+      : createProductAction,
     zodResolver(productSchema),
     {
-      formProps: { defaultValues: toValues(product) },
+      formProps: { defaultValues: editing ? toValues(product) : EMPTY },
       actionProps: {
-        onSuccess: ({ input }) => {
+        onSuccess: ({ data, input }) => {
           toast.add({
             type: "success",
-            title: "Producto actualizado",
-            description: `Se guardaron los cambios de ${product.code}.`,
+            title: editing ? "Producto actualizado" : "Producto creado",
+            description: editing
+              ? `Se guardaron los cambios de ${data?.code}.`
+              : `${data?.code}: ${input.description}`,
           })
-          // The saved values become the new baseline (clears isDirty).
-          form.reset(input)
+          // Editing: the saved values become the new baseline (clears
+          // isDirty). Creating: back to the list, which now includes it.
+          if (editing) form.reset(input)
+          else router.push(LIST)
         },
         onError: ({ error }) => {
           // Field errors already show inline; only unexpected errors toast.
@@ -115,9 +155,9 @@ export function ProductForm({
     }
   )
 
-  const [categoryCode, pricingMethod, rate, rounding] = useWatch({
+  const [categoryCode, pricingMethod, rate, rounding, unitCostText] = useWatch({
     control: form.control,
-    name: ["categoryCode", "pricingMethod", "rate", "rounding"],
+    name: ["categoryCode", "pricingMethod", "rate", "rounding", "unitCost"],
   })
   const category = categories.find((item) => item.code === categoryCode)
   const categoryItems = categories.map((item) => ({
@@ -126,15 +166,20 @@ export function ProductForm({
   }))
 
   // Live preview with the same function the server uses for the stored price.
-  // Hidden while the percentage can't be calculated yet.
+  // Hidden while the cost or the percentage can't be calculated yet.
+  const unitCost = editing
+    ? product.unitCost
+    : /^\d{1,7}(\.\d{1,2})?$/.test(unitCostText) && Number(unitCostText) > 0
+      ? Number(unitCostText)
+      : null
   const rateValid =
     pricingMethod === "category" ||
     (/^\d{1,3}(\.\d)?$/.test(rate) &&
       (pricingMethod === "markup" || Number(rate) < 90))
   const price =
-    category && rateValid
+    category && rateValid && unitCost !== null
       ? calculatePrice(
-          product.unitCost,
+          unitCost,
           {
             method: pricingMethod,
             rate: pricingMethod === "category" ? null : Number(rate) / 100,
@@ -143,7 +188,8 @@ export function ProductForm({
           category.targetMargin
         )
       : null
-  const margin = price === null ? null : marginOf(product.unitCost, price)
+  const margin =
+    price === null || unitCost === null ? null : marginOf(unitCost, price)
 
   function textField(name: TextField, label: string, list?: string[]) {
     const errorId = `${name}-error`
@@ -181,7 +227,8 @@ export function ProductForm({
     name: SelectFieldName,
     label: string,
     items: { value: string; label: string }[],
-    onChange?: (value: string) => void
+    onChange?: (value: string) => void,
+    hint?: { id: string; text: string }
   ) {
     const errorId = `${name}-error`
     return (
@@ -192,7 +239,8 @@ export function ProductForm({
           <FormRow label={label} htmlFor={name} invalid={fieldState.invalid}>
             <Select
               items={items}
-              value={field.value}
+              // null shows the placeholder (a new product has no category yet).
+              value={field.value || null}
               onValueChange={(value) => {
                 if (value === null) return
                 field.onChange(value)
@@ -205,9 +253,9 @@ export function ProductForm({
                 className="w-full"
                 onBlur={field.onBlur}
                 aria-invalid={fieldState.invalid}
-                aria-describedby={fieldState.invalid ? errorId : undefined}
+                aria-describedby={fieldState.invalid ? errorId : hint?.id}
               >
-                <SelectValue />
+                <SelectValue placeholder="Elige una opción" />
               </SelectTrigger>
               <SelectContent>
                 {items.map((item) => (
@@ -217,8 +265,12 @@ export function ProductForm({
                 ))}
               </SelectContent>
             </Select>
-            {fieldState.invalid && (
+            {fieldState.invalid ? (
               <FieldError id={errorId} errors={[fieldState.error]} />
+            ) : (
+              hint && (
+                <FieldDescription id={hint.id}>{hint.text}</FieldDescription>
+              )
             )}
           </FormRow>
         )}
@@ -236,42 +288,151 @@ export function ProductForm({
             <FieldSet>
               <FieldLegend>Datos generales</FieldLegend>
               <FieldGroup>
-                <FormRow label="Código" htmlFor="code">
-                  {/* The code is the product's key: shown, not editable. */}
-                  <Input
-                    id="code"
-                    value={product.code}
-                    readOnly
-                    className="font-mono text-muted-foreground"
-                  />
-                </FormRow>
+                {/* Creating: category first, so it can suggest the code. */}
+                {!editing &&
+                  selectField(
+                    "categoryCode",
+                    "Categoría",
+                    categoryItems,
+                    (code) => {
+                      // Replace the code only while it's empty or one we
+                      // suggested, never one the user typed.
+                      const current = form.getValues("code")
+                      const suggested = Object.values(nextCodes)
+                      if (!current || suggested.includes(current)) {
+                        form.setValue("code", nextCodes[code] ?? "", {
+                          shouldValidate: form.formState.isSubmitted,
+                        })
+                      }
+                    }
+                  )}
+                <Controller
+                  name="code"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <FormRow
+                      label="Código"
+                      htmlFor="code"
+                      invalid={fieldState.invalid}
+                    >
+                      <Input
+                        {...field}
+                        id="code"
+                        // The code is the key: set once, then fixed (sales
+                        // and reports refer to it).
+                        readOnly={editing}
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        className="font-mono uppercase read-only:text-muted-foreground"
+                        aria-invalid={fieldState.invalid}
+                        aria-describedby={
+                          fieldState.invalid ? "code-error" : "code-hint"
+                        }
+                      />
+                      {fieldState.invalid ? (
+                        <FieldError
+                          id="code-error"
+                          errors={[fieldState.error]}
+                        />
+                      ) : (
+                        <FieldDescription id="code-hint">
+                          {editing
+                            ? "El código no se puede cambiar."
+                            : "Se sugiere el siguiente de la categoría. No se puede cambiar después."}
+                        </FieldDescription>
+                      )}
+                    </FormRow>
+                  )}
+                />
                 {textField("partNumber", "No. de parte")}
                 {textField("description", "Descripción")}
-                {selectField("categoryCode", "Categoría", categoryItems)}
+                {editing &&
+                  selectField("categoryCode", "Categoría", categoryItems)}
                 {textField("brand", "Marca", brands)}
+                {editing && (
+                  <Controller
+                    name="status"
+                    control={form.control}
+                    render={({ field }) => (
+                      // The row's "Estado" label is visual; the checkbox's own
+                      // label ("Activo") names it.
+                      <FormRow label="Estado">
+                        <Field
+                          orientation="horizontal"
+                          // pt-1.5 lines the checkbox label up with the row label (h-7).
+                          className="@md/field-group:pt-1.5"
+                        >
+                          <Checkbox
+                            ref={field.ref}
+                            id="status"
+                            checked={field.value === "active"}
+                            onCheckedChange={(checked) =>
+                              field.onChange(checked ? "active" : "inactive")
+                            }
+                            onBlur={field.onBlur}
+                            aria-describedby="status-hint"
+                          />
+                          <FieldContent>
+                            <FieldLabel htmlFor="status">Activo</FieldLabel>
+                            <FieldDescription id="status-hint">
+                              Un producto inactivo no se puede vender, pero
+                              sigue en los reportes con su historial.
+                            </FieldDescription>
+                          </FieldContent>
+                        </Field>
+                      </FormRow>
+                    )}
+                  />
+                )}
               </FieldGroup>
             </FieldSet>
             <FieldSeparator />
             <FieldSet>
               <FieldLegend>Precio</FieldLegend>
               <FieldGroup>
-                <FormRow label="Costo unitario" htmlFor="unitCost">
-                  <InputGroup>
-                    <InputGroupAddon>
-                      <InputGroupText>Q</InputGroupText>
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      id="unitCost"
-                      value={product.unitCost.toFixed(2)}
-                      readOnly
-                      className="text-right text-muted-foreground tabular-nums"
-                      aria-describedby="unitCost-hint"
-                    />
-                  </InputGroup>
-                  <FieldDescription id="unitCost-hint">
-                    Viene de compras; no se edita aquí.
-                  </FieldDescription>
-                </FormRow>
+                <Controller
+                  name="unitCost"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <FormRow
+                      label="Costo unitario"
+                      htmlFor="unitCost"
+                      invalid={fieldState.invalid}
+                    >
+                      <InputGroup>
+                        <InputGroupAddon>
+                          <InputGroupText>Q</InputGroupText>
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          {...field}
+                          id="unitCost"
+                          readOnly={editing}
+                          inputMode="decimal"
+                          autoComplete="off"
+                          className="text-right tabular-nums read-only:text-muted-foreground"
+                          aria-invalid={fieldState.invalid}
+                          aria-describedby={
+                            fieldState.invalid
+                              ? "unitCost-error"
+                              : "unitCost-hint"
+                          }
+                        />
+                      </InputGroup>
+                      {fieldState.invalid ? (
+                        <FieldError
+                          id="unitCost-error"
+                          errors={[fieldState.error]}
+                        />
+                      ) : (
+                        <FieldDescription id="unitCost-hint">
+                          {editing
+                            ? "Viene de compras; no se edita aquí."
+                            : "Costo inicial. Después lo actualizan las compras."}
+                        </FieldDescription>
+                      )}
+                    </FormRow>
+                  )}
+                />
                 {selectField(
                   "pricingMethod",
                   "Método",
@@ -399,12 +560,16 @@ export function ProductForm({
               <FieldError errors={[form.formState.errors.root]} />
             )}
             <Field orientation="horizontal" className="justify-end">
-              <BackButton fallback="/catalogos/productos" />
+              <BackButton fallback={LIST} />
               <Button type="submit" disabled={action.isPending}>
                 {action.isPending && (
                   <Spinner data-icon="inline-start" aria-hidden="true" />
                 )}
-                {action.isPending ? "Guardando…" : "Guardar"}
+                {action.isPending
+                  ? "Guardando…"
+                  : editing
+                    ? "Guardar"
+                    : "Crear producto"}
               </Button>
             </Field>
           </FieldGroup>

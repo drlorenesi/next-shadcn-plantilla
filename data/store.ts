@@ -1,5 +1,6 @@
 import "server-only"
 
+import type { ProductStatus } from "@/lib/catalog"
 import type { PricingRule } from "@/lib/pricing"
 
 import categorySeed from "./seed/categories.json"
@@ -23,6 +24,8 @@ export type ProductRecord = {
   description: string
   categoryCode: string
   brand: string
+  /** Inactive products can't be sold but stay in the reports (history). */
+  status: ProductStatus
   /** Fixed here: in a real system it comes from purchasing or inventory. */
   unitCost: number
   pricing: PricingRule
@@ -35,21 +38,33 @@ type Tables = {
   products: Map<string, ProductRecord>
   /** Bumped on every write, so derived views know when to rebuild. */
   version: number
+  /** The record shape; a running dev server reseeds when it changes. */
+  schema: number
 }
+
+/** Bump when CategoryRecord or ProductRecord change shape. */
+const SCHEMA = 2
 
 // On globalThis so the data survives dev hot reloads (which re-run modules)
 // and every module instance sees the same tables.
 const store = globalThis as typeof globalThis & { catalogTables?: Tables }
+
+if (store.catalogTables?.schema !== SCHEMA) store.catalogTables = undefined
 
 export const db: Tables = (store.catalogTables ??= {
   categories: new Map(categorySeed.map((row) => [row.code, { ...row }])),
   products: new Map(
     productSeed.map((row) => [
       row.code,
-      { ...row, pricing: { ...row.pricing } as PricingRule },
+      {
+        ...row,
+        status: row.status as ProductStatus,
+        pricing: { ...row.pricing } as PricingRule,
+      },
     ])
   ),
   version: 0,
+  schema: SCHEMA,
 })
 
 /** Simulated database latency, so loading states are visible in development. */

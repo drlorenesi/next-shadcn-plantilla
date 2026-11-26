@@ -3,6 +3,7 @@ import "server-only"
 import { connection } from "next/server"
 import { cache } from "react"
 
+import type { ProductStatus } from "@/lib/catalog"
 import { calculatePrice, type PricingRule } from "@/lib/pricing"
 
 import { db, sleep, type ProductRecord } from "./store"
@@ -34,8 +35,12 @@ export type Product = Omit<ProductRecord, "dailyUnits"> & {
 /** What the product form may change. The code and the cost are fixed. */
 export type ProductUpdate = Pick<
   ProductRecord,
-  "partNumber" | "description" | "categoryCode" | "brand" | "pricing"
+  "partNumber" | "description" | "categoryCode" | "brand" | "status" | "pricing"
 >
+
+/** A new product: its details plus the code and the starting cost. */
+export type ProductInput = ProductUpdate &
+  Pick<ProductRecord, "code" | "unitCost">
 
 function toProduct({ dailyUnits, ...product }: ProductRecord): Product {
   void dailyUnits
@@ -57,13 +62,17 @@ function toProduct({ dailyUnits, ...product }: ProductRecord): Product {
 export type CatalogProduct = Product & { category: string; dailyUnits: number }
 
 const view = globalThis as typeof globalThis & {
-  catalogView?: { version: number; rows: CatalogProduct[] }
+  catalogView?: { tables: typeof db; version: number; rows: CatalogProduct[] }
 }
 
 /** Every product with its category and price, rebuilt only after a write. */
 export function catalog(): CatalogProduct[] {
-  if (view.catalogView?.version !== db.version) {
+  if (
+    view.catalogView?.tables !== db ||
+    view.catalogView.version !== db.version
+  ) {
     view.catalogView = {
+      tables: db,
       version: db.version,
       rows: [...db.products.values()].map((record) => {
         const product = toProduct(record)
@@ -78,15 +87,29 @@ export function catalog(): CatalogProduct[] {
   return view.catalogView.rows
 }
 
-/** Every product, by code. */
-export const getProducts = cache(async (): Promise<Product[]> => {
-  // Read at request time, never while prerendering at build (when a real
-  // database may not be reachable).
+/**
+ * Products by code, optionally only one status (in SQL, a parameter:
+ * `WHERE (@status IS NULL OR P.Estatus = @status)`).
+ */
+export const getProducts = cache(
+  async (status?: ProductStatus): Promise<Product[]> => {
+    // Read at request time, never while prerendering at build (when a real
+    // database may not be reachable).
+    await connection()
+    await sleep()
+    return [...db.products.values()]
+      .filter((product) => !status || product.status === status)
+      .map(toProduct)
+      .sort((a, b) => a.code.localeCompare(b.code))
+  }
+)
+
+/** How many products have each status, for the list's filter. */
+export const getProductStatusCounts = cache(async () => {
   await connection()
-  await sleep()
-  return [...db.products.values()]
-    .map(toProduct)
-    .sort((a, b) => a.code.localeCompare(b.code))
+  const counts: Record<ProductStatus, number> = { active: 0, inactive: 0 }
+  for (const product of db.products.values()) counts[product.status]++
+  return counts
 })
 
 /**
@@ -102,7 +125,7 @@ export const getProduct = cache(
   }
 )
 
-/** Existing brands, sorted, to suggest in the product form. */
+/** Existing brands (of any product, active or not), to suggest in the form. */
 export const getBrands = cache(async () => {
   await connection()
   return [...new Set([...db.products.values()].map((p) => p.brand))].sort(
@@ -110,8 +133,59 @@ export const getBrands = cache(async () => {
   )
 })
 
+/**
+ * The next free code in each category's numbering, to suggest in the new
+ * product form: LAP-1004 → LAP-1005. A category without numbered products
+ * starts at CODE-0001. In a real database this is a sequence or MAX()+1 (and
+ * the insert still has to handle a code taken in the meantime).
+ */
+export const getNextProductCodes = cache(
+  async (): Promise<Record<string, string>> => {
+    await connection()
+    const next: Record<string, string> = {}
+    for (const category of db.categories.values()) {
+      let prefix = category.code
+      let digits = 4
+      let highest = 0
+      for (const product of db.products.values()) {
+        if (product.categoryCode !== category.code) continue
+        const match = /^([A-Z0-9]+)-(\d+)$/.exec(product.code)
+        if (!match) continue
+        const number = Number(match[2])
+        if (number > highest) {
+          highest = number
+          prefix = match[1]
+          digits = match[2].length
+        }
+      }
+      let number = highest + 1
+      const codeFor = (n: number) =>
+        `${prefix}-${String(n).padStart(digits, "0")}`
+      while (db.products.has(codeFor(number))) number++
+      next[category.code] = codeFor(number)
+    }
+    return next
+  }
+)
+
 /** Why a save was refused, so the action can point at the right field. */
-export type ProductConflict = "missing" | "category"
+export type ProductConflict = "missing" | "category" | "code"
+
+export async function createProduct(
+  values: ProductInput
+): Promise<ProductConflict | null> {
+  await sleep()
+  if (db.products.has(values.code)) return "code"
+  if (!db.categories.has(values.categoryCode)) return "category"
+  db.products.set(values.code, {
+    ...values,
+    pricing: { ...values.pricing } as PricingRule,
+    // The dummy sales generator: a new product has no sales history.
+    dailyUnits: 0,
+  })
+  db.version++
+  return null
+}
 
 export async function updateProduct(
   code: string,

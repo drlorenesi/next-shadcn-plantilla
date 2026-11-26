@@ -1,12 +1,11 @@
 "use client"
 
-import Link from "next/link"
-
 import {
   createDataTableColumnHelper,
   sumFiltered,
 } from "@/components/data-table/columns"
 import { DataTable } from "@/components/data-table/data-table"
+import { TableLink } from "@/components/data-table/table-link"
 import type { Category } from "@/data/categories"
 import { formatInteger, formatPercent } from "@/lib/format"
 
@@ -17,12 +16,9 @@ const columns = column.columns([
     meta: { label: "Código" },
     // Only the display is a link: search, sorting and export use the code.
     cell: ({ getValue }) => (
-      <Link
-        href={`/catalogos/categorias/${getValue()}`}
-        className="font-medium text-primary underline-offset-4 hover:underline"
-      >
+      <TableLink href={`/catalogos/categorias/${getValue()}`}>
         {getValue()}
-      </Link>
+      </TableLink>
     ),
     footer: () => "Total",
   }),
