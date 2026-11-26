@@ -39,6 +39,8 @@ export type ProductSalesRow = {
 }
 
 export type CategorySalesRow = {
+  /** The category's code: its identity (colors key on it, not the name). */
+  code: string
   category: string
   /** Products in the catalog with this category. */
   productCount: number
@@ -71,7 +73,7 @@ export type Period = {
 }
 
 export type CategoryPeriod = Period & {
-  /** Sales before VAT per category; categories with no sales are omitted. */
+  /** Sales before VAT per category code; categories with no sales are omitted. */
   values: Record<string, number>
 }
 
@@ -112,6 +114,8 @@ export type CategoryReportResult = ReportResult<CategorySalesRow> & {
   granularity: Granularity
   /** Every period in the range, in order, including ones with no sales. */
   periods: CategoryPeriod[]
+  /** Category code → current name, for the chart's legend. */
+  categoryNames: Record<string, string>
 }
 
 export type TrendReportResult = ReportResult<TrendPeriod> & {

@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getChannelSeasonality } from "@/lib/reports/queries"
+import { getChannelSeasonality } from "@/data/reports"
 
 import { MONTHS, formatIndex, peakMonth } from "./months"
 import { SeasonalityHeatmap } from "./seasonality-heatmap"

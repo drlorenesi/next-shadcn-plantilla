@@ -3,10 +3,8 @@ import "server-only"
 import { addDaysISO, daysInRangeISO, todayISO } from "@/lib/dates"
 import type { DateRange } from "@/lib/validation"
 
-import { ABC_LIMITS, TARGET_GROWTH } from "./config"
-
-import channels from "./data/channels.json"
-import products from "./data/products.json"
+import { VAT_RATE } from "@/lib/pricing"
+import { ABC_LIMITS, TARGET_GROWTH } from "@/lib/reports/config"
 import type {
   CategoryPeriod,
   CategoryReportResult,
@@ -22,20 +20,21 @@ import type {
   ReportResult,
   TrendPeriod,
   TrendReportResult,
-} from "./types"
+} from "@/lib/reports/types"
 
-// Dummy data source. This file is the one seam a project replaces with real
-// database queries: keep the function signatures (a validated DateRange in,
-// ReportResult out) and the pages, tables and charts keep working.
+import { catalog, type CatalogProduct } from "./products"
+import channels from "./seed/channels.json"
+
+// Report queries (dummy). In a real project each exported function's body
+// becomes a SQL query (see data/products.ts for the shape): keep the
+// signatures (a validated DateRange in, ReportResult out) and the pages,
+// tables and charts keep working.
 //
 // Numbers are generated from the JSON catalogs, day by day, with a
 // deterministic hash: the same range always returns the same figures, and a
 // different range returns different ones. Days after today have no sales.
 // Volume grows year over year and follows a seasonal calendar (see
 // dayFactor), so trend and year-over-year charts have something to show.
-
-/** Guatemala's VAT (IVA), used for the average price with VAT. */
-const VAT_RATE = 0.12
 
 /** Simulated database latency, so loading states are visible in development. */
 const LATENCY_MS = 600
@@ -134,10 +133,8 @@ export async function getSalesByChannel(
   return { rows, generatedAt: new Date().toISOString() }
 }
 
-type Product = (typeof products)[number]
-
 /** One product's units and sales (before VAT) on one day. */
-function productDay(product: Product, day: string) {
+function productDay(product: CatalogProduct, day: string) {
   // dailyUnits can be fractional (0.3 ≈ two units a week for a slow mover).
   // Round the expected units up or down at random (deterministically), so
   // the long-run average matches instead of always rounding to 0.
@@ -153,7 +150,7 @@ function productDay(product: Product, day: string) {
 
 /** Every product's units and sales over `days`, sales rounded per product. */
 function productTotals(days: string[]) {
-  return products.map((product) => {
+  return catalog().map((product) => {
     let units = 0
     let sales = 0
     for (const day of days) {
@@ -174,7 +171,7 @@ function productTotals(days: string[]) {
 function dayTotals(day: string) {
   let sales = 0
   let cost = 0
-  for (const product of products) {
+  for (const product of catalog()) {
     const sold = productDay(product, day)
     sales += sold.sales
     cost += sold.units * product.unitCost
@@ -327,16 +324,23 @@ export async function getSalesByCategory(
   const periods: CategoryPeriod[] = buildPeriods(range, granularity).map(
     ({ counted, ...period }) => {
       const values: Record<string, number> = {}
+      const products = catalog()
       for (const day of counted) {
         for (const product of products) {
           const { sales } = productDay(product, day)
-          values[product.category] = (values[product.category] ?? 0) + sales
+          values[product.categoryCode] =
+            (values[product.categoryCode] ?? 0) + sales
         }
       }
       for (const category in values) values[category] = round2(values[category])
       return { ...period, values }
     }
   )
+
+  const categoryNames: Record<string, string> = {}
+  for (const product of catalog()) {
+    categoryNames[product.categoryCode] = product.categoryName
+  }
 
   const totals = new Map<
     string,
@@ -345,7 +349,7 @@ export async function getSalesByCategory(
   for (const { product, units, totalSales, totalCost } of productTotals(
     daysIn(range)
   )) {
-    const total = totals.get(product.category) ?? {
+    const total = totals.get(product.categoryCode) ?? {
       productCount: 0,
       units: 0,
       totalCost: 0,
@@ -355,17 +359,18 @@ export async function getSalesByCategory(
     total.units += units
     total.totalCost += totalCost
     total.sales += totalSales
-    totals.set(product.category, total)
+    totals.set(product.categoryCode, total)
   }
 
   const grandTotal = [...totals.values()].reduce((sum, t) => sum + t.sales, 0)
   const rows: CategorySalesRow[] = [...totals]
-    .map(([category, t]) => {
+    .map(([code, t]) => {
       const totalSales = round2(t.sales)
       const totalCost = round2(t.totalCost)
       const profit = round2(totalSales - totalCost)
       return {
-        category,
+        code,
+        category: categoryNames[code] ?? code,
         productCount: t.productCount,
         units: t.units,
         totalCost,
@@ -381,6 +386,7 @@ export async function getSalesByCategory(
     rows,
     granularity,
     periods,
+    categoryNames,
     generatedAt: new Date().toISOString(),
   }
 }

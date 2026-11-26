@@ -1,6 +1,7 @@
 // One fixed color per category, shared by the chart and the table, so a
 // category looks the same everywhere and never changes color with the range
-// (color follows the entity, never its rank).
+// (color follows the entity, never its rank). Keyed by the category's code,
+// so renaming it in /catalogos/categorias keeps its color.
 //
 // Same rule as the channel donut: the validated part-to-whole sequence
 // (palette slots 1–5 and 7, then plum; no green or red, which read as
@@ -11,26 +12,26 @@
 // chosen by long-run volume.
 
 export const FEATURED_CATEGORIES = [
-  { name: "Laptops", color: "var(--chart-1)" },
-  { name: "Componentes", color: "var(--chart-2)" },
-  { name: "Accesorios", color: "var(--chart-3)" },
-  { name: "Monitores", color: "var(--chart-4)" },
-  { name: "Computadoras", color: "var(--chart-5)" },
-  { name: "Protección eléctrica", color: "var(--chart-7)" },
-  { name: "Impresoras y suministros", color: "var(--chart-plum)" },
+  { code: "LAP", color: "var(--chart-1)" }, // Laptops
+  { code: "CMP", color: "var(--chart-2)" }, // Componentes
+  { code: "ACC", color: "var(--chart-3)" }, // Accesorios
+  { code: "MON", color: "var(--chart-4)" }, // Monitores
+  { code: "PC", color: "var(--chart-5)" }, // Computadoras
+  { code: "PRO", color: "var(--chart-7)" }, // Protección eléctrica
+  { code: "IMP", color: "var(--chart-plum)" }, // Impresoras y suministros
 ] as const
 
 export const OTHER_COLOR = "var(--chart-other)"
 
 const colorOf = new Map<string, string>(
-  FEATURED_CATEGORIES.map((category) => [category.name, category.color])
+  FEATURED_CATEGORIES.map((category) => [category.code, category.color])
 )
 
-export function isFeaturedCategory(name: string) {
-  return colorOf.has(name)
+export function isFeaturedCategory(code: string) {
+  return colorOf.has(code)
 }
 
 /** The category's color, or the "Otros" gray when it isn't featured. */
-export function categoryColor(name: string) {
-  return colorOf.get(name) ?? OTHER_COLOR
+export function categoryColor(code: string) {
+  return colorOf.get(code) ?? OTHER_COLOR
 }

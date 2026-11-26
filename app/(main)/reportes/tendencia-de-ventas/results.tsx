@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card"
 import { formatMoney, formatPercent } from "@/lib/format"
 import { TARGET_MARGIN } from "@/lib/reports/config"
-import { getSalesTrend } from "@/lib/reports/queries"
+import { getSalesTrend } from "@/data/reports"
 import type { DateRange } from "@/lib/validation"
 
 import { GoalChart } from "./goal-chart"

@@ -105,3 +105,24 @@ export const dateRangeSchema = z
   })
 
 export type DateRange = z.infer<typeof dateRangeSchema>
+
+// A required, trimmed text field of a data-entry form (catalogs).
+export function requiredText(requiredError: string, max: number) {
+  return z
+    .string()
+    .trim()
+    .min(1, { error: requiredError })
+    .max(max, { error: `Usa como máximo ${max} caracteres.` })
+}
+
+// A percentage as typed ("25" or "12.5"; empty allowed, so a form can make it
+// required only in some cases). It stays text in the schema: the RHF adapter
+// sends the resolver's output to the action, which parses it again, so a
+// string → number transform would fail on the server. The action converts it
+// (Number(text) / 100).
+export const percentTextSchema = z
+  .string()
+  .trim()
+  .regex(/^(\d{1,3}(\.\d)?)?$/, {
+    error: "Ingresa un porcentaje, con hasta 1 decimal (ej. 12.5).",
+  })

@@ -1,0 +1,47 @@
+[
+  {
+    "code": "LAP",
+    "name": "Laptops",
+    "targetMargin": 0.13
+  },
+  {
+    "code": "PC",
+    "name": "Computadoras",
+    "targetMargin": 0.14
+  },
+  {
+    "code": "MON",
+    "name": "Monitores",
+    "targetMargin": 0.23
+  },
+  {
+    "code": "CMP",
+    "name": "Componentes",
+    "targetMargin": 0.25
+  },
+  {
+    "code": "ACC",
+    "name": "Accesorios",
+    "targetMargin": 0.4
+  },
+  {
+    "code": "RED",
+    "name": "Redes",
+    "targetMargin": 0.35
+  },
+  {
+    "code": "IMP",
+    "name": "Impresoras y suministros",
+    "targetMargin": 0.31
+  },
+  {
+    "code": "PRO",
+    "name": "Protección eléctrica",
+    "targetMargin": 0.31
+  },
+  {
+    "code": "ALM",
+    "name": "Almacenamiento externo",
+    "targetMargin": 0.38
+  }
+]

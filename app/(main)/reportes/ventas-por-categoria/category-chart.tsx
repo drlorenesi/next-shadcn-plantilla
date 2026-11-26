@@ -47,7 +47,11 @@ type Column = {
 
 // Featured categories keep their slot (s1…s7) and color whatever the range;
 // every other category sums into "otros", stacked last (on top).
-function toColumns(periods: CategoryPeriod[], granularity: Granularity) {
+function toColumns(
+  periods: CategoryPeriod[],
+  granularity: Granularity,
+  names: Record<string, string>
+) {
   const others = new Set<string>()
   let total = 0
 
@@ -60,7 +64,7 @@ function toColumns(periods: CategoryPeriod[], granularity: Granularity) {
       total: 0,
     }
     FEATURED_CATEGORIES.forEach((category, i) => {
-      column[`s${i + 1}`] = period.values[category.name] ?? 0
+      column[`s${i + 1}`] = period.values[category.code] ?? 0
     })
     column.otros = 0
     for (const [category, value] of Object.entries(period.values)) {
@@ -77,7 +81,7 @@ function toColumns(periods: CategoryPeriod[], granularity: Granularity) {
   const series: Series[] = [
     ...FEATURED_CATEGORIES.map((category, i) => ({
       key: `s${i + 1}`,
-      name: category.name,
+      name: names[category.code] ?? category.code,
       color: category.color,
     })),
     ...(others.size
@@ -142,14 +146,16 @@ function segmentShape(seriesKey: string, series: Series[]) {
 export function CategoryChart({
   periods,
   granularity,
+  categoryNames,
 }: {
   periods: CategoryPeriod[]
   granularity: Granularity
+  categoryNames: Record<string, string>
 }) {
   const wide = useMediaQuery("(min-width: 640px)")
   const { columns, series, config, total, hasPartial } = React.useMemo(
-    () => toColumns(periods, granularity),
-    [periods, granularity]
+    () => toColumns(periods, granularity, categoryNames),
+    [periods, granularity, categoryNames]
   )
   const shapes = React.useMemo(
     () =>

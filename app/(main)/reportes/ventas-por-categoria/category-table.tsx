@@ -37,12 +37,12 @@ const columns = column.columns([
     meta: { label: "Categoría" },
     // The chart's swatch, so the table doubles as its color key (gray for
     // the categories folded into "Otros").
-    cell: ({ getValue }) => (
+    cell: ({ getValue, row }) => (
       <span className="flex items-center gap-2">
         <span
           aria-hidden="true"
           className="size-2.5 shrink-0 rounded-sm"
-          style={{ background: categoryColor(getValue()) }}
+          style={{ background: categoryColor(row.original.code) }}
         />
         {getValue()}
       </span>

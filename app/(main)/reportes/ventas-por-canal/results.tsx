@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { formatMoney, formatPercent } from "@/lib/format"
-import { getSalesByChannel } from "@/lib/reports/queries"
+import { getSalesByChannel } from "@/data/reports"
 import type { DateRange } from "@/lib/validation"
 
 import { ChannelChart } from "./channel-chart"

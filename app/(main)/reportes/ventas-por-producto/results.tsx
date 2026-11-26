@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card"
 import { formatInteger, formatMoney, formatPercent } from "@/lib/format"
 import { ABC_LIMITS, TARGET_MARGIN } from "@/lib/reports/config"
-import { getSalesByProduct } from "@/lib/reports/queries"
+import { getSalesByProduct } from "@/data/reports"
 import type { DateRange } from "@/lib/validation"
 
 import { isFlagged, medianSales } from "./analysis"

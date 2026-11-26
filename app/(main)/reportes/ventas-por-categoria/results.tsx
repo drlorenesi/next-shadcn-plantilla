@@ -8,14 +8,14 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { formatMoney, formatPercent } from "@/lib/format"
-import { getSalesByCategory } from "@/lib/reports/queries"
+import { getSalesByCategory } from "@/data/reports"
 import type { DateRange } from "@/lib/validation"
 
 import { CategoryChart } from "./category-chart"
 import { CategoryTable } from "./category-table"
 
 export async function CategoryResults({ range }: { range: DateRange }) {
-  const { rows, periods, granularity, generatedAt } =
+  const { rows, periods, granularity, categoryNames, generatedAt } =
     await getSalesByCategory(range)
 
   const sales = rows.reduce((total, row) => total + row.totalSales, 0)
@@ -50,7 +50,11 @@ export async function CategoryResults({ range }: { range: DateRange }) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <CategoryChart periods={periods} granularity={granularity} />
+          <CategoryChart
+            periods={periods}
+            granularity={granularity}
+            categoryNames={categoryNames}
+          />
         </CardContent>
       </Card>
       <Card className="lg:col-span-2">

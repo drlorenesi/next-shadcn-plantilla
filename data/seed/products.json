@@ -3,380 +3,532 @@
     "code": "LAP-1001",
     "partNumber": "VT-AIR14R5",
     "description": "Laptop Voltara Air 14\" - Ryzen 5, 16 GB, 512 GB SSD",
-    "category": "Laptops",
+    "categoryCode": "LAP",
     "brand": "Voltara",
     "unitCost": 5200,
-    "unitPrice": 5990,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "ten"
+    },
     "dailyUnits": 9.2
   },
   {
     "code": "LAP-1002",
     "partNumber": "VT-PRO15I7",
     "description": "Laptop Voltara Pro 15.6\" - Core i7, 16 GB, 1 TB SSD",
-    "category": "Laptops",
+    "categoryCode": "LAP",
     "brand": "Voltara",
     "unitCost": 8100,
-    "unitPrice": 9350,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "ten"
+    },
     "dailyUnits": 3.13
   },
   {
     "code": "LAP-1003",
     "partNumber": "KS-NB14C3",
     "description": "Laptop Kestrel Nova 14\" - Celeron, 8 GB, 256 GB SSD",
-    "category": "Laptops",
+    "categoryCode": "LAP",
     "brand": "Kestrel",
     "unitCost": 2550,
-    "unitPrice": 2990,
+    "pricing": {
+      "method": "markup",
+      "rate": 0.17,
+      "rounding": "ten"
+    },
     "dailyUnits": 14.93
   },
   {
     "code": "LAP-1004",
     "partNumber": "OR-WK16R7",
     "description": "Laptop Orbis Work 16\" - Ryzen 7, 32 GB, 1 TB SSD",
-    "category": "Laptops",
+    "categoryCode": "LAP",
     "brand": "Orbis",
     "unitCost": 10200,
-    "unitPrice": 11800,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "ten"
+    },
     "dailyUnits": 0.87
   },
   {
     "code": "PC-1101",
     "partNumber": "OR-AIO24I5",
     "description": "Todo en uno Orbis 24\" - Core i5, 16 GB, 512 GB SSD",
-    "category": "Computadoras",
+    "categoryCode": "PC",
     "brand": "Orbis",
     "unitCost": 6300,
-    "unitPrice": 7250,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.13,
+      "rounding": "ten"
+    },
     "dailyUnits": 0.49
   },
   {
     "code": "PC-1102",
     "partNumber": "TC-MINIR5",
     "description": "Mini PC Tecnara Cubo - Ryzen 5, 16 GB, 512 GB SSD",
-    "category": "Computadoras",
+    "categoryCode": "PC",
     "brand": "Tecnara",
     "unitCost": 3100,
-    "unitPrice": 3650,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.15,
+      "rounding": "ten"
+    },
     "dailyUnits": 0.15
   },
   {
     "code": "MON-2001",
     "partNumber": "LM-24FH75",
     "description": "Monitor Lumetra 24\" FHD - IPS, 75 Hz",
-    "category": "Monitores",
+    "categoryCode": "MON",
     "brand": "Lumetra",
     "unitCost": 780,
-    "unitPrice": 1090,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.28,
+      "rounding": "ten"
+    },
     "dailyUnits": 33.18
   },
   {
     "code": "MON-2002",
     "partNumber": "LM-27QH165",
     "description": "Monitor Lumetra 27\" QHD - IPS, 165 Hz",
-    "category": "Monitores",
+    "categoryCode": "MON",
     "brand": "Lumetra",
     "unitCost": 1650,
-    "unitPrice": 2150,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "ten"
+    },
     "dailyUnits": 5.86
   },
   {
     "code": "MON-2003",
     "partNumber": "CX-34UW144",
     "description": "Monitor Corvex 34\" ultrawide - VA curvo, 144 Hz",
-    "category": "Monitores",
+    "categoryCode": "MON",
     "brand": "Corvex",
     "unitCost": 2900,
-    "unitPrice": 3590,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.19,
+      "rounding": "ten"
+    },
     "dailyUnits": 0.35
   },
   {
     "code": "CMP-3001",
     "partNumber": "CX-R57600",
     "description": "Procesador Corvex R5 7600 - 6 núcleos, AM5",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Corvex",
     "unitCost": 1480,
-    "unitPrice": 1690,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.12,
+      "rounding": "ten"
+    },
     "dailyUnits": 1.71
   },
   {
     "code": "CMP-3002",
     "partNumber": "CX-R77800",
     "description": "Procesador Corvex R7 7800 - 8 núcleos, AM5",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Corvex",
     "unitCost": 2700,
-    "unitPrice": 3050,
+    "pricing": {
+      "method": "markup",
+      "rate": 0.13,
+      "rounding": "unit"
+    },
     "dailyUnits": 0.05
   },
   {
     "code": "CMP-3003",
     "partNumber": "QZ-D5-16G",
     "description": "Memoria RAM Quarzo 16 GB - DDR5 5600",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Quarzo",
     "unitCost": 390,
-    "unitPrice": 520,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "ten"
+    },
     "dailyUnits": 2.95
   },
   {
     "code": "CMP-3004",
     "partNumber": "QZ-NV1T4",
     "description": "SSD Quarzo 1 TB NVMe - PCIe 4.0",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Quarzo",
     "unitCost": 520,
-    "unitPrice": 720,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.27,
+      "rounding": "ten"
+    },
     "dailyUnits": 32.95
   },
   {
     "code": "CMP-3005",
     "partNumber": "QZ-SA480",
     "description": "SSD Quarzo 480 GB SATA - 2.5\"",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Quarzo",
     "unitCost": 210,
-    "unitPrice": 320,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.33,
+      "rounding": "ten"
+    },
     "dailyUnits": 1.35
   },
   {
     "code": "CMP-3006",
     "partNumber": "KS-G4060-8",
     "description": "Tarjeta de video Kestrel 4060 - 8 GB GDDR6",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Kestrel",
     "unitCost": 2850,
-    "unitPrice": 3190,
+    "pricing": {
+      "method": "markup",
+      "rate": 0.12,
+      "rounding": "unit"
+    },
     "dailyUnits": 2.1
   },
   {
     "code": "CMP-3007",
     "partNumber": "TC-B650M",
     "description": "Tarjeta madre Tecnara B650M - AM5, DDR5",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Tecnara",
     "unitCost": 1050,
-    "unitPrice": 1290,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.18,
+      "rounding": "ten"
+    },
     "dailyUnits": 0.06
   },
   {
     "code": "CMP-3008",
     "partNumber": "NB-PSU650B",
     "description": "Fuente de poder Nimbo 650 W - 80 Plus Bronze",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Nimbo",
     "unitCost": 420,
-    "unitPrice": 590,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.28,
+      "rounding": "ten"
+    },
     "dailyUnits": 0.07
   },
   {
     "code": "CMP-3009",
     "partNumber": "NB-CASEM3",
     "description": "Case Nimbo Aire M3 - Micro ATX, vidrio templado",
-    "category": "Componentes",
+    "categoryCode": "CMP",
     "brand": "Nimbo",
     "unitCost": 340,
-    "unitPrice": 520,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.34,
+      "rounding": "ten"
+    },
     "dailyUnits": 0.05
   },
   {
     "code": "ACC-4001",
     "partNumber": "NB-MSW200",
     "description": "Mouse inalámbrico Nimbo W200 - 2.4 GHz",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Nimbo",
     "unitCost": 58,
-    "unitPrice": 99,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "nine"
+    },
     "dailyUnits": 194.13
   },
   {
     "code": "ACC-4002",
     "partNumber": "CX-MGX7",
     "description": "Mouse gamer Corvex X7 - 16 000 DPI, RGB",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Corvex",
     "unitCost": 165,
-    "unitPrice": 279,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "nine"
+    },
     "dailyUnits": 19.45
   },
   {
     "code": "ACC-4003",
     "partNumber": "NB-KBC100",
     "description": "Teclado Nimbo C100 - USB, español",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Nimbo",
     "unitCost": 62,
-    "unitPrice": 109,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "nine"
+    },
     "dailyUnits": 7.47
   },
   {
     "code": "ACC-4004",
     "partNumber": "CX-KMTKL",
     "description": "Teclado mecánico Corvex TKL - Switch rojo, RGB",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Corvex",
     "unitCost": 290,
-    "unitPrice": 449,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.34,
+      "rounding": "nine"
+    },
     "dailyUnits": 0.22
   },
   {
     "code": "ACC-4005",
     "partNumber": "VT-COMBOS",
     "description": "Combo teclado y mouse Voltara - Inalámbrico, español",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Voltara",
     "unitCost": 125,
-    "unitPrice": 199,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.34,
+      "rounding": "nine"
+    },
     "dailyUnits": 78.23
   },
   {
     "code": "ACC-4006",
     "partNumber": "CX-HSPRO71",
     "description": "Headset Corvex Pro - Sonido 7.1, USB",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Corvex",
     "unitCost": 230,
-    "unitPrice": 379,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.38,
+      "rounding": "nine"
+    },
     "dailyUnits": 0.93
   },
   {
     "code": "ACC-4007",
     "partNumber": "LM-WC1080",
     "description": "Cámara web Lumetra 1080p - Micrófono integrado",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Lumetra",
     "unitCost": 160,
-    "unitPrice": 269,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "nine"
+    },
     "dailyUnits": 0.69
   },
   {
     "code": "ACC-4008",
     "partNumber": "OR-BP156",
     "description": "Mochila Orbis Urbana 15.6\" - Antirrobo",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Orbis",
     "unitCost": 140,
-    "unitPrice": 249,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.42,
+      "rounding": "nine"
+    },
     "dailyUnits": 0.92
   },
   {
     "code": "ACC-4009",
     "partNumber": "TC-HDMI2M",
     "description": "Cable HDMI Tecnara 2 m - 4K",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Tecnara",
     "unitCost": 18,
-    "unitPrice": 39,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "nine"
+    },
     "dailyUnits": 48.53
   },
   {
     "code": "ACC-4010",
     "partNumber": "TC-HUBC7",
     "description": "Adaptador USB-C Tecnara 7 en 1 - HDMI, USB, lector SD",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Tecnara",
     "unitCost": 160,
-    "unitPrice": 269,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "nine"
+    },
     "dailyUnits": 0.24
   },
   {
     "code": "ACC-4011",
     "partNumber": "NB-PADXL",
     "description": "Mousepad Nimbo XL - 90 × 40 cm",
-    "category": "Accesorios",
+    "categoryCode": "ACC",
     "brand": "Nimbo",
     "unitCost": 45,
-    "unitPrice": 89,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.44,
+      "rounding": "nine"
+    },
     "dailyUnits": 0.39
   },
   {
     "code": "RED-5001",
     "partNumber": "KS-AX3000",
     "description": "Router Kestrel AX3000 - Wi-Fi 6, doble banda",
-    "category": "Redes",
+    "categoryCode": "RED",
     "brand": "Kestrel",
     "unitCost": 520,
-    "unitPrice": 749,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.3,
+      "rounding": "nine"
+    },
     "dailyUnits": 0.88
   },
   {
     "code": "RED-5002",
     "partNumber": "KS-SW16",
     "description": "Switch Kestrel 16 puertos - 10/100, no administrable",
-    "category": "Redes",
+    "categoryCode": "RED",
     "brand": "Kestrel",
     "unitCost": 210,
-    "unitPrice": 325,
+    "pricing": {
+      "method": "category",
+      "rate": null,
+      "rounding": "unit"
+    },
     "dailyUnits": 0.07
   },
   {
     "code": "RED-5003",
     "partNumber": "KS-USBAC6",
     "description": "Adaptador Wi-Fi USB Kestrel - AC600",
-    "category": "Redes",
+    "categoryCode": "RED",
     "brand": "Kestrel",
     "unitCost": 55,
-    "unitPrice": 99,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.39,
+      "rounding": "nine"
+    },
     "dailyUnits": 0.53
   },
   {
     "code": "IMP-6001",
     "partNumber": "OR-INKT3",
     "description": "Impresora Orbis TintaMax T3 - Multifuncional, Wi-Fi",
-    "category": "Impresoras y suministros",
+    "categoryCode": "IMP",
     "brand": "Orbis",
     "unitCost": 1520,
-    "unitPrice": 1890,
+    "pricing": {
+      "method": "markup",
+      "rate": 0.24,
+      "rounding": "ten"
+    },
     "dailyUnits": 2.33
   },
   {
     "code": "IMP-6002",
     "partNumber": "OR-BT664K",
     "description": "Botella de tinta Orbis 664 - Negra, 70 ml",
-    "category": "Impresoras y suministros",
+    "categoryCode": "IMP",
     "brand": "Orbis",
     "unitCost": 48,
-    "unitPrice": 85,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.43,
+      "rounding": "unit"
+    },
     "dailyUnits": 11.83
   },
   {
     "code": "PRO-7001",
     "partNumber": "VT-UPS1000",
     "description": "UPS Voltara 1000 VA - 8 tomas, pantalla LCD",
-    "category": "Protección eléctrica",
+    "categoryCode": "PRO",
     "brand": "Voltara",
     "unitCost": 980,
-    "unitPrice": 1350,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.27,
+      "rounding": "ten"
+    },
     "dailyUnits": 6.13
   },
   {
     "code": "PRO-7002",
     "partNumber": "VT-AVR1200",
     "description": "Regulador Voltara 1200 VA - 8 tomas",
-    "category": "Protección eléctrica",
+    "categoryCode": "PRO",
     "brand": "Voltara",
     "unitCost": 165,
-    "unitPrice": 259,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.34,
+      "rounding": "nine"
+    },
     "dailyUnits": 1.1
   },
   {
     "code": "ALM-8001",
     "partNumber": "QZ-HDD2TB",
     "description": "Disco duro externo Quarzo 2 TB - USB 3.2",
-    "category": "Almacenamiento externo",
+    "categoryCode": "ALM",
     "brand": "Quarzo",
     "unitCost": 520,
-    "unitPrice": 699,
+    "pricing": {
+      "method": "margin",
+      "rate": 0.25,
+      "rounding": "nine"
+    },
     "dailyUnits": 3.34
   },
   {
     "code": "ALM-8002",
     "partNumber": "QZ-USB64",
     "description": "Memoria USB Quarzo 64 GB - USB 3.2",
-    "category": "Almacenamiento externo",
+    "categoryCode": "ALM",
     "brand": "Quarzo",
     "unitCost": 32,
-    "unitPrice": 65,
+    "pricing": {
+      "method": "markup",
+      "rate": 1.01,
+      "rounding": "unit"
+    },
     "dailyUnits": 1.88
   }
 ]

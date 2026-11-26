@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { cn } from "cn"
 
 import { DataTable } from "@/components/data-table/data-table"
@@ -27,6 +28,15 @@ function amount(key: "totalCost" | "totalSales" | "profit", label: string) {
 const columns = column.columns([
   column.accessor("code", {
     meta: { label: "Código" },
+    // Only the display is a link: search, sorting and export use the code.
+    cell: ({ getValue }) => (
+      <Link
+        href={`/catalogos/productos/${getValue()}`}
+        className="font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {getValue()}
+      </Link>
+    ),
     footer: () => "Total",
   }),
   column.accessor("partNumber", { meta: { label: "No. de parte" } }),

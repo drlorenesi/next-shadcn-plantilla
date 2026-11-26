@@ -27,17 +27,17 @@ export const mainNav: NavItem[] = [
     ],
   },
   {
-    title: "Componentes",
+    title: "Catálogos",
     items: [
       {
-        title: "Botón",
-        href: "/componentes/boton",
-        description: "Acciones en varias variantes.",
+        title: "Productos",
+        href: "/catalogos/productos",
+        description: "Datos de cada producto y su regla de precio.",
       },
       {
-        title: "Tarjeta",
-        href: "/componentes/tarjeta",
-        description: "Un contenedor para agrupar contenido.",
+        title: "Categorías",
+        href: "/catalogos/categorias",
+        description: "Agrupan productos y fijan su margen meta.",
       },
     ],
   },

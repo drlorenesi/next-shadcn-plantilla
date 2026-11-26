@@ -10,7 +10,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDisplayDate } from "@/lib/dates"
 import { formatMoney } from "@/lib/format"
-import { getMonthlyComparison } from "@/lib/reports/queries"
+import { getMonthlyComparison } from "@/data/reports"
 
 import { ComparisonChart } from "./comparison-chart"
 import { ComparisonTable } from "./comparison-table"

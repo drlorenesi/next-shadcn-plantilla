@@ -4,7 +4,7 @@
 
 - **Typed environment variables:** add `lib/env.ts`, which validates env vars with Zod at startup and exports them typed, so a missing or malformed variable fails fast instead of at runtime. It becomes useful as soon as a project adds an email provider, a database or auth secrets. Keep it working with zero variables, since none are required today.
 - If the user needs **authentication**, https://better-auth.com/ is recommended.
-- **Revisit `TARGET_GROWTH`** (`lib/reports/config.ts`, 10%): the dummy data grows about 6% a year (`ANNUAL_GROWTH` in `lib/reports/queries.ts`), so `/reportes/tendencia-de-ventas` always shows the business at about 96% of its goal. Decide which story the template should tell, or replace the constant with goals loaded from a table.
+- **Revisit `TARGET_GROWTH`** (`lib/reports/config.ts`, 10%): the dummy data grows about 6% a year (`ANNUAL_GROWTH` in `data/reports.ts`), so `/reportes/tendencia-de-ventas` always shows the business at about 96% of its goal. Decide which story the template should tell, or replace the constant with goals loaded from a table.
 
 ## Optional
 
