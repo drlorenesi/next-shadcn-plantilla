@@ -285,276 +285,280 @@ export function ProductForm({
             posts to the page instead of putting the fields in the URL. */}
         <form method="post" noValidate onSubmit={handleSubmitWithAction}>
           <FieldGroup>
-            <FieldSet>
-              <FieldLegend>Datos generales</FieldLegend>
-              <FieldGroup>
-                {/* Creating: category first, so it can suggest the code. */}
-                {!editing &&
-                  selectField(
-                    "categoryCode",
-                    "Categoría",
-                    categoryItems,
-                    (code) => {
-                      // Replace the code only while it's empty or one we
-                      // suggested, never one the user typed.
-                      const current = form.getValues("code")
-                      const suggested = Object.values(nextCodes)
-                      if (!current || suggested.includes(current)) {
-                        form.setValue("code", nextCodes[code] ?? "", {
-                          shouldValidate: form.formState.isSubmitted,
-                        })
+            {/* Two sections side by side from lg; stacked below. Each
+                FormRow's container query follows its own column's width. */}
+            <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-x-10">
+              <FieldSet>
+                <FieldLegend>Datos generales</FieldLegend>
+                <FieldGroup>
+                  {/* Creating: category first, so it can suggest the code. */}
+                  {!editing &&
+                    selectField(
+                      "categoryCode",
+                      "Categoría",
+                      categoryItems,
+                      (code) => {
+                        // Replace the code only while it's empty or one we
+                        // suggested, never one the user typed.
+                        const current = form.getValues("code")
+                        const suggested = Object.values(nextCodes)
+                        if (!current || suggested.includes(current)) {
+                          form.setValue("code", nextCodes[code] ?? "", {
+                            shouldValidate: form.formState.isSubmitted,
+                          })
+                        }
                       }
-                    }
-                  )}
-                <Controller
-                  name="code"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <FormRow
-                      label="Código"
-                      htmlFor="code"
-                      invalid={fieldState.invalid}
-                    >
-                      <Input
-                        {...field}
-                        id="code"
-                        // The code is the key: set once, then fixed (sales
-                        // and reports refer to it).
-                        readOnly={editing}
-                        autoComplete="off"
-                        autoCapitalize="characters"
-                        className="font-mono uppercase read-only:text-muted-foreground"
-                        aria-invalid={fieldState.invalid}
-                        aria-describedby={
-                          fieldState.invalid ? "code-error" : "code-hint"
-                        }
-                      />
-                      {fieldState.invalid ? (
-                        <FieldError
-                          id="code-error"
-                          errors={[fieldState.error]}
-                        />
-                      ) : (
-                        <FieldDescription id="code-hint">
-                          {editing
-                            ? "El código no se puede cambiar."
-                            : "Se sugiere el siguiente de la categoría. No se puede cambiar después."}
-                        </FieldDescription>
-                      )}
-                    </FormRow>
-                  )}
-                />
-                {textField("partNumber", "No. de parte")}
-                {textField("description", "Descripción")}
-                {editing &&
-                  selectField("categoryCode", "Categoría", categoryItems)}
-                {textField("brand", "Marca", brands)}
-                {editing && (
-                  <Controller
-                    name="status"
-                    control={form.control}
-                    render={({ field }) => (
-                      // The row's "Estado" label is visual; the checkbox's own
-                      // label ("Activo") names it.
-                      <FormRow label="Estado">
-                        <Field
-                          orientation="horizontal"
-                          // pt-1.5 lines the checkbox label up with the row label (h-7).
-                          className="@md/field-group:pt-1.5"
-                        >
-                          <Checkbox
-                            ref={field.ref}
-                            id="status"
-                            checked={field.value === "active"}
-                            onCheckedChange={(checked) =>
-                              field.onChange(checked ? "active" : "inactive")
-                            }
-                            onBlur={field.onBlur}
-                            aria-describedby="status-hint"
-                          />
-                          <FieldContent>
-                            <FieldLabel htmlFor="status">Activo</FieldLabel>
-                            <FieldDescription id="status-hint">
-                              Un producto inactivo no se puede vender, pero
-                              sigue en los reportes con su historial.
-                            </FieldDescription>
-                          </FieldContent>
-                        </Field>
-                      </FormRow>
                     )}
-                  />
-                )}
-              </FieldGroup>
-            </FieldSet>
-            <FieldSeparator />
-            <FieldSet>
-              <FieldLegend>Precio</FieldLegend>
-              <FieldGroup>
-                <Controller
-                  name="unitCost"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <FormRow
-                      label="Costo unitario"
-                      htmlFor="unitCost"
-                      invalid={fieldState.invalid}
-                    >
-                      <InputGroup>
-                        <InputGroupAddon>
-                          <InputGroupText>Q</InputGroupText>
-                        </InputGroupAddon>
-                        <InputGroupInput
-                          {...field}
-                          id="unitCost"
-                          readOnly={editing}
-                          inputMode="decimal"
-                          autoComplete="off"
-                          className="text-right tabular-nums read-only:text-muted-foreground"
-                          aria-invalid={fieldState.invalid}
-                          aria-describedby={
-                            fieldState.invalid
-                              ? "unitCost-error"
-                              : "unitCost-hint"
-                          }
-                        />
-                      </InputGroup>
-                      {fieldState.invalid ? (
-                        <FieldError
-                          id="unitCost-error"
-                          errors={[fieldState.error]}
-                        />
-                      ) : (
-                        <FieldDescription id="unitCost-hint">
-                          {editing
-                            ? "Viene de compras; no se edita aquí."
-                            : "Costo inicial. Después lo actualizan las compras."}
-                        </FieldDescription>
-                      )}
-                    </FormRow>
-                  )}
-                />
-                {selectField(
-                  "pricingMethod",
-                  "Método",
-                  methodItems,
-                  (method) => {
-                    // Switching to a custom rule starts from the category's
-                    // margin instead of an empty field.
-                    if (method !== "category" && !form.getValues("rate")) {
-                      form.setValue(
-                        "rate",
-                        ratioToPercentText(category?.targetMargin ?? 0)
-                      )
-                    }
-                  }
-                )}
-                {pricingMethod === "category" ? (
-                  <FormRow label="Porcentaje" htmlFor="rate-category">
-                    <InputGroup>
-                      <InputGroupInput
-                        id="rate-category"
-                        value={
-                          category
-                            ? ratioToPercentText(category.targetMargin)
-                            : ""
-                        }
-                        readOnly
-                        className="text-right text-muted-foreground tabular-nums"
-                        aria-describedby="rate-category-hint"
-                      />
-                      <InputGroupAddon align="inline-end">
-                        <InputGroupText>%</InputGroupText>
-                      </InputGroupAddon>
-                    </InputGroup>
-                    <FieldDescription id="rate-category-hint">
-                      Margen meta de {category?.name ?? "la categoría"}. Se
-                      cambia en Categorías y aplica a todos sus productos.
-                    </FieldDescription>
-                  </FormRow>
-                ) : (
                   <Controller
-                    name="rate"
+                    name="code"
                     control={form.control}
                     render={({ field, fieldState }) => (
                       <FormRow
-                        label="Porcentaje"
-                        htmlFor="rate"
+                        label="Código"
+                        htmlFor="code"
                         invalid={fieldState.invalid}
                       >
-                        <InputGroup>
-                          <InputGroupInput
-                            {...field}
-                            id="rate"
-                            inputMode="decimal"
-                            autoComplete="off"
-                            className="text-right tabular-nums"
-                            aria-invalid={fieldState.invalid}
-                            aria-describedby={
-                              fieldState.invalid ? "rate-error" : "rate-hint"
-                            }
-                          />
-                          <InputGroupAddon align="inline-end">
-                            <InputGroupText>%</InputGroupText>
-                          </InputGroupAddon>
-                        </InputGroup>
+                        <Input
+                          {...field}
+                          id="code"
+                          // The code is the key: set once, then fixed (sales
+                          // and reports refer to it).
+                          readOnly={editing}
+                          autoComplete="off"
+                          autoCapitalize="characters"
+                          className="font-mono uppercase read-only:text-muted-foreground"
+                          aria-invalid={fieldState.invalid}
+                          aria-describedby={
+                            fieldState.invalid ? "code-error" : "code-hint"
+                          }
+                        />
                         {fieldState.invalid ? (
                           <FieldError
-                            id="rate-error"
+                            id="code-error"
                             errors={[fieldState.error]}
                           />
                         ) : (
-                          <FieldDescription id="rate-hint">
-                            {pricingMethod === "margin"
-                              ? "Precio = costo ÷ (1 − margen)."
-                              : "Precio = costo × (1 + recargo)."}
+                          <FieldDescription id="code-hint">
+                            {editing
+                              ? "El código no se puede cambiar."
+                              : "Se sugiere el siguiente de la categoría. No se puede cambiar después."}
                           </FieldDescription>
                         )}
                       </FormRow>
                     )}
                   />
-                )}
-                {selectField("rounding", "Redondeo", roundingItems)}
-                <FormRow label="Precio calculado">
-                  <dl
-                    aria-live="polite"
-                    className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-md bg-muted/50 px-3 py-2 text-xs tabular-nums"
-                  >
-                    <dt className="text-muted-foreground">Sin IVA</dt>
-                    <dd className="text-right font-medium">
-                      {price === null ? "—" : formatMoney(price)}
-                    </dd>
-                    <dt className="text-muted-foreground">Con IVA</dt>
-                    <dd className="text-right">
-                      {price === null ? "—" : formatMoney(withVat(price))}
-                    </dd>
-                    <dt className="text-muted-foreground">Margen</dt>
-                    <dd className="text-right">
-                      {margin === null ? (
-                        "—"
-                      ) : (
-                        <>
-                          <span
-                            className={
-                              category && margin >= category.targetMargin
-                                ? "text-success"
-                                : "text-destructive"
-                            }
+                  {textField("partNumber", "No. de parte")}
+                  {textField("description", "Descripción")}
+                  {editing &&
+                    selectField("categoryCode", "Categoría", categoryItems)}
+                  {textField("brand", "Marca", brands)}
+                  {editing && (
+                    <Controller
+                      name="status"
+                      control={form.control}
+                      render={({ field }) => (
+                        // The row's "Estado" label is visual; the checkbox's own
+                        // label ("Activo") names it.
+                        <FormRow label="Estado">
+                          <Field
+                            orientation="horizontal"
+                            // pt-1.5 lines the checkbox label up with the row label (h-7).
+                            className="@md/field-group:pt-1.5"
                           >
-                            {formatPercent(margin)}
-                          </span>
-                          {category && (
-                            <span className="text-muted-foreground">
-                              {" "}
-                              (meta {formatPercent(category.targetMargin)})
-                            </span>
-                          )}
-                        </>
+                            <Checkbox
+                              ref={field.ref}
+                              id="status"
+                              checked={field.value === "active"}
+                              onCheckedChange={(checked) =>
+                                field.onChange(checked ? "active" : "inactive")
+                              }
+                              onBlur={field.onBlur}
+                              aria-describedby="status-hint"
+                            />
+                            <FieldContent>
+                              <FieldLabel htmlFor="status">Activo</FieldLabel>
+                              <FieldDescription id="status-hint">
+                                Un producto inactivo no se puede vender, pero
+                                sigue en los reportes con su historial.
+                              </FieldDescription>
+                            </FieldContent>
+                          </Field>
+                        </FormRow>
                       )}
-                    </dd>
-                  </dl>
-                </FormRow>
-              </FieldGroup>
-            </FieldSet>
+                    />
+                  )}
+                </FieldGroup>
+              </FieldSet>
+              <FieldSeparator className="lg:hidden" />
+              <FieldSet>
+                <FieldLegend>Precio</FieldLegend>
+                <FieldGroup>
+                  <Controller
+                    name="unitCost"
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <FormRow
+                        label="Costo unitario"
+                        htmlFor="unitCost"
+                        invalid={fieldState.invalid}
+                      >
+                        <InputGroup>
+                          <InputGroupAddon>
+                            <InputGroupText>Q</InputGroupText>
+                          </InputGroupAddon>
+                          <InputGroupInput
+                            {...field}
+                            id="unitCost"
+                            readOnly={editing}
+                            inputMode="decimal"
+                            autoComplete="off"
+                            className="text-right tabular-nums read-only:text-muted-foreground"
+                            aria-invalid={fieldState.invalid}
+                            aria-describedby={
+                              fieldState.invalid
+                                ? "unitCost-error"
+                                : "unitCost-hint"
+                            }
+                          />
+                        </InputGroup>
+                        {fieldState.invalid ? (
+                          <FieldError
+                            id="unitCost-error"
+                            errors={[fieldState.error]}
+                          />
+                        ) : (
+                          <FieldDescription id="unitCost-hint">
+                            {editing
+                              ? "Viene de compras; no se edita aquí."
+                              : "Costo inicial. Después lo actualizan las compras."}
+                          </FieldDescription>
+                        )}
+                      </FormRow>
+                    )}
+                  />
+                  {selectField(
+                    "pricingMethod",
+                    "Método",
+                    methodItems,
+                    (method) => {
+                      // Switching to a custom rule starts from the category's
+                      // margin instead of an empty field.
+                      if (method !== "category" && !form.getValues("rate")) {
+                        form.setValue(
+                          "rate",
+                          ratioToPercentText(category?.targetMargin ?? 0)
+                        )
+                      }
+                    }
+                  )}
+                  {pricingMethod === "category" ? (
+                    <FormRow label="Porcentaje" htmlFor="rate-category">
+                      <InputGroup>
+                        <InputGroupInput
+                          id="rate-category"
+                          value={
+                            category
+                              ? ratioToPercentText(category.targetMargin)
+                              : ""
+                          }
+                          readOnly
+                          className="text-right text-muted-foreground tabular-nums"
+                          aria-describedby="rate-category-hint"
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <InputGroupText>%</InputGroupText>
+                        </InputGroupAddon>
+                      </InputGroup>
+                      <FieldDescription id="rate-category-hint">
+                        Margen meta de {category?.name ?? "la categoría"}. Se
+                        cambia en Categorías y aplica a todos sus productos.
+                      </FieldDescription>
+                    </FormRow>
+                  ) : (
+                    <Controller
+                      name="rate"
+                      control={form.control}
+                      render={({ field, fieldState }) => (
+                        <FormRow
+                          label="Porcentaje"
+                          htmlFor="rate"
+                          invalid={fieldState.invalid}
+                        >
+                          <InputGroup>
+                            <InputGroupInput
+                              {...field}
+                              id="rate"
+                              inputMode="decimal"
+                              autoComplete="off"
+                              className="text-right tabular-nums"
+                              aria-invalid={fieldState.invalid}
+                              aria-describedby={
+                                fieldState.invalid ? "rate-error" : "rate-hint"
+                              }
+                            />
+                            <InputGroupAddon align="inline-end">
+                              <InputGroupText>%</InputGroupText>
+                            </InputGroupAddon>
+                          </InputGroup>
+                          {fieldState.invalid ? (
+                            <FieldError
+                              id="rate-error"
+                              errors={[fieldState.error]}
+                            />
+                          ) : (
+                            <FieldDescription id="rate-hint">
+                              {pricingMethod === "margin"
+                                ? "Precio = costo ÷ (1 − margen)."
+                                : "Precio = costo × (1 + recargo)."}
+                            </FieldDescription>
+                          )}
+                        </FormRow>
+                      )}
+                    />
+                  )}
+                  {selectField("rounding", "Redondeo", roundingItems)}
+                  <FormRow label="Precio calculado">
+                    <dl
+                      aria-live="polite"
+                      className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-md bg-muted/50 px-3 py-2 text-xs tabular-nums"
+                    >
+                      <dt className="text-muted-foreground">Sin IVA</dt>
+                      <dd className="text-right font-medium">
+                        {price === null ? "—" : formatMoney(price)}
+                      </dd>
+                      <dt className="text-muted-foreground">Con IVA</dt>
+                      <dd className="text-right">
+                        {price === null ? "—" : formatMoney(withVat(price))}
+                      </dd>
+                      <dt className="text-muted-foreground">Margen</dt>
+                      <dd className="text-right">
+                        {margin === null ? (
+                          "—"
+                        ) : (
+                          <>
+                            <span
+                              className={
+                                category && margin >= category.targetMargin
+                                  ? "text-success"
+                                  : "text-destructive"
+                              }
+                            >
+                              {formatPercent(margin)}
+                            </span>
+                            {category && (
+                              <span className="text-muted-foreground">
+                                {" "}
+                                (meta {formatPercent(category.targetMargin)})
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </dd>
+                    </dl>
+                  </FormRow>
+                </FieldGroup>
+              </FieldSet>
+            </div>
             {/* Form-level errors from the action's root `_errors`. */}
             {form.formState.errors.root && (
               <FieldError errors={[form.formState.errors.root]} />

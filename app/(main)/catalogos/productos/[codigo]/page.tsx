@@ -32,8 +32,9 @@ export default async function Page(
   if (!product) notFound()
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
+    // The card spans the page from lg, where the form has two columns.
+    <div className="flex max-w-2xl flex-col gap-6 lg:max-w-none">
+      <div className="flex max-w-2xl flex-col gap-2">
         <div className="flex items-center gap-2">
           <p className="font-mono text-xs text-muted-foreground">
             {product.code}

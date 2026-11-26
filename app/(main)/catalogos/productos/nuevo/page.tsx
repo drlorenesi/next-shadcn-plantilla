@@ -15,8 +15,9 @@ export default async function Page() {
   ])
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
+    // The card spans the page from lg, where the form has two columns.
+    <div className="flex max-w-2xl flex-col gap-6 lg:max-w-none">
+      <div className="flex max-w-2xl flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">
           Nuevo producto
         </h1>
