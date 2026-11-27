@@ -18,6 +18,8 @@ The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Templ
 
 The goal is a general app template a developer can start from for either a public site or a private/internal app. Keep defaults neutral: don't make it closed or locked down by default (no crawler blocking, `noindex`, or required auth). Those choices belong to each project built from it.
 
+**Base vs demo.** Base code serves any project: the shell, `components/ui/`, the base components (gallery at `/bloques`), the form setup (`/contacto`), the auth pages, the health check and the PWA files. The demo is the fictional store: `/reportes`, `/catalogos`, `data/`, `lib/reports/`, `lib/pricing.ts`, `lib/catalog.ts`, the `report-*` components, `year-nav.tsx` and `product-combobox.tsx`. Base code must not import demo code; the one exception is `/bloques`' order-form demo, which reads the catalog. README's "Starting a project" lists what a website deletes and what an app replaces; keep it in step when either set changes.
+
 ## Stack
 
 - Next.js 16.4 (App Router, Turbopack), React 19, Tailwind v4.
@@ -52,7 +54,7 @@ The goal is a general app template a developer can start from for either a publi
 
 ## Base components
 
-Components meant for both public pages and app screens. `/bloques` is their gallery: add each new base component there, with the variants a page usually needs.
+Components meant for both public pages and app screens. `/bloques` is their gallery: add each new base component there, with the variants a page usually needs. Its demos use static content, except the order form ("Selección en un formulario"), which reads the demo catalog to show `ProductCombobox` with a server check; README says to delete it along with the demo.
 
 - **`PageHeader`** (`components/page-header.tsx`): every page's title block (`breadcrumb`, `eyebrow`, `title`, `description`, `actions`). Use it instead of hand-building an `h1` + muted paragraph; older pages still do and can move over when touched.
 - **`PageBreadcrumb`** (`components/page-breadcrumb.tsx`): on second-level pages and deeper (`nuevo`, `[codigo]`), not on pages that are already a menu item. Build the leading items with `navTrail(href)` from `lib/nav.ts`, so labels match the menu, then append the current page. A record's breadcrumb ends with its code, so the header doesn't repeat it.

@@ -8,6 +8,10 @@
 
 ## Optional
 
+- **Sidebar layout for apps:** decide whether internal apps get a sidebar shell (shadcn `sidebar`), probably as a separate route group (e.g. `(app)`) next to `(main)`'s top-nav shell. It changes how an app built from the template is laid out, so it needs a decision before code.
+- **Remaining base components** from the component review, each with a `/bloques` demo: Progress, Accordion, Scroll Area, Kbd, a copy button (the clipboard logic is in the data table's export), formatted-value components (`<Money>`, `<DateText>`, `<RelativeTime>` on `lib/format.ts` and `lib/dates.ts`), a Stat/KPI pulled out of `report-summary.tsx`, and a ⌘K command palette (`command`).
+- **Move older pages to `PageHeader`:** the docs, contact, report and catalog list pages still hand-build their title block.
+
 - **CI:** a GitHub Actions workflow that runs `npm run typecheck`, `npm run lint`, `npx prettier --check "**/*.{ts,tsx}"` and `npm run build` on every push and pull request.
 - **Tests:** Vitest for the schemas (`lib/validation.ts`, including `dateRangeSchema`'s date limits, and each route's `schema.ts`), the date helpers in `lib/dates.ts` (`parseDisplayDate`, `todayISO` across time zones) and Server Actions (see the `safe-action-testing` skill, not installed yet), then a few Playwright end-to-end tests that fill in the forms. Add them to CI once it exists.
 - **Application monitoring:** error tracking with [Sentry](https://sentry.io) (`npx @sentry/wizard@latest -i nextjs`), or a vendor-neutral setup through Next.js's `instrumentation.ts` (`onRequestError`) and OpenTelemetry. Things to check when adding it:

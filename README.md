@@ -1,6 +1,8 @@
 # Next.js template
 
-This is a Next.js template with shadcn/ui.
+A Next.js and shadcn/ui starting point for either a **public website** or a **private/internal web app**. Its defaults are neutral: nothing is locked down, indexed away or behind a login unless your project decides so.
+
+It comes with a site shell (header with dropdown menus, theme toggle, footer), base components for both kinds of project, forms validated in the browser and on the server, auth pages, an installable PWA setup, and a set of demo screens (reports and catalogs for a fictional store) that show how data-heavy app screens are built. See [Starting a project](#starting-a-project) for what to keep and what to remove.
 
 ## Getting started
 
@@ -32,8 +34,39 @@ Before committing, run `npm run typecheck` and `npm run lint`.
 
 - `app/(main)/`: site pages, wrapped in the header, nav and footer.
 - `app/(auth)/`: auth pages, shown as a centered card.
-- `components/ui/`: shadcn/ui components. `components/`: the site's own components.
-- `lib/`: shared code: navigation (`nav.ts`), form rules (`validation.ts`), the Server Action client (`safe-action.ts`).
+- `components/ui/`: shadcn/ui components. `components/`: the project's own components (base components, the site shell, and the demo's report and table pieces).
+- `lib/`: shared code: navigation (`nav.ts`), form rules (`validation.ts`), the Server Action client (`safe-action.ts`), formatting (`format.ts`), dates (`dates.ts`), upload limits (`uploads.ts`).
+- `data/`: the data access layer, the only code that talks to the database. Today it serves dummy data from `data/seed/`.
+- `hooks/`: React hooks.
+
+## Starting a project
+
+The template holds two kinds of code:
+
+- **Base**, for any project: the shell (header, menus, footer, theme, 404 and error pages), `components/ui/`, the base components (all shown at `/bloques`), the form setup (`/contacto`, `lib/safe-action.ts`, `lib/validation.ts`), the auth pages, the health check (`/api/health`) and the PWA files.
+- **Demo**: a fictional computer store in Guatemala, with reports (`/reportes`) and catalogs (`/catalogos`) on dummy data. They're reference implementations for data-heavy app screens, not features to ship.
+
+### For a website
+
+1. Delete the demo: `app/(main)/reportes/`, `app/(main)/catalogos/`, `data/`, `lib/reports/`, `lib/pricing.ts`, `lib/catalog.ts`, and in `components/`: `report-page.tsx`, `report-filters.tsx`, `report-summary.tsx`, `report-skeleton.tsx`, `report-chart/`, `year-nav.tsx` and `product-combobox.tsx`.
+2. In `/bloques`, delete the "Selección en un formulario" demo (`order-form.tsx`, `submitDemoOrder` in `actions.ts`, `orderSchema` in `schema.ts`, `OrderDemo` in `page.tsx`): it reads the demo catalog. Or delete the whole gallery once you no longer need it.
+3. Remove "Reportes" and "Catálogos" from `lib/nav.ts`.
+4. These are app building blocks a website rarely needs; remove what you don't use: data tables (`components/data-table/`, `lib/csv.ts`, `@tanstack/react-table`), charts (`components/ui/chart.tsx`, `hooks/use-media-query.ts`, `recharts`), the date field (`components/date-field.tsx`, `components/ui/calendar.tsx`, `react-day-picker`) and label/value form rows (`components/form-row.tsx`).
+5. No login? Delete `app/(auth)/`.
+6. Delete `/prueba-error` (a test route for the error page) and rewrite the home page and the `/docs` placeholder pages.
+7. Run `npm run typecheck` and `npm run build`: anything still importing a deleted file shows up there.
+
+### For a web app
+
+1. Keep the demo screens as references while you build your own, and delete each one once a real screen covers its pattern.
+2. Replace the bodies of the functions in `data/` with real queries (or `fetch` calls to your API), keeping their signatures. Then delete `data/store.ts` and `data/seed/`. The Data layer section of [AGENTS.md](AGENTS.md) explains the shape.
+3. Add auth (see [Forms](#forms)), then an `authActionClient` in `lib/safe-action.ts` for actions that need a session. If you protect routes in `proxy.ts`, leave `/api/health`, `/manifest.webmanifest`, the icons and the screenshots public.
+
+### Either way
+
+- Change the name "Plantilla" (metadata in `app/layout.tsx`, `app/manifest.ts`, header, mobile menu, footer), the brand mark (`public/mark.svg`, then regenerate the icons) and the colors. AGENTS.md lists which files mirror each other.
+- Retake the PWA screenshots in `public/screenshots/` once the home page changes.
+- Go through [Before going live](#before-going-live).
 
 The site's visible text is in Spanish; code and comments are in English. [AGENTS.md](AGENTS.md) holds the project's conventions. It's written for AI coding agents, but it's the most complete reference for people too.
 
@@ -56,18 +89,27 @@ Without it the page loads but buttons and menus do nothing. Production builds do
 Forms use [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.dev) for instant feedback in the browser. Every submission is validated again on the server, because browser checks can be bypassed.
 
 - **Forms that call your own server code** use Server Actions through [next-safe-action](https://next-safe-action.dev). The server re-checks the input against the same Zod schema. `/contacto` is the working example: `schema.ts`, `actions.ts` and the form component sit side by side in `app/(main)/contacto/`.
-- **Auth forms** (`/login`, `/registro`, `/recuperar`, `/restablecer`) validate in the browser but don't submit anywhere yet. They're meant to call your auth library ([Better Auth](https://better-auth.com) is the suggested choice), whose own API validates on the server. Each form's `onSubmit` is the one place to fill in.
+- **Auth forms** (`/login`, `/registro`, `/recuperar`, `/restablecer`, and `/verificar` for an emailed or two-factor code) validate in the browser but don't submit anywhere yet. They're meant to call your auth library ([Better Auth](https://better-auth.com) is the suggested choice), whose own API validates on the server. Each form's `onSubmit` is the one place to fill in.
 - Field rules used by more than one form (name, email, password) live in `lib/validation.ts`.
 - Field errors show under each input. The outcome of a submit (success or a server error) shows in a toast.
+- **File uploads** go through a Server Action too, as `File` objects checked by the same Zod schema; the server also checks each file's content. Requests are capped at 4.5 MB (`next.config.ts`), which is also Vercel's limit; larger files should go straight from the browser to your storage. `/bloques` has the working example.
 
-Before going live, wire up these pieces:
+### Before going live
+
+Wire up these pieces:
 
 - **Contact form:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Add your email provider (or storage) and spam protection (rate limiting, a honeypot or a captcha).
-- **Auth:** replace each auth form's placeholder `onSubmit` with your auth library's call. `/restablecer` also needs the reset token from the emailed link.
+- **Auth:** replace each auth form's placeholder `onSubmit` with your auth library's call. `/restablecer` also needs the reset token from the emailed link, and `/verificar` the email or pending two-factor session.
+- **File uploads:** the example action validates files and discards them. Store them (S3, R2, Vercel Blob…) under names you generate.
+- **Remote images:** `next/image` only serves local files until you allow your image host in `images.remotePatterns` (`next.config.ts`).
 
 The full conventions are in the Forms section of [AGENTS.md](AGENTS.md).
 
-## Adding components
+## Components
+
+`/bloques` is the gallery of the base components, with their common variants and copyable examples: page header and breadcrumb, image, alert, avatar, dialog, tooltip, tabs, description list, and form controls (product search, radio options, switches, toggle groups, one-time codes, file upload). Add new base components there too.
+
+### Adding components
 
 To add components to your app, run the following command:
 
@@ -79,7 +121,7 @@ This will place the ui components in the `components` directory.
 
 Some components in `components/ui/` have local changes, such as extra sizes, Spanish labels and mobile font sizes. Re-adding one of them, or adding a component that depends on it, overwrites those changes. Decline the overwrite prompt, or compare first with `--diff`. AGENTS.md lists which files are changed.
 
-## Using components
+### Using components
 
 To use the components in your app, import them as follows:
 
