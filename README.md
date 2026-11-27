@@ -105,6 +105,15 @@ Wire up these pieces:
 
 The full conventions are in the Forms section of [AGENTS.md](AGENTS.md).
 
+## Keeping it updated
+
+- **Next.js:** `npx next upgrade` updates Next.js, React and `eslint-config-next` together and runs the codemods. `npx next@canary upgrade --agent=latest` has a coding agent do it and verify the result. Since 16.4, `next dev` and `next build` also remind you when your version has a known security advisory.
+- **Other packages:** `npm outdated` lists them, `npm update --save` applies minor and patch updates (and records the tested versions in `package.json`), and major versions go one at a time after reading their changelog.
+- **shadcn/ui components:** npm doesn't update them, since their source lives in `components/ui/`. Compare a component with upstream using `npx shadcn@latest add <name> --diff`, and merge by hand the files AGENTS.md lists as changed locally.
+- **Agent skills:** `npx skills update -p` (versions are pinned in `skills-lock.json`).
+
+After each update, run `npm run typecheck`, `npm run lint` and `npm run build`, then click through `/bloques`, a report and a form. The Keeping it updated section of [AGENTS.md](AGENTS.md) has the full step-by-step procedure (including what to do when `npx next upgrade` fails), and what to watch for each package.
+
 ## Components
 
 `/bloques` is the gallery of the base components, with their common variants and copyable examples: page header and breadcrumb, image, alert, avatar, dialog, tooltip, tabs, description list, and form controls (product search, radio options, switches, toggle groups, one-time codes, file upload). Add new base components there too.

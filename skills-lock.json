@@ -3,10 +3,10 @@
   "skills": {
     "next-dev-loop": {
       "source": "vercel/next.js",
-      "commit": "63fba3ba6a79f9917a07ccff6a4833205bf00b74",
+      "commit": "0173455ce60633b2c91e164cf9cbf934a2ab5a77",
       "sourceType": "github",
       "skillPath": "skills/next-dev-loop/SKILL.md",
-      "computedHash": "abe7b5e77b26f95ab21304b10ce1003a41e4e75b601505d76c8a0294e33a450d"
+      "computedHash": "b017504d5638aed70c9f9be8d2d5719de929144217beccef6a436a1a4df6f604"
     },
     "safe-action-client": {
       "source": "next-safe-action/skills",
@@ -52,10 +52,10 @@
     },
     "web-design-guidelines": {
       "source": "vercel-labs/agent-skills",
-      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "sourceType": "github",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92"
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71"
     }
   }
 }
