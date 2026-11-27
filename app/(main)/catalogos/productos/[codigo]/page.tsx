@@ -1,9 +1,12 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
+import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
 import { getCategories } from "@/data/categories"
 import { getBrands, getProduct } from "@/data/products"
+import { navTrail } from "@/lib/nav"
 
 import { ProductForm } from "../product-form"
 
@@ -15,7 +18,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { codigo } = await props.params
   const product = await getProduct(codigo)
-  return { title: product ? `Producto ${product.code}` : "Producto" }
+  return { title: product ? `Producto ${product.code}` : "Página no encontrada" }
 }
 
 export default async function Page(
@@ -34,25 +37,27 @@ export default async function Page(
   return (
     // The card spans the page from lg, where the form has two columns.
     <div className="flex max-w-2xl flex-col gap-6 lg:max-w-none">
-      <div className="flex max-w-2xl flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <p className="font-mono text-xs text-muted-foreground">
-            {product.code}
-          </p>
-          {product.status === "inactive" && (
+      <PageHeader
+        className="max-w-2xl"
+        breadcrumb={
+          <PageBreadcrumb
+            items={[
+              ...navTrail("/catalogos/productos"),
+              { label: product.code },
+            ]}
+          />
+        }
+        // The code is already the breadcrumb's last item.
+        eyebrow={
+          product.status === "inactive" && (
             <Badge variant="outline" className="text-muted-foreground">
               Inactivo
             </Badge>
-          )}
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {product.description}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Edita los datos y la regla de precio. Los cambios se reflejan en los
-          reportes.
-        </p>
-      </div>
+          )
+        }
+        title={product.description}
+        description="Edita los datos y la regla de precio. Los cambios se reflejan en los reportes."
+      />
       <ProductForm
         product={product}
         categories={categories.map(({ code, name, targetMargin }) => ({

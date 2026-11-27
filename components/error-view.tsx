@@ -18,7 +18,7 @@ export function ErrorView({
   }, [error])
 
   return (
-    // Same layout as app/not-found.tsx: flex-1 fills the parent flex column,
+    // Same layout as not-found-view.tsx: flex-1 fills the parent flex column,
     // so the content is centered in the space left.
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       {/* Client components can't export `metadata`; React 19 hoists this. */}

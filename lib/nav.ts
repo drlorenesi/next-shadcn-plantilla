@@ -80,6 +80,28 @@ export const mainNav: NavItem[] = [
   { title: "Contacto", href: "/contacto" },
 ]
 
+/** One step of a breadcrumb. No `href` means plain text. */
+export type Crumb = { label: string; href?: string }
+
+/**
+ * The menu path to `href`, for `PageBreadcrumb`: a dropdown's title (no link,
+ * since sections like "Catálogos" have no page) and then the item itself.
+ * Append the current page after it:
+ * `[...navTrail("/catalogos/productos"), { label: product.code }]`.
+ */
+export function navTrail(href: string, items = mainNav): Crumb[] {
+  for (const item of items) {
+    if (item.href === href) return [{ label: item.title, href: item.href }]
+    if (item.items) {
+      const trail = navTrail(href, item.items)
+      if (trail.length) {
+        return [{ label: item.title, href: item.href }, ...trail]
+      }
+    }
+  }
+  return []
+}
+
 /**
  * True when `href` is the current page, or (unless `exact`) a parent of it.
  * Use `exact` for leaf links in a submenu, where a parent href such as

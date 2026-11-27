@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
+import { PageHeader } from "@/components/page-header"
 import { getCategory } from "@/data/categories"
+import { navTrail } from "@/lib/nav"
 
 import { CategoryForm } from "../category-form"
 import { DeleteCategoryButton } from "../delete-category-button"
@@ -14,7 +17,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { codigo } = await props.params
   const category = await getCategory(codigo)
-  return { title: category ? `Categoría ${category.name}` : "Categoría" }
+  return { title: category ? `Categoría ${category.name}` : "Página no encontrada" }
 }
 
 export default async function Page(
@@ -26,20 +29,22 @@ export default async function Page(
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="font-mono text-xs text-muted-foreground">
-          {category.code}
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {category.name}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {category.productCount === 1
+      <PageHeader
+        breadcrumb={
+          <PageBreadcrumb
+            items={[
+              ...navTrail("/catalogos/categorias"),
+              { label: category.code },
+            ]}
+          />
+        }
+        title={category.name}
+        description={`${
+          category.productCount === 1
             ? "1 producto"
-            : `${category.productCount} productos`}{" "}
-          en esta categoría.
-        </p>
-      </div>
+            : `${category.productCount} productos`
+        } en esta categoría.`}
+      />
       <CategoryForm category={category} />
       <DeleteCategoryButton category={category} />
     </div>

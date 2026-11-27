@@ -1,5 +1,9 @@
 import type { Metadata } from "next"
 
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
+import { PageHeader } from "@/components/page-header"
+import { navTrail } from "@/lib/nav"
+
 import { CategoryForm } from "../category-form"
 
 export const metadata: Metadata = { title: "Nueva categoría" }
@@ -7,14 +11,18 @@ export const metadata: Metadata = { title: "Nueva categoría" }
 export default function Page() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Nueva categoría
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Después podrás asignarla a productos desde su ficha.
-        </p>
-      </div>
+      <PageHeader
+        breadcrumb={
+          <PageBreadcrumb
+            items={[
+              ...navTrail("/catalogos/categorias"),
+              { label: "Nueva categoría" },
+            ]}
+          />
+        }
+        title="Nueva categoría"
+        description="Después podrás asignarla a productos desde su ficha."
+      />
       <CategoryForm />
     </div>
   )

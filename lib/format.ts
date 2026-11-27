@@ -55,3 +55,23 @@ export function formatInteger(value: number) {
 export function formatPercent(ratio: number) {
   return percent.format(ratio)
 }
+
+const byteUnits = ["byte", "kilobyte", "megabyte", "gigabyte"] as const
+
+/** 512 B, 850 kB, 2.4 MB: file sizes (decimal units, like the OS file browsers). */
+export function formatBytes(bytes: number) {
+  // Intl's short "byte" doesn't abbreviate in Spanish ("512 byte").
+  if (bytes < 1000) return `${integer.format(bytes)} B`
+  let value = bytes
+  let unit = 0
+  while (value >= 1000 && unit < byteUnits.length - 1) {
+    value /= 1000
+    unit++
+  }
+  return new Intl.NumberFormat(APP_LOCALE, {
+    style: "unit",
+    unit: byteUnits[unit],
+    unitDisplay: "short",
+    maximumFractionDigits: unit < 2 ? 0 : 1,
+  }).format(value)
+}

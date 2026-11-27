@@ -13,6 +13,16 @@ function ThemeProvider({
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
+      // next-themes renders an inline <script> that sets the theme class
+      // before first paint. It only runs from the server HTML: when the
+      // provider renders on the client (e.g. a notFound() page in dev),
+      // React warns "Encountered a script tag…". A non-JavaScript type on the
+      // client marks it as inert data, which React doesn't warn about; the
+      // server keeps it executable. next-themes sets suppressHydrationWarning
+      // on the script, so the differing type doesn't cause a mismatch.
+      scriptProps={{
+        type: typeof window === "undefined" ? "text/javascript" : "text/plain",
+      }}
       {...props}
     >
       <ThemeHotkey />
