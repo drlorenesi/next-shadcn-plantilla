@@ -314,7 +314,12 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
             </li>
             <li>
               Borra <Code>/prueba-error</Code> (una ruta para probar la página
-              de error) y reescribe la página de inicio. Esta documentación, en{" "}
+              de error) y reescribe la página de inicio (
+              <Code>app/(main)/page.tsx</Code>; borra también{" "}
+              <Code>app/(main)/_home/</Code>). Si la conservas un tiempo, quita
+              al menos las tarjetas de Reportes y Catálogos (
+              <Code>DEMO_FEATURES</Code> en <Code>_home/features.tsx</Code>),
+              que enlazan a la demostración. Esta documentación, en{" "}
               <Code>app/(main)/docs/</Code>, es la de Plantilla: reemplázala con
               la de tu proyecto o bórrala.
             </li>

@@ -74,7 +74,9 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+        // Local change: -space-x-1.5 (not -2) and text-xs initials, so the
+        // next avatar doesn't cover a fallback's second letter.
+        "group/avatar-group flex -space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background **:data-[slot=avatar-fallback]:text-xs",
         className
       )}
       {...props}

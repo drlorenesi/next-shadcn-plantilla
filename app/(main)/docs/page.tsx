@@ -60,11 +60,14 @@ export default function Page() {
             error y de &ldquo;no encontrada&rdquo;.
           </li>
           <li>
-            <strong>Componentes base</strong> para páginas y pantallas:
-            encabezado de página, ruta de navegación, imágenes, alertas,
-            diálogos, pestañas, buscador de productos, opciones, interruptores,
-            códigos de un solo uso y carga de archivos. Todos están en{" "}
-            <DocsLink href="/bloques">Bloques</DocsLink>, con ejemplos.
+            <strong>Componentes base</strong> para páginas y pantallas: botones,
+            campos, encabezado de página, ruta de navegación, imágenes, alertas,
+            diálogos de confirmación, pestañas, estados vacíos y de carga,
+            buscador de productos, opciones, interruptores, códigos de un solo
+            uso y carga de archivos. Todos están en{" "}
+            <DocsLink href="/bloques">Bloques</DocsLink>, con ejemplos; la{" "}
+            <DocsLink href="/">página de inicio</DocsLink> muestra algunos
+            juntos, como en una pantalla real.
           </li>
           <li>
             <strong>Formularios</strong> que se validan en el navegador, para

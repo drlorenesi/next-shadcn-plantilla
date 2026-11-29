@@ -53,7 +53,7 @@ The template holds two kinds of code:
 3. Remove "Reportes" and "Catálogos" from `lib/nav.ts`.
 4. These are app building blocks a website rarely needs; remove what you don't use: data tables (`components/data-table/`, `lib/csv.ts`, `@tanstack/react-table`), charts (`components/ui/chart.tsx`, `hooks/use-media-query.ts`, `recharts`), the date field (`components/date-field.tsx`, `components/ui/calendar.tsx`, `react-day-picker`) and label/value form rows (`components/form-row.tsx`).
 5. No login? Delete `app/(auth)/`.
-6. Delete `/prueba-error` (a test route for the error page) and rewrite the home page. `/docs` is Plantilla's own documentation (in Spanish, see below): replace it with your project's, or delete it.
+6. Delete `/prueba-error` (a test route for the error page) and rewrite the home page (`app/(main)/page.tsx`; delete `app/(main)/_home/` with it). If you keep it for a while, at least remove the Reportes and Catálogos cards (`DEMO_FEATURES` in `_home/features.tsx`), which link to the demo. `/docs` is Plantilla's own documentation (in Spanish, see below): replace it with your project's, or delete it.
 7. Run `npm run typecheck` and `npm run build`: anything still importing a deleted file shows up there.
 
 ### For a web app
@@ -143,7 +143,7 @@ After each update, run `npm run typecheck`, `npm run lint` and `npm run build`, 
 
 ## Components
 
-`/bloques` is the gallery of the base components, with their common variants and copyable examples: page header and breadcrumb, image, alert, avatar, dialog, tooltip, tabs, description list, and form controls (product search, radio options, switches, toggle groups, one-time codes, file upload). Add new base components there too.
+`/bloques` is the gallery of the base components, with their common variants and copyable examples: buttons, label/value fields, badges and external links, confirmation dialogs, page header and breadcrumb, image, alert, avatar, dialog, tooltip, tabs, description list, empty and loading states, and form controls (product search, radio options, switches, toggle groups, one-time codes, file upload). Add new base components there too. The home page shows a few of them composed into an app screen, as a first impression; `/bloques` is the complete reference.
 
 ### Adding components
 

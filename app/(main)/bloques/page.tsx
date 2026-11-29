@@ -6,11 +6,14 @@ import {
   CircleCheckIcon,
   CopyIcon,
   DownloadIcon,
+  InboxIcon,
   InfoIcon,
   PencilIcon,
+  PlusIcon,
 } from "lucide-react"
 
 import { DescriptionItem, DescriptionList } from "@/components/description-list"
+import { ExternalLink } from "@/components/external-link"
 import { Image } from "@/components/image"
 import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { PageHeader } from "@/components/page-header"
@@ -46,11 +49,20 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Tooltip,
@@ -60,6 +72,7 @@ import {
 import { getProducts } from "@/data/products"
 import { navTrail } from "@/lib/nav"
 
+import { ConfirmDemo, FieldsDemo, PendingButtonDemo } from "./basics-demo"
 import { SettingsDemo, ToggleGroupDemo } from "./controls-demo"
 import { OrderForm } from "./order-form"
 import landscape from "./paisaje.jpg"
@@ -92,6 +105,12 @@ function Demo({
   )
 }
 
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="mt-4 text-lg font-semibold tracking-tight">{children}</h2>
+  )
+}
+
 function ProductDetails() {
   return (
     <DescriptionList>
@@ -118,44 +137,80 @@ export default function Page() {
         description="Componentes base para páginas públicas y para pantallas de la aplicación. Esta página es su vitrina: cópialos de aquí."
       />
 
+      <SectionTitle>Botones y campos</SectionTitle>
       <div className="grid gap-4 lg:grid-cols-2">
         <Demo
-          className="lg:col-span-2"
-          title="Imagen"
-          description="Marco con proporción fija, para que la página no salte al cargar. Desenfoque mientras carga (importación estática), pie de foto opcional e ícono neutro si la imagen no existe."
+          title="Botones"
+          description="Una acción principal por pantalla; las demás en outline o ghost. Destructive para eliminar. Mientras una acción corre, el botón se desactiva y lo dice."
         >
-          <Image
-            src={landscape}
-            alt="Ilustración de montañas junto a un lago al atardecer"
-            placeholder="blur"
-            caption="Proporción 16:9 con pie de foto."
-          />
-          <div className="grid grid-cols-3 gap-4">
-            <Image
-              src={landscape}
-              alt=""
-              ratio={1}
-              sizes="(min-width: 80rem) 24rem, 33vw"
-              caption="1:1, recortada"
-            />
-            <Image
-              src={landscape}
-              alt=""
-              ratio={1}
-              fit="contain"
-              sizes="(min-width: 80rem) 24rem, 33vw"
-              caption="1:1, completa"
-            />
-            <Image
-              src="/imagenes/no-existe.jpg"
-              alt="Imagen que no existe"
-              ratio={1}
-              sizes="(min-width: 80rem) 24rem, 33vw"
-              caption="No se pudo cargar"
-            />
+          <div className="flex flex-wrap gap-2">
+            <Button>Principal</Button>
+            <Button variant="secondary">Secundario</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="destructive">Eliminar</Button>
+            <Button variant="link">Enlace</Button>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="xs">xs</Button>
+            <Button size="sm">sm</Button>
+            <Button>default</Button>
+            <Button size="lg">lg</Button>
+            <Button size="xl">xl</Button>
+            <Button size="icon" variant="outline">
+              <PlusIcon />
+              <span className="sr-only">Agregar</span>
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button>
+              <PlusIcon data-icon="inline-start" />
+              Nuevo producto
+            </Button>
+            <PendingButtonDemo />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Compacto por defecto (h-7). <code>xl</code> es para páginas con poco
+            contenido, como las de acceso.
+          </p>
         </Demo>
 
+        <Demo
+          title="Campos"
+          description="Filas de etiqueta y valor (FormRow): lado a lado en espacios anchos, apiladas en angostos. El error reemplaza a la descripción."
+        >
+          <FieldsDemo />
+        </Demo>
+
+        <Demo
+          title="Insignias y enlaces"
+          description="Una insignia marca un estado corto. Los enlaces a otros sitios abren en otra pestaña y lo anuncian a los lectores de pantalla."
+        >
+          <div className="flex flex-wrap gap-2">
+            <Badge>Nuevo</Badge>
+            <Badge variant="secondary">Activo</Badge>
+            <Badge variant="outline">Borrador</Badge>
+            <Badge variant="destructive">Vencido</Badge>
+          </div>
+          <p>
+            Lee la{" "}
+            <ExternalLink href="https://ui.shadcn.com/">
+              documentación de shadcn/ui
+            </ExternalLink>
+            .
+          </p>
+        </Demo>
+
+        <Demo
+          title="Confirmación"
+          description="AlertDialog antes de una acción que no se puede deshacer. Para ver un detalle o capturar algo rápido, usa Dialog."
+        >
+          <ConfirmDemo />
+        </Demo>
+      </div>
+
+      <SectionTitle>Contenido y navegación</SectionTitle>
+      <div className="grid gap-4 lg:grid-cols-2">
         <Demo
           title="Alerta"
           description="Mensajes que se quedan en pantalla. Para avisos que desaparecen, usa un toast."
@@ -313,11 +368,77 @@ export default function Page() {
             </TabsList>
           </Tabs>
         </Demo>
+
+        <Demo
+          title="Vacío y cargando"
+          description="Un estado vacío dice qué falta y ofrece el siguiente paso. Mientras algo carga, un esqueleto con la forma del contenido evita que la página salte."
+        >
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <InboxIcon />
+              </EmptyMedia>
+              <EmptyTitle>Sin productos</EmptyTitle>
+              <EmptyDescription>
+                Todavía no hay productos en esta categoría.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button size="sm">
+                <PlusIcon data-icon="inline-start" />
+                Nuevo producto
+              </Button>
+            </EmptyContent>
+          </Empty>
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-8 rounded-full" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-3 w-2/3" />
+              <Skeleton className="h-3 w-1/3" />
+            </div>
+            <Spinner />
+          </div>
+        </Demo>
+
+        <Demo
+          className="lg:col-span-2"
+          title="Imagen"
+          description="Marco con proporción fija, para que la página no salte al cargar. Desenfoque mientras carga (importación estática), pie de foto opcional e ícono neutro si la imagen no existe."
+        >
+          <Image
+            src={landscape}
+            alt="Ilustración de montañas junto a un lago al atardecer"
+            placeholder="blur"
+            caption="Proporción 16:9 con pie de foto."
+          />
+          <div className="grid grid-cols-3 gap-4">
+            <Image
+              src={landscape}
+              alt=""
+              ratio={1}
+              sizes="(min-width: 80rem) 24rem, 33vw"
+              caption="1:1, recortada"
+            />
+            <Image
+              src={landscape}
+              alt=""
+              ratio={1}
+              fit="contain"
+              sizes="(min-width: 80rem) 24rem, 33vw"
+              caption="1:1, completa"
+            />
+            <Image
+              src="/imagenes/no-existe.jpg"
+              alt="Imagen que no existe"
+              ratio={1}
+              sizes="(min-width: 80rem) 24rem, 33vw"
+              caption="No se pudo cargar"
+            />
+          </div>
+        </Demo>
       </div>
 
-      <h2 className="text-lg font-semibold tracking-tight">
-        Controles de formulario
-      </h2>
+      <SectionTitle>Controles de formulario</SectionTitle>
       <div className="grid gap-4 lg:grid-cols-2">
         <Demo
           className="lg:row-span-4"
