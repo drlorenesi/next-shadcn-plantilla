@@ -24,6 +24,11 @@ export const mainNav: NavItem[] = [
         href: "/docs/temas",
         description: "Colores, modo oscuro y variables CSS.",
       },
+      {
+        title: "Lo que no incluye",
+        href: "/docs/que-no-incluye",
+        description: "Lo que se deja fuera a propósito, y por qué.",
+      },
     ],
   },
   {

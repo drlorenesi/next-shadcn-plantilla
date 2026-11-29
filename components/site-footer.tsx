@@ -1,22 +1,4 @@
-function ExternalLink({
-  href,
-  children,
-}: {
-  href: string
-  children: React.ReactNode
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="font-medium underline underline-offset-4 transition-colors hover:text-foreground"
-    >
-      {children}
-      <span className="sr-only"> (se abre en una pestaña nueva)</span>
-    </a>
-  )
-}
+import { ExternalLink } from "@/components/external-link"
 
 export function SiteFooter() {
   return (

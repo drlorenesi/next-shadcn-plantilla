@@ -53,7 +53,7 @@ The template holds two kinds of code:
 3. Remove "Reportes" and "Catálogos" from `lib/nav.ts`.
 4. These are app building blocks a website rarely needs; remove what you don't use: data tables (`components/data-table/`, `lib/csv.ts`, `@tanstack/react-table`), charts (`components/ui/chart.tsx`, `hooks/use-media-query.ts`, `recharts`), the date field (`components/date-field.tsx`, `components/ui/calendar.tsx`, `react-day-picker`) and label/value form rows (`components/form-row.tsx`).
 5. No login? Delete `app/(auth)/`.
-6. Delete `/prueba-error` (a test route for the error page) and rewrite the home page and the `/docs` placeholder pages.
+6. Delete `/prueba-error` (a test route for the error page) and rewrite the home page. `/docs` is Plantilla's own documentation (in Spanish, see below): replace it with your project's, or delete it.
 7. Run `npm run typecheck` and `npm run build`: anything still importing a deleted file shows up there.
 
 ### For a web app
@@ -69,6 +69,33 @@ The template holds two kinds of code:
 - Go through [Before going live](#before-going-live).
 
 The site's visible text is in Spanish; code and comments are in English. [AGENTS.md](AGENTS.md) holds the project's conventions. It's written for AI coding agents, but it's the most complete reference for people too.
+
+## Working with coding agents
+
+The template is set up for AI coding agents such as Claude Code or Codex:
+
+- **[AGENTS.md](AGENTS.md)** holds the project's conventions and decisions; agents read it first. `CLAUDE.md` only imports it.
+- **Skills** in `.agents/skills/` (linked from `.claude/skills/` for Claude Code), pinned in `skills-lock.json`: `next-dev-loop` (checks each change in the running app, from Next.js's side and the browser's), `shadcn`, four `safe-action-*` skills (Server Actions with next-safe-action), `vercel-react-best-practices` and `web-design-guidelines`. If they're missing after a clone, restore them with `npx skills experimental_install`. To use them in another project without the rest of the template, install them from their source repos (latest versions, not this project's pinned ones; `-a claude-code` picks the agent without asking, `-g` installs them for your user, across projects):
+
+  ```bash
+  npx skills add vercel/next.js --skill next-dev-loop
+  npx skills add shadcn-ui/ui --skill shadcn
+  npx skills add next-safe-action/skills --skill safe-action-client safe-action-forms safe-action-validation-errors safe-action-middleware
+  npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices web-design-guidelines
+  ```
+
+- **`agent-browser`**, which `next-dev-loop` needs (0.31.1 or later), is a global CLI that drives a real Chrome. It isn't a project dependency, so install it once per machine:
+
+  ```bash
+  npm install -g agent-browser
+  agent-browser install   # downloads the Chrome it drives
+  ```
+
+- AGENTS.md also refers to two skills the repo doesn't include: `dataviz` (validating chart palettes) and `pwa-brand-assets` (generating the icons). Without them, those two steps need another tool.
+
+## Documentation site
+
+`/docs` is this template's documentation in Spanish, meant to be published with the site: an introduction (what's included, base vs demo, folders, conventions, stack) and installation (setup, starting a website or an app, working with coding agents, what to wire up before going live, keeping it updated), themes (each design choice, from colors and dark mode to fonts, radius, density and chart palettes, and how to change it), and what the template leaves out on purpose (robots.txt, sharing metadata, AI discovery, security headers, external services, legal pages…), why, and how to add each. It's a translation of the parts of this README and AGENTS.md a developer starting a project needs.
 
 ## Progressive Web App
 
@@ -110,7 +137,7 @@ The full conventions are in the Forms section of [AGENTS.md](AGENTS.md).
 - **Next.js:** `npx next upgrade` updates Next.js, React and `eslint-config-next` together and runs the codemods. `npx next@canary upgrade --agent=latest` has a coding agent do it and verify the result. Since 16.4, `next dev` and `next build` also remind you when your version has a known security advisory.
 - **Other packages:** `npm outdated` lists them, `npm update --save` applies minor and patch updates (and records the tested versions in `package.json`), and major versions go one at a time after reading their changelog.
 - **shadcn/ui components:** npm doesn't update them, since their source lives in `components/ui/`. Compare a component with upstream using `npx shadcn@latest add <name> --diff`, and merge by hand the files AGENTS.md lists as changed locally.
-- **Agent skills:** `npx skills update -p` (versions are pinned in `skills-lock.json`).
+- **Agent skills:** `npx skills update -p` (versions are pinned in `skills-lock.json`). Update `agent-browser` too: `npm install -g agent-browser@latest`, then `agent-browser install` for its Chrome.
 
 After each update, run `npm run typecheck`, `npm run lint` and `npm run build`, then click through `/bloques`, a report and a form. The Keeping it updated section of [AGENTS.md](AGENTS.md) has the full step-by-step procedure (including what to do when `npx next upgrade` fails), and what to watch for each package.
 
