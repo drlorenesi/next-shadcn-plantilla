@@ -17,7 +17,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { codigo } = await props.params
   const category = await getCategory(codigo)
-  return { title: category ? `Categoría ${category.name}` : "Página no encontrada" }
+  return {
+    title: category ? `Categoría ${category.name}` : "Categoría no encontrada",
+  }
 }
 
 export default async function Page(

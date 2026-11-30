@@ -1,6 +1,8 @@
 import Link from "next/link"
 import {
   BookOpenIcon,
+  CircleAlertIcon,
+  DownloadIcon,
   ChartColumnIcon,
   DatabaseIcon,
   LayoutGridIcon,
@@ -46,6 +48,20 @@ const BASE_FEATURES: Feature[] = [
     icon: LockKeyholeIcon,
   },
   {
+    title: "Errores y 404",
+    description:
+      "Páginas claras cuando algo falla o no existe, sin perder el menú.",
+    href: "/bloques#paginas-de-error",
+    icon: CircleAlertIcon,
+  },
+  {
+    title: "App instalable",
+    description:
+      "Se instala en el teléfono o la computadora, con su ícono y sus colores.",
+    href: "/docs/temas#app-instalable",
+    icon: DownloadIcon,
+  },
+  {
     title: "Documentación",
     description:
       "Cómo instalarla, qué borrar o reemplazar al empezar, y cómo cambiar el tema.",
@@ -77,7 +93,7 @@ const FEATURES = [...BASE_FEATURES, ...DEMO_FEATURES]
 
 export function Features() {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {FEATURES.map(({ title, description, href, icon: Icon }) => (
         <li key={href} className="flex">
           {/* The title link stretches over the whole card (after:inset-0),

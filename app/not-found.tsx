@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
-import { NotFoundView } from "@/components/not-found-view"
+import { CurrentPath } from "@/components/current-path"
+import { NotFoundValue, NotFoundView } from "@/components/not-found-view"
 import { SiteShell } from "@/components/site-shell"
 
 export const metadata: Metadata = {
@@ -9,11 +10,24 @@ export const metadata: Metadata = {
 
 // Unmatched URLs. They render with only the root layout around them, so this
 // brings the site shell itself. notFound() inside the site is handled by
-// app/(main)/not-found.tsx instead, which is already inside the shell.
+// app/(main)/not-found.tsx (or a closer not-found.tsx) instead, which is
+// already inside the shell.
 export default function NotFound() {
   return (
     <SiteShell>
-      <NotFoundView />
+      <NotFoundView
+        title="Esta dirección no existe"
+        description={
+          <>
+            No hay ninguna página en{" "}
+            <NotFoundValue>
+              <CurrentPath />
+            </NotFoundValue>
+            . Revisa que esté bien escrita, o usa el menú para encontrar lo que
+            buscas.
+          </>
+        }
+      />
     </SiteShell>
   )
 }

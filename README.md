@@ -49,7 +49,7 @@ The template holds two kinds of code:
 ### For a website
 
 1. Delete the demo: `app/(main)/reportes/`, `app/(main)/catalogos/`, `data/`, `lib/reports/`, `lib/pricing.ts`, `lib/catalog.ts`, and in `components/`: `report-page.tsx`, `report-filters.tsx`, `report-summary.tsx`, `report-skeleton.tsx`, `report-chart/`, `year-nav.tsx` and `product-combobox.tsx`.
-2. In `/bloques`, delete the "Selección en un formulario" demo (`order-form.tsx`, `submitDemoOrder` in `actions.ts`, `orderSchema` in `schema.ts`, `OrderDemo` in `page.tsx`): it reads the demo catalog. Or delete the whole gallery once you no longer need it.
+2. In `/bloques`, delete the "Selección en un formulario" demo (`order-form.tsx`, `submitDemoOrder` in `actions.ts`, `orderSchema` in `schema.ts`, `OrderDemo` in `page.tsx`): it reads the demo catalog. Also remove the "Registro que no existe" entry from `ERROR_PAGES` in `page.tsx`, which links to a catalog record. Or delete the whole gallery once you no longer need it.
 3. Remove "Reportes" and "Catálogos" from `lib/nav.ts`.
 4. These are app building blocks a website rarely needs; remove what you don't use: data tables (`components/data-table/`, `lib/csv.ts`, `@tanstack/react-table`), charts (`components/ui/chart.tsx`, `hooks/use-media-query.ts`, `recharts`), the date field (`components/date-field.tsx`, `components/ui/calendar.tsx`, `react-day-picker`) and label/value form rows (`components/form-row.tsx`).
 5. No login? Delete `app/(auth)/`.

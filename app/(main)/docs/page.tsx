@@ -9,6 +9,7 @@ import {
   DocsList,
   DocsPage,
   DocsSection,
+  DocsSubsection,
   type TocItem,
 } from "./_components/docs"
 
@@ -170,6 +171,43 @@ export default function Page() {
             app instalable.
           </DescriptionItem>
         </DescriptionList>
+        <DocsSubsection id="errores" title="Páginas de error y no encontrada">
+          <p>
+            Cuando una dirección no existe, un registro no se encuentra o una
+            página falla, se muestra una página clara dentro del encabezado y el
+            pie, para que se pueda seguir navegando. Puedes probar cada caso en{" "}
+            <DocsLink href="/bloques#paginas-de-error">Bloques</DocsLink>.
+          </p>
+          <DescriptionList className="text-sm/6">
+            <DescriptionItem label={<Code>app/not-found.tsx</Code>}>
+              Direcciones que no existen: muestra la dirección escrita. Agrega
+              el encabezado y el pie por su cuenta, porque Next.js la muestra
+              fuera de los grupos de rutas.
+            </DescriptionItem>
+            <DescriptionItem label={<Code>app/(main)/not-found.tsx</Code>}>
+              Cuando una página llama a <Code>notFound()</Code> y no tiene una
+              página propia. Responde con estado 404.
+            </DescriptionItem>
+            <DescriptionItem label={<Code>[codigo]/not-found.tsx</Code>}>
+              Las fichas de producto y de categoría tienen la suya: dice qué
+              código no existe y lleva a la lista. Cada ruta de registros nueva
+              debería tener una.
+            </DescriptionItem>
+            <DescriptionItem label={<Code>error.tsx</Code>}>
+              Uno por grupo de rutas (<Code>app/(main)/</Code> y{" "}
+              <Code>app/(auth)/</Code>), para que el error se muestre dentro del
+              marco de ese grupo. &ldquo;Reintentar&rdquo; vuelve a cargar solo
+              la parte que falló.
+            </DescriptionItem>
+          </DescriptionList>
+          <p>
+            Cada página dice qué falta, en lugar de un &ldquo;Página no
+            encontrada&rdquo; genérico. Para cambiar su aspecto, edita{" "}
+            <Code>components/not-found-view.tsx</Code> y{" "}
+            <Code>components/error-view.tsx</Code>: las comparten todos esos
+            archivos.
+          </p>
+        </DocsSubsection>
       </DocsSection>
 
       <DocsSection id="convenciones" title="Convenciones">

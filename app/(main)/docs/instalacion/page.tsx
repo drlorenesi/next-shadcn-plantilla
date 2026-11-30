@@ -290,8 +290,10 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
               <Code>submitDemoOrder</Code> en <Code>actions.ts</Code>,{" "}
               <Code>orderSchema</Code> en <Code>schema.ts</Code> y{" "}
               <Code>OrderDemo</Code> en <Code>page.tsx</Code>), porque lee el
-              catálogo de demostración. O borra toda la galería cuando ya no la
-              necesites.
+              catálogo de demostración. Quita también el enlace &ldquo;Registro
+              que no existe&rdquo; de <Code>ERROR_PAGES</Code> en{" "}
+              <Code>page.tsx</Code>, que apunta a un producto del catálogo. O
+              borra toda la galería cuando ya no la necesites.
             </li>
             <li>
               Quita &ldquo;Reportes&rdquo; y &ldquo;Catálogos&rdquo; de{" "}

@@ -71,6 +71,7 @@ import {
 } from "@/components/ui/tooltip"
 import { getProducts } from "@/data/products"
 import { navTrail } from "@/lib/nav"
+import { cn } from "@/lib/utils"
 
 import { ConfirmDemo, FieldsDemo, PendingButtonDemo } from "./basics-demo"
 import { SettingsDemo, ToggleGroupDemo } from "./controls-demo"
@@ -84,18 +85,21 @@ export const metadata: Metadata = { title: "Bloques" }
 // Everything here is placeholder content.
 
 function Demo({
+  id,
   title,
   description,
   className,
   children,
 }: {
+  /** Anchor for links from other pages (/#… scrolls below the sticky header). */
+  id?: string
   title: string
   description: string
   className?: string
   children: React.ReactNode
 }) {
   return (
-    <Card className={className}>
+    <Card id={id} className={cn("scroll-mt-20", className)}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -104,6 +108,28 @@ function Demo({
     </Card>
   )
 }
+
+const ERROR_PAGES = [
+  {
+    title: "Dirección que no existe",
+    href: "/no-existe",
+    description:
+      "Dice qué dirección no existe, dentro del encabezado y el pie, con Regresar y Volver al inicio.",
+  },
+  {
+    // Demo: points into the fictional catalog. Delete with the demo.
+    title: "Registro que no existe",
+    href: "/catalogos/productos/NO-EXISTE",
+    description:
+      "Dice qué código no existe y lleva a la lista de productos, con estado 404 de verdad.",
+  },
+  {
+    title: "Error inesperado",
+    href: "/prueba-error",
+    description:
+      "La página falla pero el menú se queda; Reintentar vuelve a cargar solo esa parte.",
+  },
+]
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
@@ -398,6 +424,29 @@ export default function Page() {
             </div>
             <Spinner />
           </div>
+        </Demo>
+
+        <Demo
+          id="paginas-de-error"
+          className="lg:col-span-2"
+          title="Páginas de error"
+          description="Cuando algo no existe o falla, la página lo dice con claridad y el menú sigue ahí para seguir navegando."
+        >
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {ERROR_PAGES.map((page) => (
+              <li key={page.href} className="flex flex-col gap-0.5">
+                <Link
+                  href={page.href}
+                  className="font-medium underline underline-offset-4"
+                >
+                  {page.title}
+                </Link>
+                <span className="text-muted-foreground">
+                  {page.description}
+                </span>
+              </li>
+            ))}
+          </ul>
         </Demo>
 
         <Demo

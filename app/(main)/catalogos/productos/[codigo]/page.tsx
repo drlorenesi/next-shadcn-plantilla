@@ -18,7 +18,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { codigo } = await props.params
   const product = await getProduct(codigo)
-  return { title: product ? `Producto ${product.code}` : "Página no encontrada" }
+  return {
+    title: product ? `Producto ${product.code}` : "Producto no encontrado",
+  }
 }
 
 export default async function Page(
