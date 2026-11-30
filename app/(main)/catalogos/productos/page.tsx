@@ -11,6 +11,7 @@ import {
 } from "@/lib/catalog"
 import { formatInteger } from "@/lib/format"
 
+import { DemoNotice } from "../_demo/demo-notice"
 import { ProductsTable } from "./products-table"
 
 export const metadata: Metadata = { title: "Productos" }
@@ -45,6 +46,7 @@ export default async function Page(props: PageProps<"/catalogos/productos">) {
           Nuevo producto
         </Link>
       </div>
+      <DemoNotice />
       {/* Plain links (?estado=…): they work before hydration, and each view
           is a shareable URL. No parameter means active products. */}
       <nav aria-label="Estado" className="flex flex-wrap gap-2">

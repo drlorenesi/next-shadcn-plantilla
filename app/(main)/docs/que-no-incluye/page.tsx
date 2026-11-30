@@ -337,9 +337,13 @@ export default function Page() {
           title="Aviso de privacidad, términos y aviso de cookies"
           now={
             <>
-              No hay páginas legales ni aviso de cookies. La plantilla no crea
+              No hay páginas legales ni aviso de cookies. La base no crea
               cookies: la preferencia de tema se guarda en el navegador (
-              <Code>localStorage</Code>) y no sale de él.
+              <Code>localStorage</Code>) y no sale de él. Solo la demostración
+              crea una, <Code>plantilla-demo</Code>, cuando alguien guarda un
+              cambio en los catálogos: guarda esos cambios por 24 horas y no
+              rastrea nada, así que es estrictamente necesaria y no requiere
+              consentimiento. Se va con la demostración.
             </>
           }
           why={

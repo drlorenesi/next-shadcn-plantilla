@@ -341,8 +341,11 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
             <li>
               Reemplaza el contenido de las funciones de <Code>data/</Code> con
               consultas reales (o llamadas a tu API), sin cambiar cómo se llaman
-              ni lo que devuelven. Luego borra <Code>data/store.ts</Code> y{" "}
-              <Code>data/seed/</Code>.
+              ni lo que devuelven. Luego borra <Code>data/store.ts</Code>,{" "}
+              <Code>data/seed/</Code> y <Code>app/(main)/catalogos/_demo/</Code>{" "}
+              (los datos de cada visitante de la demostración y su botón para
+              restablecerlos), y quita <Code>{"<DemoNotice />"}</Code> de las
+              dos listas de catálogos si las conservas.
             </li>
             <li>
               Agrega el inicio de sesión (

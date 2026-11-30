@@ -5,6 +5,7 @@ import { PlusIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { getCategories } from "@/data/categories"
 
+import { DemoNotice } from "../_demo/demo-notice"
 import { CategoriesTable } from "./categories-table"
 
 export const metadata: Metadata = { title: "Categorías" }
@@ -27,6 +28,7 @@ export default async function Page() {
           Nueva categoría
         </Link>
       </div>
+      <DemoNotice />
       <CategoriesTable rows={categories} />
     </div>
   )

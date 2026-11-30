@@ -33,6 +33,10 @@ function reportConflict(conflict: CategoryConflict): never {
       returnServerError(
         "No se puede eliminar: todavía tiene productos. Cámbialos de categoría primero."
       )
+    case "limit":
+      returnServerError(
+        "La demostración ya no puede guardar más cambios tuyos. Restablece los datos de ejemplo para seguir probando."
+      )
   }
 }
 

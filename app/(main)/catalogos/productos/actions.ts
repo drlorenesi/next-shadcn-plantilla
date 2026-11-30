@@ -43,6 +43,10 @@ function reportConflict(conflict: ProductConflict): never {
       })
     case "missing":
       returnServerError("El producto no existe o fue eliminado.")
+    case "limit":
+      returnServerError(
+        "La demostración ya no puede guardar más cambios tuyos. Restablece los datos de ejemplo para seguir probando."
+      )
   }
 }
 

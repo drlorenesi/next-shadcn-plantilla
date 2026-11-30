@@ -149,8 +149,8 @@ function productDay(product: CatalogProduct, day: string) {
 }
 
 /** Every product's units and sales over `days`, sales rounded per product. */
-function productTotals(days: string[]) {
-  return catalog().map((product) => {
+function productTotals(products: CatalogProduct[], days: string[]) {
+  return products.map((product) => {
     let units = 0
     let sales = 0
     for (const day of days) {
@@ -168,10 +168,10 @@ function productTotals(days: string[]) {
 }
 
 /** Sales and cost (before VAT) of the whole catalog on one day. */
-function dayTotals(day: string) {
+function dayTotals(products: CatalogProduct[], day: string) {
   let sales = 0
   let cost = 0
-  for (const product of catalog()) {
+  for (const product of products) {
     const sold = productDay(product, day)
     sales += sold.sales
     cost += sold.units * product.unitCost
@@ -183,9 +183,10 @@ export async function getSalesByProduct(
   range: DateRange
 ): Promise<ReportResult<ProductSalesRow>> {
   await sleep(LATENCY_MS)
+  const products = await catalog()
   const days = daysIn(range)
 
-  const sorted = productTotals(days)
+  const sorted = productTotals(products, days)
     .map(({ product, units, totalSales, totalCost }) => {
       const profit = round2(totalSales - totalCost)
       return {
@@ -319,12 +320,12 @@ export async function getSalesByCategory(
   range: DateRange
 ): Promise<CategoryReportResult> {
   await sleep(LATENCY_MS)
+  const products = await catalog()
   const granularity = granularityFor(range)
 
   const periods: CategoryPeriod[] = buildPeriods(range, granularity).map(
     ({ counted, ...period }) => {
       const values: Record<string, number> = {}
-      const products = catalog()
       for (const day of counted) {
         for (const product of products) {
           const { sales } = productDay(product, day)
@@ -338,7 +339,7 @@ export async function getSalesByCategory(
   )
 
   const categoryNames: Record<string, string> = {}
-  for (const product of catalog()) {
+  for (const product of products) {
     categoryNames[product.categoryCode] = product.categoryName
   }
 
@@ -347,6 +348,7 @@ export async function getSalesByCategory(
     { productCount: number; units: number; totalCost: number; sales: number }
   >()
   for (const { product, units, totalSales, totalCost } of productTotals(
+    products,
     daysIn(range)
   )) {
     const total = totals.get(product.categoryCode) ?? {
@@ -398,6 +400,7 @@ export async function getSalesTrend(
   range: DateRange
 ): Promise<TrendReportResult> {
   await sleep(LATENCY_MS)
+  const products = await catalog()
   const granularity = granularityFor(range)
   const frames = buildPeriods(range, granularity)
 
@@ -407,7 +410,7 @@ export async function getSalesTrend(
     let sales = 0
     let cost = 0
     for (const day of counted) {
-      const totals = dayTotals(day)
+      const totals = dayTotals(products, day)
       sales += totals.sales
       cost += totals.cost
     }
@@ -416,7 +419,7 @@ export async function getSalesTrend(
     let priorSales = 0
     let priorSalesToDate = 0
     for (const day of all) {
-      const prior = dayTotals(addDaysISO(day, -PRIOR_YEAR_DAYS)).sales
+      const prior = dayTotals(products, addDaysISO(day, -PRIOR_YEAR_DAYS)).sales
       priorSales += prior
       if (lastCounted && day <= lastCounted) priorSalesToDate += prior
     }
@@ -473,7 +476,7 @@ export async function getSalesTrend(
 
   // Headline totals rounded per product, like the other reports, so this
   // report's sales match theirs for the same range.
-  const byProduct = productTotals(daysIn(range))
+  const byProduct = productTotals(products, daysIn(range))
   const sales = round2(byProduct.reduce((sum, p) => sum + p.totalSales, 0))
   const cost = round2(byProduct.reduce((sum, p) => sum + p.totalCost, 0))
 
@@ -505,6 +508,7 @@ export async function getMonthlyComparison(
   year: number
 ): Promise<MonthlyComparisonResult> {
   await sleep(LATENCY_MS)
+  const products = await catalog()
   const today = todayISO()
   const pad = (n: number) => String(n).padStart(2, "0")
 
@@ -522,13 +526,13 @@ export async function getMonthlyComparison(
       day <= end && day <= today;
       day = addDaysISO(day, 1)
     ) {
-      sales += dayTotals(day).sales
+      sales += dayTotals(products, day).sales
       days += 1
     }
     let priorSales = 0
     let priorSalesToDate = 0
     for (let day = priorStart; day <= priorEnd; day = addDaysISO(day, 1)) {
-      const prior = dayTotals(day).sales
+      const prior = dayTotals(products, day).sales
       priorSales += prior
       // Same day of the month as one that counts this year.
       if (Number(day.slice(8)) <= days) priorSalesToDate += prior

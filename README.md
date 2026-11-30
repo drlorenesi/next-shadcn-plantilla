@@ -59,7 +59,7 @@ The template holds two kinds of code:
 ### For a web app
 
 1. Keep the demo screens as references while you build your own, and delete each one once a real screen covers its pattern.
-2. Replace the bodies of the functions in `data/` with real queries (or `fetch` calls to your API), keeping their signatures. Then delete `data/store.ts` and `data/seed/`. The Data layer section of [AGENTS.md](AGENTS.md) explains the shape.
+2. Replace the bodies of the functions in `data/` with real queries (or `fetch` calls to your API), keeping their signatures. Then delete `data/store.ts`, `data/seed/` and `app/(main)/catalogos/_demo/` (the demo's per-visitor data and its reset button), and remove `<DemoNotice />` from the two catalog list pages if you keep them. The Data layer section of [AGENTS.md](AGENTS.md) explains the shape.
 3. Add auth (see [Forms](#forms)), then an `authActionClient` in `lib/safe-action.ts` for actions that need a session. If you protect routes in `proxy.ts`, leave `/api/health`, `/manifest.webmanifest`, the icons and the screenshots public.
 
 ### Either way
