@@ -38,6 +38,7 @@ Before committing, run `npm run typecheck` and `npm run lint`.
 - `lib/`: shared code: navigation (`nav.ts`), form rules (`validation.ts`), the Server Action client (`safe-action.ts`), formatting (`format.ts`), dates (`dates.ts`), upload limits (`uploads.ts`).
 - `data/`: the data access layer, the only code that talks to the database. Today it serves dummy data from `data/seed/`.
 - `hooks/`: React hooks.
+- `public/`: the brand mark (`mark.svg`), the app icons and the install screenshots.
 
 ## Starting a project
 
@@ -51,10 +52,10 @@ The template holds two kinds of code:
 1. Delete the demo: `app/(main)/reportes/`, `app/(main)/catalogos/`, `data/`, `lib/reports/`, `lib/pricing.ts`, `lib/catalog.ts`, and in `components/`: `report-page.tsx`, `report-filters.tsx`, `report-summary.tsx`, `report-skeleton.tsx`, `report-chart/`, `year-nav.tsx` and `product-combobox.tsx`.
 2. In `/bloques`, delete the "Selección en un formulario" demo (`order-form.tsx`, `submitDemoOrder` in `actions.ts`, `orderSchema` in `schema.ts`, `OrderDemo` in `page.tsx`): it reads the demo catalog. Also remove the "Registro que no existe" entry from `ERROR_PAGES` in `page.tsx`, which links to a catalog record. Or delete the whole gallery once you no longer need it.
 3. Remove "Reportes" and "Catálogos" from `lib/nav.ts`.
-4. These are app building blocks a website rarely needs; remove what you don't use: data tables (`components/data-table/`, `lib/csv.ts`, `@tanstack/react-table`), charts (`components/ui/chart.tsx`, `hooks/use-media-query.ts`, `recharts`), the date field (`components/date-field.tsx`, `components/ui/calendar.tsx`, `react-day-picker`) and label/value form rows (`components/form-row.tsx`).
+4. These are app building blocks a website rarely needs; remove what you don't use: data tables (`components/data-table/`, `lib/csv.ts`, `@tanstack/react-table`), charts (`components/ui/chart.tsx`, `hooks/use-media-query.ts`, `recharts`) and the date field (`components/date-field.tsx`, `components/ui/calendar.tsx`, `react-day-picker`). Keep `components/form-row.tsx`: `/bloques` and the home page use it.
 5. No login? Delete `app/(auth)/`.
 6. Delete `/prueba-error` (a test route for the error page) and rewrite the home page (`app/(main)/page.tsx`; delete `app/(main)/_home/` with it). If you keep it for a while, at least remove the Reportes and Catálogos cards (`DEMO_FEATURES` in `_home/features.tsx`), which link to the demo. `/docs` is Plantilla's own documentation (in Spanish, see below): replace it with your project's, or delete it.
-7. Run `npm run typecheck` and `npm run build`: anything still importing a deleted file shows up there.
+7. Run `npm run typecheck` and `npm run build`: anything still importing a deleted file shows up there. Links don't: after deleting a route, search for its path (`/bloques`, `/prueba-error`, `/docs`…) in `lib/nav.ts`, `app/(main)/_home/` and `/bloques`' `ERROR_PAGES`.
 
 ### For a web app
 
@@ -129,6 +130,7 @@ Wire up these pieces:
 - **Auth:** replace each auth form's placeholder `onSubmit` with your auth library's call. `/restablecer` also needs the reset token from the emailed link, and `/verificar` the email or pending two-factor session.
 - **File uploads:** the example action validates files and discards them. Store them (S3, R2, Vercel Blob…) under names you generate.
 - **Remote images:** `next/image` only serves local files until you allow your image host in `images.remotePatterns` (`next.config.ts`).
+- **Public site:** consider adding `app/sitemap.ts`, `app/robots.ts` and a social sharing image (`app/opengraph-image`). See `/docs/que-no-incluye` for why they're left out.
 
 The full conventions are in the Forms section of [AGENTS.md](AGENTS.md).
 
@@ -143,7 +145,7 @@ After each update, run `npm run typecheck`, `npm run lint` and `npm run build`, 
 
 ## Components
 
-`/bloques` is the gallery of the base components, with their common variants and copyable examples: buttons, label/value fields, badges and external links, confirmation dialogs, page header and breadcrumb, image, alert, avatar, dialog, tooltip, tabs, description list, empty and loading states, and form controls (product search, radio options, switches, toggle groups, one-time codes, file upload). Add new base components there too. The home page shows a few of them composed into an app screen, as a first impression; `/bloques` is the complete reference.
+`/bloques` is the gallery of the base components, with their common variants and copyable examples: buttons, label/value fields, badges and external links, confirmation dialogs, breadcrumb, image, alert, avatar, dialog, tooltip, tabs, description list, empty and loading states, error pages, and form controls (product search, radio options, switches, toggle groups, one-time codes, file upload). Add new base components there too. The home page shows a few of them composed into an app screen, as a first impression; `/bloques` is the complete reference.
 
 ### Adding components
 

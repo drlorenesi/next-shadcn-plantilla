@@ -308,8 +308,9 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
               <Code>hooks/use-media-query.ts</Code>, <Code>recharts</Code>), el
               campo de fecha (<Code>components/date-field.tsx</Code>,{" "}
               <Code>components/ui/calendar.tsx</Code>,{" "}
-              <Code>react-day-picker</Code>) y las filas de etiqueta y valor (
-              <Code>components/form-row.tsx</Code>).
+              <Code>react-day-picker</Code>). Conserva{" "}
+              <Code>components/form-row.tsx</Code>: lo usan Bloques y la página
+              de inicio.
             </li>
             <li>
               ¿Sin inicio de sesión? Borra <Code>app/(auth)/</Code>.
@@ -328,7 +329,12 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
             <li>
               Ejecuta <Code>npm run typecheck</Code> y{" "}
               <Code>npm run build</Code>: ahí aparece cualquier archivo que
-              todavía importe algo que borraste.
+              todavía importe algo que borraste. Los enlaces no aparecen:
+              después de borrar una ruta, busca su dirección (
+              <Code>/bloques</Code>, <Code>/prueba-error</Code>,{" "}
+              <Code>/docs</Code>…) en <Code>lib/nav.ts</Code>,{" "}
+              <Code>app/(main)/_home/</Code> y <Code>ERROR_PAGES</Code> de
+              Bloques.
             </li>
           </DocsList>
         </DocsSubsection>
@@ -370,7 +376,8 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
               <Code>app/layout.tsx</Code>, <Code>app/manifest.ts</Code>, el
               encabezado, el menú del teléfono y el pie de página), la marca (
               <Code>public/mark.svg</Code>, y luego vuelve a generar los íconos)
-              y los colores.
+              y los colores. <Code>AGENTS.md</Code> dice qué archivos repiten
+              cada valor.
             </li>
             <li>
               Vuelve a tomar las capturas de <Code>public/screenshots/</Code>{" "}
@@ -429,14 +436,20 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
           <li>
             <strong>Next.js:</strong> <Code>npx next upgrade</Code> actualiza
             Next.js, React y la configuración de ESLint juntos, y aplica los
-            cambios de código necesarios. Si falla con &ldquo;Invalid
-            revision&rdquo;, instala la versión a mano, como se explica en{" "}
-            <Code>AGENTS.md</Code>.
+            cambios de código necesarios.{" "}
+            <Code>npx next@canary upgrade --agent=latest</Code> deja que un
+            agente de programación lo haga y compruebe el resultado. Desde la
+            16.4, <Code>next dev</Code> y <Code>next build</Code> también te
+            avisan cuando tu versión tiene un problema de seguridad conocido. Si
+            la actualización falla con &ldquo;Invalid revision&rdquo;, instala
+            la versión a mano, como se explica en <Code>AGENTS.md</Code>.
           </li>
           <li>
             <strong>Otros paquetes:</strong> <Code>npm outdated</Code> los lista
-            y <Code>npm update --save</Code> aplica las versiones menores. Las
-            versiones mayores, de una en una y después de leer sus cambios.
+            y <Code>npm update --save</Code> aplica las versiones menores y de
+            parche (y guarda en <Code>package.json</Code> las versiones
+            probadas). Las versiones mayores, de una en una y después de leer
+            sus cambios.
           </li>
           <li>
             <strong>Componentes de shadcn/ui:</strong> npm no los actualiza,

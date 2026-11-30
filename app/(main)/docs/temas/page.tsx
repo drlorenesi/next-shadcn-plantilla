@@ -198,7 +198,9 @@ export default function Page() {
               <Code>components/ui/</Code> y borra sus cambios propios (tamaños,
               textos en español). Después, revisa la diferencia en{" "}
               <Code>app/globals.css</Code> y recupera las variables propias del
-              proyecto si las cambió.
+              proyecto si las cambió. Su efecto sobre esas variables no está
+              comprobado: en noviembre de 2026 el registro de shadcn rechazó el
+              código del preset de este proyecto.
             </AlertDescription>
           </Alert>
         </DocsSubsection>
@@ -206,8 +208,8 @@ export default function Page() {
 
       <DocsSection id="colores-propios" title="Colores propios del proyecto">
         <p>
-          shadcn/ui no trae estas dos variables; Plantilla las agrega en{" "}
-          <Code>app/globals.css</Code>:
+          Además de las paletas de las gráficas, Plantilla agrega estas dos
+          variables que shadcn/ui no trae, en <Code>app/globals.css</Code>:
         </p>
         <DocsList>
           <li>

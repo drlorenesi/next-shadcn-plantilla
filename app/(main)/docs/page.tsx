@@ -62,10 +62,11 @@ export default function Page() {
           </li>
           <li>
             <strong>Componentes base</strong> para páginas y pantallas: botones,
-            campos, encabezado de página, ruta de navegación, imágenes, alertas,
-            diálogos de confirmación, pestañas, estados vacíos y de carga,
-            buscador de productos, opciones, interruptores, códigos de un solo
-            uso y carga de archivos. Todos están en{" "}
+            campos, insignias y enlaces externos, diálogos de confirmación, ruta
+            de navegación, imágenes, alertas, avatares, diálogos, tooltips,
+            pestañas, listas de descripción, estados vacíos y de carga, páginas
+            de error, buscador de productos, opciones, interruptores, grupos de
+            botones, códigos de un solo uso y carga de archivos. Todos están en{" "}
             <DocsLink href="/bloques">Bloques</DocsLink>, con ejemplos; la{" "}
             <DocsLink href="/">página de inicio</DocsLink> muestra algunos
             juntos, como en una pantalla real.
@@ -159,8 +160,13 @@ export default function Page() {
           </DescriptionItem>
           <DescriptionItem label={<Code>lib/</Code>}>
             Código compartido: el menú (<Code>nav.ts</Code>), las reglas de los
-            formularios (<Code>validation.ts</Code>), el formato de números y
-            fechas, y los límites de carga de archivos.
+            formularios (<Code>validation.ts</Code>), el cliente de las Server
+            Actions (<Code>safe-action.ts</Code>), el formato de números (
+            <Code>format.ts</Code>), las fechas (<Code>dates.ts</Code>) y los
+            límites de carga de archivos (<Code>uploads.ts</Code>).
+          </DescriptionItem>
+          <DescriptionItem label={<Code>hooks/</Code>}>
+            Hooks de React.
           </DescriptionItem>
           <DescriptionItem label={<Code>data/</Code>}>
             El acceso a datos: el único código que habla con la base de datos.

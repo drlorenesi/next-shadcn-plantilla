@@ -18,4 +18,4 @@
   - Report Server Action errors from `handleServerError` in `lib/safe-action.ts` (`Sentry.captureException(error)`). It catches unexpected errors and returns the generic message, so otherwise they never reach Sentry.
   - The wizard creates `app/global-error.tsx`: give it `<html lang="es">` and Spanish copy (see the open item in AGENTS.md).
   - Keep the DSN in `.env.local` / the host's env vars, not in code. Leave `sendDefaultPii` off and decide on Session Replay deliberately, since it can capture form input.
-- **SEO basics for public sites:** `app/sitemap.ts`, `app/robots.ts` (allowing all crawlers, to stay neutral) and an Open Graph image (`app/opengraph-image`), all through Next.js metadata file conventions.
+- **SEO basics for public sites:** `app/sitemap.ts`, `app/robots.ts` (allowing all crawlers, to stay neutral) and an Open Graph image (`app/opengraph-image`), all through Next.js metadata file conventions. Left out of the template on purpose (each project decides; see `/docs/que-no-incluye`): this would be an opt-in example, not a default.

@@ -318,7 +318,8 @@ export default function Page() {
             <Code>02-guides/analytics.md</Code>).
           </DescriptionItem>
           <DescriptionItem label="Monitoreo de errores">
-            Los errores solo se registran en el servidor. Sentry u OpenTelemetry
+            Los errores solo se registran en la consola (del servidor y del
+            navegador); no se envían a ningún servicio. Sentry u OpenTelemetry
             se conectan con <Code>instrumentation.ts</Code> (guías{" "}
             <Code>instrumentation.md</Code> y <Code>open-telemetry.md</Code>).
           </DescriptionItem>

@@ -1,5 +1,7 @@
 import "server-only"
 
+import { connection } from "next/server"
+
 import { addDaysISO, daysInRangeISO, todayISO } from "@/lib/dates"
 import type { DateRange } from "@/lib/validation"
 
@@ -99,6 +101,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 export async function getSalesByChannel(
   range: DateRange
 ): Promise<ReportResult<ChannelSalesRow>> {
+  await connection()
   await sleep(LATENCY_MS)
   const days = daysIn(range)
 
@@ -182,6 +185,7 @@ function dayTotals(products: CatalogProduct[], day: string) {
 export async function getSalesByProduct(
   range: DateRange
 ): Promise<ReportResult<ProductSalesRow>> {
+  await connection()
   await sleep(LATENCY_MS)
   const products = await catalog()
   const days = daysIn(range)
@@ -319,6 +323,7 @@ function buildPeriods(range: DateRange, granularity: Granularity) {
 export async function getSalesByCategory(
   range: DateRange
 ): Promise<CategoryReportResult> {
+  await connection()
   await sleep(LATENCY_MS)
   const products = await catalog()
   const granularity = granularityFor(range)
@@ -399,6 +404,7 @@ const PRIOR_YEAR_DAYS = 364
 export async function getSalesTrend(
   range: DateRange
 ): Promise<TrendReportResult> {
+  await connection()
   await sleep(LATENCY_MS)
   const products = await catalog()
   const granularity = granularityFor(range)
@@ -507,6 +513,7 @@ export async function getSalesTrend(
 export async function getMonthlyComparison(
   year: number
 ): Promise<MonthlyComparisonResult> {
+  await connection()
   await sleep(LATENCY_MS)
   const products = await catalog()
   const today = todayISO()
@@ -568,6 +575,7 @@ export async function getMonthlyComparison(
 export async function getChannelSeasonality(
   year: number
 ): Promise<ChannelSeasonalityResult> {
+  await connection()
   await sleep(LATENCY_MS)
   const today = todayISO()
   const pad = (n: number) => String(n).padStart(2, "0")

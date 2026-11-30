@@ -303,7 +303,7 @@ export default function Page() {
           description="Para páginas de segundo nivel o más. Las etiquetas salen del menú (navTrail), así que coinciden con él."
         >
           <PageBreadcrumb
-            items={[...navTrail("/catalogos/productos"), { label: "LAP-1005" }]}
+            items={[...navTrail("/docs/instalacion"), { label: "Requisitos" }]}
           />
         </Demo>
 
