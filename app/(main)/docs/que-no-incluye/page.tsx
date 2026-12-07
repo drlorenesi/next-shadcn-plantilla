@@ -98,9 +98,9 @@ export default function Page() {
           how={
             <>
               Crea <Code>app/robots.ts</Code> (guía{" "}
-              <Code>01-metadata/robots.md</Code>). Ojo: <Code>robots.txt</Code>{" "}
-              es una petición, no una protección; lo privado se protege con
-              inicio de sesión.
+              <Code>metadata/robots.md</Code>). Ojo: <Code>robots.txt</Code> es
+              una petición, no una protección; lo privado se protege con inicio
+              de sesión.
             </>
           }
         />
@@ -116,7 +116,7 @@ export default function Page() {
           how={
             <>
               Crea <Code>app/sitemap.ts</Code> (guía{" "}
-              <Code>01-metadata/sitemap.md</Code>) y menciónalo en tu{" "}
+              <Code>metadata/sitemap.md</Code>) y menciónalo en tu{" "}
               <Code>robots.txt</Code>.
             </>
           }
@@ -137,7 +137,7 @@ export default function Page() {
               <Code>{`metadataBase: new URL("https://tu-dominio.com")`}</Code> y{" "}
               <Code>openGraph</Code> al objeto <Code>metadata</Code>, y crea{" "}
               <Code>app/opengraph-image.png</Code> (o <Code>.tsx</Code> para
-              generarla; guía <Code>01-metadata/opengraph-image.md</Code>).
+              generarla; guía <Code>metadata/opengraph-image.md</Code>).
             </>
           }
         />
@@ -251,7 +251,7 @@ export default function Page() {
             <>
               Encabezados en <Code>next.config.ts</Code> o en{" "}
               <Code>proxy.ts</Code> (guía{" "}
-              <Code>02-guides/content-security-policy.md</Code>).
+              <Code>guides/content-security-policy.md</Code>).
             </>
           }
         />
@@ -314,8 +314,7 @@ export default function Page() {
             descarta.
           </DescriptionItem>
           <DescriptionItem label="Analítica">
-            Ninguna medición de visitas (guía{" "}
-            <Code>02-guides/analytics.md</Code>).
+            Ninguna medición de visitas (guía <Code>guides/analytics.md</Code>).
           </DescriptionItem>
           <DescriptionItem label="Monitoreo de errores">
             Los errores solo se registran en la consola (del servidor y del
@@ -383,7 +382,7 @@ export default function Page() {
               Para otro país, cambia <Code>APP_LOCALE</Code> y{" "}
               <Code>APP_CURRENCY</Code> en <Code>lib/format.ts</Code>. Para
               varios idiomas, la guía{" "}
-              <Code>02-guides/internationalization.md</Code>.
+              <Code>guides/internationalization.md</Code>.
             </>
           }
         />
@@ -407,7 +406,7 @@ export default function Page() {
           }
           how={
             <>
-              Guía <Code>02-guides/offline-support.md</Code>.
+              Guía <Code>guides/offline-support.md</Code>.
             </>
           }
         />

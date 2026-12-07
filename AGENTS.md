@@ -8,9 +8,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
 # Project notes
 
-> **Maintaining these notes:** this section (below the Next.js-managed block) is the single place for project context. `CLAUDE.md` only imports this file. When asked to update the project notes, CLAUDE.md, or AGENTS.md, edit here. Never edit inside the `nextjs-agent-rules` markers: `next dev` rewrites that block. Record lasting decisions and conventions, not a changelog (git history covers that).
+> **Maintaining these notes:** this section (below the Next.js-managed blocks) is the single place for project context. `CLAUDE.md` only imports this file. When asked to update the project notes, CLAUDE.md, or AGENTS.md, edit here. Never edit inside the `nextjs-agent-rules` or `nextjs-agent-upgrade` markers: `next dev` rewrites both blocks on every start (see "Upgrade reminders" under Keeping it updated). A missing block is appended at the end of the file; one already in place is rewritten where it is, so keep both at the top. Record lasting decisions and conventions, not a changelog (git history covers that).
 
 Template for a site shell modeled on ui.shadcn.com: sticky header with dropdown nav, theme toggle, padded content, sticky footer, plus placeholder test routes.
 
@@ -22,7 +30,7 @@ The goal is a general app template a developer can start from for either a publi
 
 ## Stack
 
-- Next.js 16.4 (App Router, Turbopack), React 19, Tailwind v4.
+- Next.js 16.5 (App Router, Turbopack), React 19, Tailwind v4.
 - shadcn/ui with style `base-mira`, which is built on **Base UI**, not Radix:
   - Compose with `render={<Link href=… />}`, never `asChild`.
   - A Base UI `Button` that renders a non-button needs `nativeButton={false}`. For links that look like buttons, prefer `<Link className={buttonVariants()}>`.
@@ -119,7 +127,7 @@ Components meant for both public pages and app screens. `/bloques` is their gall
 
 ## Data layer
 
-All data access lives in `data/`, one file per domain (`data/products.ts`, `data/categories.ts`, `data/reports.ts`), not per screen. It's Next.js's Data Access Layer (`node_modules/next/dist/docs/01-app/02-guides/data-security.md`).
+All data access lives in `data/`, one file per domain (`data/products.ts`, `data/categories.ts`, `data/reports.ts`), not per screen. It's Next.js's Data Access Layer (`node_modules/next/dist/docs/app/guides/data-security.md`).
 
 - Each file starts with `import "server-only"` and is the only code that talks to the database or reads its secrets from `process.env`. Pages call its functions; Server Actions stay thin (validate, call `data/`, revalidate). No SQL in `app/`.
 - **Shape:** one exported async function per query. Typed arguments in, plain typed objects (DTOs) out, with English keys (`getProduct(code): Promise<Product | null>`, `updateProduct(code, values)`). Return only the columns the screen needs. Reads used by both `generateMetadata` and the page are wrapped in React's `cache`. Read functions (catalogs and reports) start with `await connection()` (from `next/server`), so pages that use them render per request and never at build time, when a real database may not be reachable.
@@ -215,7 +223,7 @@ A product's cost is fixed in the app (it comes from purchasing or inventory) and
 
 ## PWA
 
-Plantilla is an **installable** PWA with no service worker: Chromium no longer requires one to install, and offline support is a separate later step (`node_modules/next/dist/docs/01-app/02-guides/offline-support.md`). Guides: `01-app/02-guides/progressive-web-apps.md`, `03-api-reference/03-file-conventions/01-metadata/{manifest,app-icons}.md`.
+Plantilla is an **installable** PWA with no service worker: Chromium no longer requires one to install, and offline support is a separate later step (`node_modules/next/dist/docs/app/guides/offline-support.md`). Guides: `app/guides/progressive-web-apps.md`, `app/api-reference/file-conventions/metadata/{manifest,app-icons}.md`.
 
 - Everything uses Next.js metadata file conventions. Don't add `metadata.icons` or hand-written `<link>`/`<meta>` tags (duplicates).
 - `public/mark.svg` is the single source for the brand mark. `components/logo.tsx` (in-UI, `currentColor`) and every icon derive from it.
@@ -261,11 +269,11 @@ When the user asks to update the app, follow the runbook, then report. It update
 2. **Survey and report.** `npm outdated`. Group what's available into Next.js, minor/patch updates and majors. Majors are held back unless the user asks for one (see the watch list).
 3. **Next.js.** `npx next upgrade --revision <patch|minor|version>`, or the manual fallback below if it fails. For a major, read every crossed guide first.
 4. **Minor and patch.** `npm update --save`.
-5. **Skills and agent tools.** `npm install -g agent-browser@latest`, then `agent-browser install` (it drives its own Chrome, which it warns about when that copy falls behind a security release). Then `npx skills update -p -y`, and read every changed or new file under `.agents/skills/` before keeping it: they're instructions agents will follow. Look for new network fetches, new tool requirements, and checksums the skill declares (verify them with `shasum -a 256`). If a change conflicts with these notes, these notes win; record the conflict here (e.g. the `priority` note under `Image`).
+5. **Skills and agent tools.** `npm install -g agent-browser@latest`, then `agent-browser install` (it drives its own Chrome, which it warns about when that copy falls behind a security release). If the global install fails with `EACCES` (the global prefix, e.g. `/usr/local`, belongs to root), don't use `sudo`: report it and let the user update it; `agent-browser install` still updates its Chrome. Then `npx skills update -p -y`, and read every changed or new file under `.agents/skills/` before keeping it: they're instructions agents will follow. Look for new network fetches, new tool requirements, and checksums the skill declares (verify them with `shasum -a 256`). If a change conflicts with these notes, these notes win; record the conflict here (e.g. the `priority` note under `Image`). It also lists new skills available from the same sources and flags skills that skills.sh's security audits rate; report both, and don't install new skills unless the user asks.
 6. **Majors** (only the ones the user asked for): one per run, after reading its changelog and the watch list entry.
 7. **Verify.**
    - `npm run typecheck`, `npm run lint`, and the vulnerability count from the install.
-   - Start `next dev`: `get_compilation_issues` must be empty. If it rewrote the `nextjs-agent-rules` block at the top of this file, keep that change. If an upgrade reminder stops it, report the reminder and retry.
+   - Start `next dev`: `get_compilation_issues` must be empty. If it rewrote or added a managed block at the top of this file (`nextjs-agent-rules`, `nextjs-agent-upgrade`), keep that change; if it appended one at the end, move it up beside the other. If an upgrade reminder stops it, report the reminder and retry.
    - Production build, in a separate git worktree of `HEAD` with the new `package.json` and `package-lock.json` copied in, its own `npm ci` and `next build`. `/api/health` must still be `ƒ`.
    - `next start -p 3100` there, then in a browser: a report with a range (chart and table render), `/bloques`' order form (an empty submit shows both errors; a filled one shows the success toast), its upload (a real image succeeds; a text file renamed `.jpg` gets "no es una imagen válida"), and `/verificar`. Console and server log clean. Make the test files in the scratchpad (copy `app/(main)/bloques/paisaje.jpg`; `echo text > falsa.jpg`).
    - Stop the server, remove the worktree, and restore the dev server's state (stopped or running, as you found it).
@@ -275,8 +283,9 @@ When the user asks to update the app, follow the runbook, then report. It update
 
 - **Next.js.** `next`, `react`, `react-dom` and `eslint-config-next` are pinned to exact versions and move together. `npx next upgrade` installs the matching versions and runs the codemods (`--revision` takes `patch`, `minor`, `major`, a dist-tag or a version). Without a terminal (a coding agent's shell, CI) it accepts every default, all recommended codemods included, so review the diff. `npx next@canary upgrade --agent=latest` has a coding agent upgrade and verify instead. Its policies: `security` (the default), `latest`, and `experimental-future`, which also adopts upcoming defaults such as Cache Components. That last one is an architecture change, decided on its own, not routine.
   - **Fallback:** if `next upgrade` fails with "Invalid revision provided" for a version that exists, its version lookup broke, not your input: with `--verbose` it shows `npm view … --field` refused by npm 12 (`EUNKNOWNCONFIG`). Use the manual install from Next's Upgrading guide, keeping the exact pins: `npm i --save-exact next@<version> eslint-config-next@<version>` (plus `react@<v> react-dom@<v>` when React moves; check `npm view react version`). A patch has no codemods; for a minor or major, run the ones its guide lists with `npx @next/codemod <transform> .`.
-  - The guides are in `node_modules/next/dist/docs/01-app/02-guides/upgrading/`. The bundled docs always match the installed version, which is why the block at the top of this file points to them.
-  - **Upgrade reminders:** since 16.4, `next dev` and `next build` check the installed version against security advisories (`experimental.agentUpgrade`, default `security`). When a coding agent runs them, the first reminder stops the command with instructions: report the available upgrade to the user, then retry the same command to continue the original task. The template keeps the default; a project can set `latest`, or `false` to turn reminders off. During `next dev`, DevTools also shows a "Vulnerability Insight" for an affected version.
+  - The guides are in `node_modules/next/dist/docs/app/guides/upgrading/` (`version-16.md`, `codemods.md`, `agent-upgrade.md`). The bundled docs always match the installed version, which is why the block at the top of this file points to them. Their layout can change: 16.5 dropped the number prefixes (`01-app/02-guides/` became `app/guides/`). After an upgrade, check that the docs paths in these notes and in `/docs/que-no-incluye` still exist; `docs/index.md` and `docs/llms.txt` list every page.
+  - **Upgrade reminders:** since 16.4, `next dev` and `next build` check the installed version against security advisories (`experimental.agentUpgrade`, default `security`). When a coding agent runs them, the first reminder stops the command with instructions: report the available upgrade to the user, then retry the same command to continue the original task. The template keeps the default; a project can set `latest`, or `false` to turn reminders off. During `next dev`, DevTools also shows a "Vulnerability Insight" for an affected version. Since 16.5, `next dev` also writes the `nextjs-agent-upgrade` block at the top of this file on every start (and removes it when reminders are `false`); it tells agents to follow the reminders unless the user declined the upgrade. Docs: `app/api-reference/config/next-config-js/agentUpgrade.md`.
+  - **Scheduled upgrades:** `npx next@canary upgrade --ci` (16.5) opens a pull request adding a daily GitHub Actions workflow in which a hosted agent upgrades the app and opens a PR. The template doesn't set it up: it needs the project's own GitHub repository, an agent API key and a token as repository secrets. A project can add it (guide `app/guides/upgrading/agent-upgrade.md`); its PRs should then pass the Verify step above.
   - **Production builds while developing:** never build into the dev server's `.next`. Turbopack won't follow a `node_modules` symlinked from outside the project, so the worktree needs its own `npm ci`. Also copy the git-ignored `next-env.d.ts` if you only type-check there (it declares image imports).
 - **Other packages.** `npm outdated` lists them. `npm update --save` applies patches and minors within the ranges in `package.json` and raises each range's floor to the installed version (plain `npm update` only changes the lockfile), so `package.json` shows what was tested. Majors go one at a time, after reading the changelog. The watch list:
   - `@types/node` follows the major of the Node version you deploy on (`^20` matches the README's Node 20.9 minimum), not the latest. Raise both together when Next raises its minimum.

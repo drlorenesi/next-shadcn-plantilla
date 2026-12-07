@@ -1,61 +1,61 @@
 {
-  "version": 2,
   "skills": {
     "next-dev-loop": {
-      "source": "vercel/next.js",
       "commit": "0173455ce60633b2c91e164cf9cbf934a2ab5a77",
-      "sourceType": "github",
+      "computedHash": "b017504d5638aed70c9f9be8d2d5719de929144217beccef6a436a1a4df6f604",
       "skillPath": "skills/next-dev-loop/SKILL.md",
-      "computedHash": "b017504d5638aed70c9f9be8d2d5719de929144217beccef6a436a1a4df6f604"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "safe-action-client": {
-      "source": "next-safe-action/skills",
       "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
-      "sourceType": "github",
+      "computedHash": "16cc1e9803c6a4268452642a0103e3962da4394f378324ce2cbf190e63b1d0e4",
       "skillPath": "skills/safe-action-client/SKILL.md",
-      "computedHash": "16cc1e9803c6a4268452642a0103e3962da4394f378324ce2cbf190e63b1d0e4"
+      "source": "next-safe-action/skills",
+      "sourceType": "github"
     },
     "safe-action-forms": {
-      "source": "next-safe-action/skills",
       "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
-      "sourceType": "github",
+      "computedHash": "7a507ce555f3f48868cd1b0dea12f4f2341c7fbe473b29ef5a4709568561f457",
       "skillPath": "skills/safe-action-forms/SKILL.md",
-      "computedHash": "7a507ce555f3f48868cd1b0dea12f4f2341c7fbe473b29ef5a4709568561f457"
+      "source": "next-safe-action/skills",
+      "sourceType": "github"
     },
     "safe-action-middleware": {
-      "source": "next-safe-action/skills",
       "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
-      "sourceType": "github",
+      "computedHash": "cf46db85ad345343c0daa166af4a08360ae34065f0d4cb354f40049b54ebb1d8",
       "skillPath": "skills/safe-action-middleware/SKILL.md",
-      "computedHash": "cf46db85ad345343c0daa166af4a08360ae34065f0d4cb354f40049b54ebb1d8"
+      "source": "next-safe-action/skills",
+      "sourceType": "github"
     },
     "safe-action-validation-errors": {
-      "source": "next-safe-action/skills",
       "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
-      "sourceType": "github",
+      "computedHash": "50dcd4eb9f59278df96f0b49f0ddf6ae1f114955fcbc1347b6923cec7dedd5cb",
       "skillPath": "skills/safe-action-validation-errors/SKILL.md",
-      "computedHash": "50dcd4eb9f59278df96f0b49f0ddf6ae1f114955fcbc1347b6923cec7dedd5cb"
+      "source": "next-safe-action/skills",
+      "sourceType": "github"
     },
     "shadcn": {
-      "source": "shadcn-ui/ui",
-      "commit": "968d8cb9dc42ae5d52e8fd356cf84596ec832a26",
-      "sourceType": "github",
+      "commit": "eb67e232108e581650e3e6c37df42ee346018cb8",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8"
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "source": "vercel-labs/agent-skills",
       "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
-      "sourceType": "github",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
       "skillPath": "skills/react-best-practices/SKILL.md",
-      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "web-design-guidelines": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

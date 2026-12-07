@@ -445,6 +445,25 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
             la versión a mano, como se explica en <Code>AGENTS.md</Code>.
           </li>
           <li>
+            <strong>
+              Avisos en <Code>AGENTS.md</Code>:
+            </strong>{" "}
+            desde la 16.5, <Code>next dev</Code> escribe al inicio de{" "}
+            <Code>AGENTS.md</Code> un bloque corto (
+            <Code>nextjs-agent-upgrade</Code>) que le dice al agente cómo tratar
+            esos avisos. Guárdalo en git junto con tu trabajo; si quitas los
+            avisos con <Code>experimental.agentUpgrade: false</Code> en{" "}
+            <Code>next.config.ts</Code>, el bloque desaparece solo.
+          </li>
+          <li>
+            <strong>Actualizaciones programadas:</strong>{" "}
+            <Code>npx next@canary upgrade --ci</Code> agrega a tu repositorio de
+            GitHub un flujo que revisa cada día si hay una versión nueva y, si
+            la hay, un agente la instala y abre un pull request para que lo
+            revises. Necesita una clave de API del agente, así que Plantilla no
+            lo trae configurado.
+          </li>
+          <li>
             <strong>Otros paquetes:</strong> <Code>npm outdated</Code> los lista
             y <Code>npm update --save</Code> aplica las versiones menores y de
             parche (y guarda en <Code>package.json</Code> las versiones
@@ -462,7 +481,10 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
             <Code>npx skills update -p</Code>. Actualiza también{" "}
             <Code>agent-browser</Code> y su Chrome:{" "}
             <Code>npm install -g agent-browser@latest</Code> y luego{" "}
-            <Code>agent-browser install</Code>.
+            <Code>agent-browser install</Code>. Si la instalación global falla
+            con <Code>EACCES</Code>, la carpeta global de npm pertenece al
+            administrador: usa <Code>sudo</Code> o configura una carpeta tuya
+            con <Code>npm config set prefix ~/.npm-global</Code>.
           </li>
         </DocsList>
         {/* A note, not an urgent message: role="note" instead of Alert's

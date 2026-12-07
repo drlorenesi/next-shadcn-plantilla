@@ -136,10 +136,10 @@ The full conventions are in the Forms section of [AGENTS.md](AGENTS.md).
 
 ## Keeping it updated
 
-- **Next.js:** `npx next upgrade` updates Next.js, React and `eslint-config-next` together and runs the codemods. `npx next@canary upgrade --agent=latest` has a coding agent do it and verify the result. Since 16.4, `next dev` and `next build` also remind you when your version has a known security advisory.
+- **Next.js:** `npx next upgrade` updates Next.js, React and `eslint-config-next` together and runs the codemods. `npx next@canary upgrade --agent=latest` has a coding agent do it and verify the result. Since 16.4, `next dev` and `next build` also remind you when your version has a known security advisory, and since 16.5 `next dev` keeps a short block about those reminders at the top of AGENTS.md (`nextjs-agent-upgrade`; commit it, and set `experimental.agentUpgrade: false` to turn both off). To have a hosted agent check for upgrades every day and open a pull request, run `npx next@canary upgrade --ci` (needs a GitHub repository and an agent API key; the template doesn't set it up).
 - **Other packages:** `npm outdated` lists them, `npm update --save` applies minor and patch updates (and records the tested versions in `package.json`), and major versions go one at a time after reading their changelog.
 - **shadcn/ui components:** npm doesn't update them, since their source lives in `components/ui/`. Compare a component with upstream using `npx shadcn@latest add <name> --diff`, and merge by hand the files AGENTS.md lists as changed locally.
-- **Agent skills:** `npx skills update -p` (versions are pinned in `skills-lock.json`). Update `agent-browser` too: `npm install -g agent-browser@latest`, then `agent-browser install` for its Chrome.
+- **Agent skills:** `npx skills update -p` (versions are pinned in `skills-lock.json`). Update `agent-browser` too: `npm install -g agent-browser@latest`, then `agent-browser install` for its Chrome. If the global install fails with `EACCES`, npm's global folder belongs to root: run it with `sudo`, or point npm at a folder you own (`npm config set prefix ~/.npm-global`).
 
 After each update, run `npm run typecheck`, `npm run lint` and `npm run build`, then click through `/bloques`, a report and a form. The Keeping it updated section of [AGENTS.md](AGENTS.md) has the full step-by-step procedure (including what to do when `npx next upgrade` fails), and what to watch for each package.
 
