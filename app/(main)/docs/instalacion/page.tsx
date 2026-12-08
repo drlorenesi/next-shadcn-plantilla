@@ -152,15 +152,26 @@ npm run dev`}</CodeBlock>
               lo que ve el navegador. Es la que más usa el agente para revisar
               su trabajo.
             </DescriptionItem>
+            <DescriptionItem label={<Code>next-performance</Code>}>
+              Cuando una ruta o una petición va lenta, busca dónde se pierde el
+              tiempo (en el servidor o en el navegador) antes de cambiar nada.
+              Para las peticiones usa Request Insights de Next.js, que se activa
+              con <Code>experimental.requestInsights</Code>; el agente te
+              pregunta antes de activarlo.
+            </DescriptionItem>
             <DescriptionItem label={<Code>shadcn</Code>}>
               Agrega, combina y corrige componentes de shadcn/ui con la API de
               Base UI que usa este proyecto.
             </DescriptionItem>
             <DescriptionItem label={<Code>safe-action-*</Code>}>
-              Cuatro skills para las Server Actions con next-safe-action: el
+              Seis skills para las Server Actions con next-safe-action: el
               cliente, los formularios (incluida la carga de archivos), los
-              errores de validación y los middleware, por ejemplo para revisar
-              la sesión.
+              errores de validación, los middleware (por ejemplo, para revisar
+              la sesión), los hooks como <Code>useAction</Code> (botones que
+              ejecutan una acción, actualizaciones optimistas) y las funciones
+              avanzadas (argumentos fijados con <Code>bind</Code>,{" "}
+              <Code>notFound()</Code> y <Code>redirect()</Code> dentro de una
+              acción).
             </DescriptionItem>
             <DescriptionItem label={<Code>vercel-react-best-practices</Code>}>
               Buenas prácticas de rendimiento en React y Next.js.
@@ -205,7 +216,7 @@ agent-browser install`}</CodeBlock>
             Las skills vienen en el repositorio. Si faltan después de clonarlo,
             restaura las versiones fijadas:
           </p>
-          <CodeBlock>npx skills experimental_install</CodeBlock>
+          <CodeBlock>npx skills install</CodeBlock>
           <p>
             Para actualizarlas, usa <Code>npx skills update -p</Code> y revisa
             los archivos que cambian antes de guardarlos: son instrucciones que
@@ -221,10 +232,10 @@ agent-browser install`}</CodeBlock>
             No necesitas Plantilla para usarlas. Desde la carpeta de tu
             proyecto, instala las que quieras desde su repositorio de origen:
           </p>
-          <CodeBlock>{`npx skills add vercel/next.js --skill next-dev-loop
+          <CodeBlock>{`npx skills add vercel/next.js --skill next-dev-loop next-performance
 npx skills add shadcn-ui/ui --skill shadcn
 npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices web-design-guidelines
-npx skills add next-safe-action/skills --skill safe-action-client safe-action-forms safe-action-validation-errors safe-action-middleware
+npx skills add next-safe-action/skills --skill safe-action-client safe-action-forms safe-action-validation-errors safe-action-middleware safe-action-hooks safe-action-advanced
 `}</CodeBlock>
           <DocsList>
             <li>

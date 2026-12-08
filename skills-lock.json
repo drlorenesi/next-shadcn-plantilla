@@ -7,6 +7,20 @@
       "source": "vercel/next.js",
       "sourceType": "github"
     },
+    "next-performance": {
+      "commit": "2954bd25a2860c3421c1343f07e76109f7acf181",
+      "computedHash": "2fb210201ecac38fa78da58ddeab7df296212f9522426ab4f69a010521c33123",
+      "skillPath": "skills/next-performance/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "safe-action-advanced": {
+      "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
+      "computedHash": "61b922b4c81aa28524e128a23dbf015afd06e76d8d0b69eb3efc21b0cc03f924",
+      "skillPath": "skills/safe-action-advanced/SKILL.md",
+      "source": "next-safe-action/skills",
+      "sourceType": "github"
+    },
     "safe-action-client": {
       "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
       "computedHash": "16cc1e9803c6a4268452642a0103e3962da4394f378324ce2cbf190e63b1d0e4",
@@ -18,6 +32,13 @@
       "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
       "computedHash": "7a507ce555f3f48868cd1b0dea12f4f2341c7fbe473b29ef5a4709568561f457",
       "skillPath": "skills/safe-action-forms/SKILL.md",
+      "source": "next-safe-action/skills",
+      "sourceType": "github"
+    },
+    "safe-action-hooks": {
+      "commit": "a2605bd2e84321245cba8f5718c144a6e4a5fa47",
+      "computedHash": "338a8a55bcbbc26afefcd90de4402068d440f28cc60a2744a5a1098a1c1187eb",
+      "skillPath": "skills/safe-action-hooks/SKILL.md",
       "source": "next-safe-action/skills",
       "sourceType": "github"
     },

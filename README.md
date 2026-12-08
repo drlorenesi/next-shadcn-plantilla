@@ -76,12 +76,12 @@ The site's visible text is in Spanish; code and comments are in English. [AGENTS
 The template is set up for AI coding agents such as Claude Code or Codex:
 
 - **[AGENTS.md](AGENTS.md)** holds the project's conventions and decisions; agents read it first. `CLAUDE.md` only imports it.
-- **Skills** in `.agents/skills/` (linked from `.claude/skills/` for Claude Code), pinned in `skills-lock.json`: `next-dev-loop` (checks each change in the running app, from Next.js's side and the browser's), `shadcn`, four `safe-action-*` skills (Server Actions with next-safe-action), `vercel-react-best-practices` and `web-design-guidelines`. If they're missing after a clone, restore them with `npx skills experimental_install`. To use them in another project without the rest of the template, install them from their source repos (latest versions, not this project's pinned ones; `-a claude-code` picks the agent without asking, `-g` installs them for your user, across projects):
+- **Skills** in `.agents/skills/` (linked from `.claude/skills/` for Claude Code), pinned in `skills-lock.json`: `next-dev-loop` (checks each change in the running app, from Next.js's side and the browser's), `next-performance` (finds why a route or request is slow), `shadcn`, six `safe-action-*` skills (Server Actions with next-safe-action), `vercel-react-best-practices` and `web-design-guidelines`. If they're missing after a clone, restore them with `npx skills install`. To use them in another project without the rest of the template, install them from their source repos (latest versions, not this project's pinned ones; `-a claude-code` picks the agent without asking, `-g` installs them for your user, across projects):
 
   ```bash
-  npx skills add vercel/next.js --skill next-dev-loop
+  npx skills add vercel/next.js --skill next-dev-loop next-performance
   npx skills add shadcn-ui/ui --skill shadcn
-  npx skills add next-safe-action/skills --skill safe-action-client safe-action-forms safe-action-validation-errors safe-action-middleware
+  npx skills add next-safe-action/skills --skill safe-action-client safe-action-forms safe-action-validation-errors safe-action-middleware safe-action-hooks safe-action-advanced
   npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices web-design-guidelines
   ```
 
