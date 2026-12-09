@@ -35,7 +35,7 @@ No environment variables are required. `.env.local` is optional and git-ignored.
 | `npm run build` | Creates a production build |
 | `npm run start` | Serves the production build (run `build` first) |
 | `npm run lint` | Runs ESLint |
-| `npm run typecheck` | Type-checks with TypeScript, without emitting files |
+| `npm run typecheck` | Generates the route types (`next typegen`), then type-checks with TypeScript without emitting files |
 | `npm run format` | Formats every `.ts`/`.tsx` file with Prettier |
 
 Before committing, run `npm run typecheck` and `npm run lint`.
@@ -62,17 +62,17 @@ The template holds two kinds of code:
 
 ### A plain project
 
-To start without the demo, the gallery or the docs, run this in a fresh copy of the template (not in the template itself, which it refuses):
+To start without the demo, the gallery or the docs, run this in a fresh copy of the template (not in the template itself, which it refuses). Replace `<version>` with the [latest release](https://github.com/drlorenesi/next-shadcn-plantilla/releases/latest), e.g. `v1.0.3`:
 
 ```bash
-npx create-next-app@latest my-project --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/v1.0.2
+npx create-next-app@latest my-project --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/<version>
 cd my-project
 node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."
 ```
 
 It keeps the shell, the auth pages, `/contacto`, the health check, the PWA files, every base component and the agent skills, and deletes the rest (including `LICENSE`, unless you pass `--keep-license`). Its home page, README and AGENTS.md point to this repo and to the live showcase ([next-shadcn-plantilla.vercel.app](https://next-shadcn-plantilla.vercel.app)) for the reference screens. The script deletes itself when done.
 
-Before tagging a release, check it here: `node scripts/make-plain.mjs --check` runs it on a temporary copy, then installs, type-checks, lints and builds there. The Plain projects paragraph in [AGENTS.md](AGENTS.md) explains the markers it uses.
+`node scripts/make-plain.mjs --check` tests it on a temporary copy of this repo (install, plain, type-check, lint, build); `npm version` runs it before every release. The Plain projects paragraph in [AGENTS.md](AGENTS.md) explains the markers it uses and how releases work.
 
 ### For a website
 

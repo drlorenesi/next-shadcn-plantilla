@@ -86,7 +86,8 @@ npm run dev`}</CodeBlock>
             Revisa el código con ESLint.
           </DescriptionItem>
           <DescriptionItem label={<Code>npm run typecheck</Code>}>
-            Revisa los tipos con TypeScript.
+            Genera los tipos de las rutas (<Code>next typegen</Code>) y revisa
+            los tipos con TypeScript.
           </DescriptionItem>
           <DescriptionItem label={<Code>npm run format</Code>}>
             Da formato a los archivos con Prettier.
@@ -287,10 +288,15 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
           <p>
             Para empezar sin la demostración, la galería ni esta documentación,
             corre el script en una copia nueva de la plantilla (no en la
-            plantilla misma, que lo rechaza):
+            plantilla misma, que lo rechaza). Cambia{" "}
+            <Code>&lt;versión&gt;</Code> por la{" "}
+            <ExternalLink href="https://github.com/drlorenesi/next-shadcn-plantilla/releases/latest">
+              última versión publicada
+            </ExternalLink>
+            , por ejemplo <Code>v1.0.3</Code>:
           </p>
           <CodeBlock>
-            {`npx create-next-app@latest mi-proyecto --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/v1.0.2
+            {`npx create-next-app@latest mi-proyecto --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/<versión>
 cd mi-proyecto
 node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
           </CodeBlock>

@@ -1,6 +1,6 @@
 # Publishes a GitHub Release when a version tag is pushed, after checking that
 # the template and a plain project built from it both pass:
-#   git tag -a v1.0.2 -m "…" && git push origin v1.0.2
+#   npm version patch && git push --follow-tags
 # The tag must match package.json's version (the plain project's README and
 # AGENTS.md cite it). A tag that fails gets no Release, and the
 # /new-plantilla-project skill scaffolds from the latest Release, so a broken

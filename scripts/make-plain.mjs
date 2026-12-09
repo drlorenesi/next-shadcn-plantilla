@@ -280,6 +280,8 @@ function makePlain(root, args) {
       : pkg.name
   pkg.name = packageName
   pkg.version = "0.1.0"
+  // The template's release check: it calls this script, which is gone.
+  delete pkg.scripts?.preversion
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n")
   const lockPath = path.join(root, "package-lock.json")
   if (fs.existsSync(lockPath)) {

@@ -1,0 +1,38 @@
+# Checks every push to main and every pull request: the template type-checks
+# and lints, and a plain project built from it (scripts/make-plain.mjs) still
+# builds. The same checks run again in release.yml before a Release, so a
+# problem shows up here first, not at release time.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Typecheck and lint the template
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+
+      - name: Check a plain project builds
+        run: node scripts/make-plain.mjs --check
