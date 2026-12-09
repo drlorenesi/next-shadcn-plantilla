@@ -17,9 +17,9 @@ import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
-const TEMPLATE_REPO = "https://github.com/drlorenesi/next-shadcn-starter"
+const TEMPLATE_REPO = "https://github.com/drlorenesi/next-shadcn-plantilla"
 const SHOWCASE_URL = "https://next-shadcn-plantilla.vercel.app"
-const TEMPLATE_PACKAGE_NAME = "next-shadcn-starter"
+const TEMPLATE_PACKAGE_NAME = "next-shadcn-plantilla"
 
 // Template-only paths. Base code must not import any of them (AGENTS.md, "Base
 // vs demo"); --check fails if it does.

@@ -5,16 +5,19 @@ import { PageHeader } from "@/components/page-header"
 import { mainNav, type NavItem } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
+import { DocsTocBar, DocsTocSidebar, type TocItem } from "./docs-toc"
+
 // Building blocks for the template's own documentation pages (/docs/…).
 // Docs are reading pages, so they use comfortable text (text-sm/7) rather
 // than the compact density of data screens.
 
-export type TocItem = { id: string; label: string }
+export type { TocItem }
 
 /**
- * A docs page: title block, the content, an "En esta página" list (beside
- * the content from xl, above it below that) and previous/next links taken
- * from the "Docs" menu in lib/nav.ts, so they follow its order.
+ * A docs page: title block, the content, an "En esta página" list (a sticky
+ * sidebar from lg, a sticky bar under the header below that) and
+ * previous/next links taken from the "Docs" menu in lib/nav.ts, so they follow
+ * its order.
  */
 export function DocsPage({
   href,
@@ -37,48 +40,17 @@ export function DocsPage({
         description={description}
         className="max-w-3xl"
       />
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,48rem)_13rem] xl:justify-between">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_12rem] xl:grid-cols-[minmax(0,48rem)_14rem] xl:justify-between">
         <div className="flex min-w-0 flex-col gap-10">
-          <TableOfContents toc={toc} className="xl:hidden" />
+          <DocsTocBar toc={toc} />
           <article className="flex min-w-0 flex-col gap-12 text-sm/7">
             {children}
           </article>
           <DocsPager href={href} />
         </div>
-        <aside className="hidden xl:block">
-          <TableOfContents toc={toc} className="sticky top-20" />
-        </aside>
+        <DocsTocSidebar toc={toc} />
       </div>
     </div>
-  )
-}
-
-function TableOfContents({
-  toc,
-  className,
-}: {
-  toc: TocItem[]
-  className?: string
-}) {
-  return (
-    <nav
-      aria-label="En esta página"
-      className={cn("flex flex-col gap-2 text-sm", className)}
-    >
-      <p className="font-medium">En esta página</p>
-      <ul className="flex flex-col gap-1.5 text-muted-foreground">
-        {toc.map((item) => (
-          <li key={item.id}>
-            <a
-              href={`#${item.id}`}
-              className="transition-colors hover:text-foreground"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   )
 }
 
@@ -94,10 +66,11 @@ export function DocsSection({
 }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      {/* scroll-mt clears the sticky header (h-14) when jumping here. */}
+      {/* scroll-mt clears the sticky header (h-14), plus the "En esta página"
+          bar (h-10) below lg, when jumping here. */}
       <h2
         id={id}
-        className="group scroll-mt-20 text-xl font-semibold tracking-tight"
+        className="group scroll-mt-30 text-xl font-semibold tracking-tight lg:scroll-mt-20"
       >
         <a href={`#${id}`}>
           {title}
@@ -125,7 +98,10 @@ export function DocsSubsection({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <h3 id={id} className="scroll-mt-20 text-base font-semibold">
+      <h3
+        id={id}
+        className="scroll-mt-30 text-base font-semibold lg:scroll-mt-20"
+      >
         {title}
       </h3>
       {children}

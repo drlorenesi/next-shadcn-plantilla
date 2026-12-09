@@ -8,7 +8,7 @@ It comes with a site shell (header with dropdown menus, theme toggle, footer), b
 <!-- plain:add
 # {{name}}
 
-{{name}} started as a plain project from [next-shadcn-starter]({{templateRepo}}) (version {{templateVersion}}), a Next.js and shadcn/ui template: site shell (header with dropdown menus, theme toggle, footer), base components, forms validated in the browser and on the server, auth pages and an installable PWA setup.
+{{name}} started as a plain project from [next-shadcn-plantilla]({{templateRepo}}) (version {{templateVersion}}), a Next.js and shadcn/ui template: site shell (header with dropdown menus, theme toggle, footer), base components, forms validated in the browser and on the server, auth pages and an installable PWA setup.
 
 The template's showcase is live at [{{showcaseUrl}}]({{showcaseUrl}}): every base component at `/bloques`, and reference screens (reports with charts and tables, create/edit forms with a data layer) at `/reportes` and `/catalogos`. Their source is in the template repo at [v{{templateVersion}}]({{templateRepo}}/tree/v{{templateVersion}}).
 
@@ -65,7 +65,7 @@ The template holds two kinds of code:
 To start without the demo, the gallery or the docs, run this in a fresh copy of the template (not in the template itself, which it refuses):
 
 ```bash
-npx create-next-app@latest my-project --example https://github.com/drlorenesi/next-shadcn-starter/tree/v1.0.0
+npx create-next-app@latest my-project --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/v1.0.0
 cd my-project
 node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."
 ```

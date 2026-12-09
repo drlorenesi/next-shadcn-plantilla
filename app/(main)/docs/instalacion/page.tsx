@@ -290,7 +290,7 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
             plantilla misma, que lo rechaza):
           </p>
           <CodeBlock>
-            {`npx create-next-app@latest mi-proyecto --example https://github.com/drlorenesi/next-shadcn-starter/tree/v1.0.0
+            {`npx create-next-app@latest mi-proyecto --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/v1.0.0
 cd mi-proyecto
 node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
           </CodeBlock>
