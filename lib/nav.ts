@@ -6,6 +6,7 @@ export type NavItem = {
 }
 
 export const mainNav: NavItem[] = [
+  // plain:remove-start
   {
     title: "Docs",
     items: [
@@ -82,6 +83,7 @@ export const mainNav: NavItem[] = [
     ],
   },
   { title: "Bloques", href: "/bloques" },
+  // plain:remove-end
   { title: "Contacto", href: "/contacto" },
 ]
 

@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next"
 
+import { siteConfig } from "@/lib/site"
+
 // Served at /manifest.webmanifest; Next.js adds the <link rel="manifest"> tag.
 // Colors are hex (manifests don't reliably support oklch). Keep them in sync
 // with app/globals.css: background_color is the dark --background, which is
@@ -10,9 +12,9 @@ import type { MetadataRoute } from "next"
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Plantilla",
-    short_name: "Plantilla",
-    description: "Una plantilla de Next.js y shadcn/ui.",
+    name: siteConfig.name,
+    short_name: siteConfig.name,
+    description: siteConfig.description,
     lang: "es",
     dir: "ltr",
     start_url: "/",
@@ -47,6 +49,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "maskable",
       },
     ],
+    // plain:remove-start
     screenshots: [
       // Richer install dialog in Chromium: needs one wide and one narrow capture.
       {
@@ -54,15 +57,16 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "1280x720",
         type: "image/png",
         form_factor: "wide",
-        label: "Página de inicio de Plantilla en escritorio",
+        label: `Página de inicio de ${siteConfig.name} en escritorio`,
       },
       {
         src: "/screenshots/mobile-720x1280.png",
         sizes: "720x1280",
         type: "image/png",
         form_factor: "narrow",
-        label: "Página de inicio de Plantilla en el celular",
+        label: `Página de inicio de ${siteConfig.name} en el celular`,
       },
     ],
+    // plain:remove-end
   }
 }

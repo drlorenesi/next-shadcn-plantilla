@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { ChevronRightIcon, MenuIcon } from "lucide-react"
 
 import { isActive, mainNav } from "@/lib/nav"
+import { siteConfig } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
@@ -102,7 +103,7 @@ export function MobileNav({ className }: { className?: string }) {
               className="flex w-fit items-center gap-2 font-semibold"
             >
               <Logo size={20} aria-hidden />
-              Plantilla
+              {siteConfig.name}
             </Link>
           </SheetTitle>
         </SheetHeader>

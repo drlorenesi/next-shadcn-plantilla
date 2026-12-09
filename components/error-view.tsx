@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import Link from "next/link"
 
 import { Button, buttonVariants } from "@/components/ui/button"
+import { siteConfig } from "@/lib/site"
 
 // Shared UI for the route groups' error.tsx boundaries.
 export function ErrorView({
@@ -22,7 +23,7 @@ export function ErrorView({
     // so the content is centered in the space left.
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       {/* Client components can't export `metadata`; React 19 hoists this. */}
-      <title>Error · Plantilla</title>
+      <title>{`Error · ${siteConfig.name}`}</title>
       <p className="font-mono text-8xl font-semibold tracking-tighter text-muted-foreground">
         Error
       </p>

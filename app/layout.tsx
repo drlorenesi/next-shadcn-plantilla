@@ -5,6 +5,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { siteConfig } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
@@ -16,14 +17,14 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Plantilla",
-    template: "%s · Plantilla",
+    default: siteConfig.name,
+    template: `%s · ${siteConfig.name}`,
   },
-  description: "Una plantilla de Next.js y shadcn/ui.",
+  description: siteConfig.description,
   // Icons and the manifest link come from app/ file conventions
   // (favicon.ico, icon.svg, apple-icon.png, manifest.ts). Don't add `icons` here.
   appleWebApp: {
-    title: "Plantilla",
+    title: siteConfig.name,
     statusBarStyle: "default",
   },
 }

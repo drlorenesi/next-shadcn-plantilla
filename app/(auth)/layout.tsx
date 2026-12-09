@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { Logo } from "@/components/logo"
 import { ModeToggle } from "@/components/mode-toggle"
+import { siteConfig } from "@/lib/site"
 
 // Centered-card layout for auth pages: no site header, nav or footer.
 // The logo link is the way back home. In light mode --card and --background
@@ -23,7 +24,7 @@ export default function AuthLayout({
           className="flex items-center gap-2 self-center text-sm font-semibold"
         >
           <Logo size={20} aria-hidden />
-          Plantilla
+          {siteConfig.name}
         </Link>
         {children}
       </div>

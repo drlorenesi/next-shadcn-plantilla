@@ -1,8 +1,18 @@
+<!-- plain:remove-start -->
 # Next.js template
 
 A Next.js and shadcn/ui starting point for either a **public website** or a **private/internal web app**. Its defaults are neutral: nothing is locked down, indexed away or behind a login unless your project decides so.
 
 It comes with a site shell (header with dropdown menus, theme toggle, footer), base components for both kinds of project, forms validated in the browser and on the server, auth pages, an installable PWA setup, and a set of demo screens (reports and catalogs for a fictional store) that show how data-heavy app screens are built. See [Starting a project](#starting-a-project) for what to keep and what to remove.
+<!-- plain:remove-end -->
+<!-- plain:add
+# {{name}}
+
+{{name}} started as a plain project from [next-shadcn-starter]({{templateRepo}}) (version {{templateVersion}}), a Next.js and shadcn/ui template: site shell (header with dropdown menus, theme toggle, footer), base components, forms validated in the browser and on the server, auth pages and an installable PWA setup.
+
+The template's showcase is live at [{{showcaseUrl}}]({{showcaseUrl}}): every base component at `/bloques`, and reference screens (reports with charts and tables, create/edit forms with a data layer) at `/reportes` and `/catalogos`. Their source is in the template repo at [v{{templateVersion}}]({{templateRepo}}/tree/v{{templateVersion}}).
+
+-->
 
 ## Getting started
 
@@ -36,16 +46,33 @@ Before committing, run `npm run typecheck` and `npm run lint`.
 - `app/(auth)/`: auth pages, shown as a centered card.
 - `components/ui/`: shadcn/ui components. `components/`: the project's own components (base components, the site shell, and the demo's report and table pieces).
 - `lib/`: shared code: navigation (`nav.ts`), form rules (`validation.ts`), the Server Action client (`safe-action.ts`), formatting (`format.ts`), dates (`dates.ts`), upload limits (`uploads.ts`).
+<!-- plain:remove-start -->
 - `data/`: the data access layer, the only code that talks to the database. Today it serves dummy data from `data/seed/`.
+<!-- plain:remove-end -->
 - `hooks/`: React hooks.
 - `public/`: the brand mark (`mark.svg`), the app icons and the install screenshots.
 
+<!-- plain:remove-start -->
 ## Starting a project
 
 The template holds two kinds of code:
 
 - **Base**, for any project: the shell (header, menus, footer, theme, 404 and error pages), `components/ui/`, the base components (all shown at `/bloques`), the form setup (`/contacto`, `lib/safe-action.ts`, `lib/validation.ts`), the auth pages, the health check (`/api/health`) and the PWA files.
 - **Demo**: a fictional computer store in Guatemala, with reports (`/reportes`) and catalogs (`/catalogos`) on dummy data. They're reference implementations for data-heavy app screens, not features to ship.
+
+### A plain project
+
+To start without the demo, the gallery or the docs, run this in a fresh copy of the template (not in the template itself, which it refuses):
+
+```bash
+npx create-next-app@latest my-project --example https://github.com/drlorenesi/next-shadcn-starter/tree/v1.0.0
+cd my-project
+node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."
+```
+
+It keeps the shell, the auth pages, `/contacto`, the health check, the PWA files, every base component and the agent skills, and deletes the rest (including `LICENSE`, unless you pass `--keep-license`). Its home page, README and AGENTS.md point to this repo and to the live showcase ([next-shadcn-plantilla.vercel.app](https://next-shadcn-plantilla.vercel.app)) for the reference screens. The script deletes itself when done.
+
+Before tagging a release, check it here: `node scripts/make-plain.mjs --check` runs it on a temporary copy, then installs, type-checks, lints and builds there. The Plain projects paragraph in [AGENTS.md](AGENTS.md) explains the markers it uses.
 
 ### For a website
 
@@ -65,11 +92,23 @@ The template holds two kinds of code:
 
 ### Either way
 
-- Change the name "Plantilla" (metadata in `app/layout.tsx`, `app/manifest.ts`, header, mobile menu, footer), the brand mark (`public/mark.svg`, then regenerate the icons) and the colors. AGENTS.md lists which files mirror each other.
+- Change the name "Plantilla" and the description in `lib/site.ts` (metadata, manifest, header, mobile menu, auth pages, footer), the brand mark (`public/mark.svg`, then regenerate the icons) and the colors. AGENTS.md lists which files mirror each other.
 - Retake the PWA screenshots in `public/screenshots/` once the home page changes.
 - Go through [Before going live](#before-going-live).
 
 The site's visible text is in Spanish; code and comments are in English. [AGENTS.md](AGENTS.md) holds the project's conventions. It's written for AI coding agents, but it's the most complete reference for people too.
+<!-- plain:remove-end -->
+<!-- plain:add
+## Next steps
+
+- Set the name and description in `lib/site.ts` (metadata, manifest, header, mobile menu, auth pages, footer).
+- Replace the brand mark (`public/mark.svg`), regenerate the icons and bump their URLs in `app/manifest.ts`; then change the colors. AGENTS.md lists which files mirror each other.
+- Rewrite the home page (`app/(main)/page.tsx`) and add your pages to the menu in `lib/nav.ts`.
+- Data goes in a `data/` folder, one file per domain (the Data layer section of AGENTS.md explains the shape; the template's `data/` is a working example).
+- No login? Delete `app/(auth)/`.
+- Go through [Before going live](#before-going-live).
+
+-->
 
 ## Working with coding agents
 
@@ -94,13 +133,20 @@ The template is set up for AI coding agents such as Claude Code or Codex:
 
 - AGENTS.md also refers to two skills the repo doesn't include: `dataviz` (validating chart palettes) and `pwa-brand-assets` (generating the icons). Without them, those two steps need another tool.
 
+<!-- plain:remove-start -->
 ## Documentation site
 
 `/docs` is this template's documentation in Spanish, meant to be published with the site: an introduction (what's included, base vs demo, folders, conventions, stack) and installation (setup, starting a website or an app, working with coding agents, what to wire up before going live, keeping it updated), themes (each design choice, from colors and dark mode to fonts, radius, density and chart palettes, and how to change it), and what the template leaves out on purpose (robots.txt, sharing metadata, AI discovery, security headers, external services, legal pages…), why, and how to add each. It's a translation of the parts of this README and AGENTS.md a developer starting a project needs.
+<!-- plain:remove-end -->
 
 ## Progressive Web App
 
+<!-- plain:remove-start -->
 The template is an installable PWA: web app manifest (`app/manifest.ts`), app icons generated from `public/mark.svg`, theme color and install screenshots. There is no service worker, so there is no offline support. See the PWA section in [AGENTS.md](AGENTS.md) for the conventions and how to regenerate the icons.
+<!-- plain:remove-end -->
+<!-- plain:add
+The site is an installable PWA: web app manifest (`app/manifest.ts`), app icons generated from `public/mark.svg` and theme color. There is no service worker, so there is no offline support. To get Chrome's richer install dialog, add one wide and one narrow screenshot to the manifest. See the PWA section in [AGENTS.md](AGENTS.md) for the conventions and how to regenerate the icons.
+-->
 
 ### Testing on a phone
 
@@ -120,7 +166,12 @@ Forms use [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.d
 - **Auth forms** (`/login`, `/registro`, `/recuperar`, `/restablecer`, and `/verificar` for an emailed or two-factor code) validate in the browser but don't submit anywhere yet. They're meant to call your auth library ([Better Auth](https://better-auth.com) is the suggested choice), whose own API validates on the server. Each form's `onSubmit` is the one place to fill in.
 - Field rules used by more than one form (name, email, password) live in `lib/validation.ts`.
 - Field errors show under each input. The outcome of a submit (success or a server error) shows in a toast.
+<!-- plain:remove-start -->
 - **File uploads** go through a Server Action too, as `File` objects checked by the same Zod schema; the server also checks each file's content. Requests are capped at 4.5 MB (`next.config.ts`), which is also Vercel's limit; larger files should go straight from the browser to your storage. `/bloques` has the working example.
+<!-- plain:remove-end -->
+<!-- plain:add
+- **File uploads** go through a Server Action too, as `File` objects checked by the same Zod schema; the server also checks each file's content (`components/file-dropzone.tsx`, `lib/uploads.ts`). Requests are capped at 4.5 MB (`next.config.ts`), which is also Vercel's limit; larger files should go straight from the browser to your storage. The template's `/bloques` has the working example.
+-->
 
 ### Before going live
 
@@ -128,9 +179,19 @@ Wire up these pieces:
 
 - **Contact form:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Add your email provider (or storage) and spam protection (rate limiting, a honeypot or a captcha).
 - **Auth:** replace each auth form's placeholder `onSubmit` with your auth library's call. `/restablecer` also needs the reset token from the emailed link, and `/verificar` the email or pending two-factor session.
+<!-- plain:remove-start -->
 - **File uploads:** the example action validates files and discards them. Store them (S3, R2, Vercel Blob…) under names you generate.
+<!-- plain:remove-end -->
+<!-- plain:add
+- **File uploads:** if you add one, store the files (S3, R2, Vercel Blob…) under names you generate.
+-->
 - **Remote images:** `next/image` only serves local files until you allow your image host in `images.remotePatterns` (`next.config.ts`).
+<!-- plain:remove-start -->
 - **Public site:** consider adding `app/sitemap.ts`, `app/robots.ts` and a social sharing image (`app/opengraph-image`). See `/docs/que-no-incluye` for why they're left out.
+<!-- plain:remove-end -->
+<!-- plain:add
+- **Public site:** consider adding `app/sitemap.ts`, `app/robots.ts` and a social sharing image (`app/opengraph-image`). The template's [/docs/que-no-incluye]({{showcaseUrl}}/docs/que-no-incluye) explains why they're left out and how to add each.
+-->
 
 The full conventions are in the Forms section of [AGENTS.md](AGENTS.md).
 
@@ -141,11 +202,21 @@ The full conventions are in the Forms section of [AGENTS.md](AGENTS.md).
 - **shadcn/ui components:** npm doesn't update them, since their source lives in `components/ui/`. Compare a component with upstream using `npx shadcn@latest add <name> --diff`, and merge by hand the files AGENTS.md lists as changed locally.
 - **Agent skills:** `npx skills update -p` (versions are pinned in `skills-lock.json`). Update `agent-browser` too: `npm install -g agent-browser@latest`, then `agent-browser install` for its Chrome. If the global install fails with `EACCES`, npm's global folder belongs to root: run it with `sudo`, or point npm at a folder you own (`npm config set prefix ~/.npm-global`).
 
+<!-- plain:remove-start -->
 After each update, run `npm run typecheck`, `npm run lint` and `npm run build`, then click through `/bloques`, a report and a form. The Keeping it updated section of [AGENTS.md](AGENTS.md) has the full step-by-step procedure (including what to do when `npx next upgrade` fails), and what to watch for each package.
+<!-- plain:remove-end -->
+<!-- plain:add
+After each update, run `npm run typecheck`, `npm run lint` and `npm run build`, then click through the forms (`/contacto`, `/login`, `/verificar`). The Keeping it updated section of [AGENTS.md](AGENTS.md) has the full step-by-step procedure (including what to do when `npx next upgrade` fails), and what to watch for each package.
+-->
 
 ## Components
 
+<!-- plain:remove-start -->
 `/bloques` is the gallery of the base components, with their common variants and copyable examples: buttons, label/value fields, badges and external links, confirmation dialogs, breadcrumb, image, alert, avatar, dialog, tooltip, tabs, description list, empty and loading states, error pages, and form controls (product search, radio options, switches, toggle groups, one-time codes, file upload). Add new base components there too. The home page shows a few of them composed into an app screen, as a first impression; `/bloques` is the complete reference.
+<!-- plain:remove-end -->
+<!-- plain:add
+The template's [/bloques]({{showcaseUrl}}/bloques) is the gallery of the base components this project includes, with their common variants and copyable examples: buttons, label/value fields, badges and external links, confirmation dialogs, breadcrumb, image, alert, avatar, dialog, tooltip, tabs, description list, empty and loading states, error pages, and form controls (radio options, switches, toggle groups, one-time codes, file upload).
+-->
 
 ### Adding components
 

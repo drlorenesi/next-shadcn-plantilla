@@ -1,4 +1,5 @@
 import { ExternalLink } from "@/components/external-link"
+import { siteConfig } from "@/lib/site"
 
 export function SiteFooter() {
   return (
@@ -9,7 +10,9 @@ export function SiteFooter() {
           <ExternalLink href="https://nextjs.org/">Next.js</ExternalLink> y{" "}
           <ExternalLink href="https://ui.shadcn.com/">shadcn/ui</ExternalLink>.
         </p>
-        <p>© {new Date().getFullYear()} Plantilla</p>
+        <p>
+          © {new Date().getFullYear()} {siteConfig.name}
+        </p>
       </div>
     </footer>
   )

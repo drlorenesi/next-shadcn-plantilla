@@ -20,13 +20,26 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 > **Maintaining these notes:** this section (below the Next.js-managed blocks) is the single place for project context. `CLAUDE.md` only imports this file. When asked to update the project notes, CLAUDE.md, or AGENTS.md, edit here. Never edit inside the `nextjs-agent-rules` or `nextjs-agent-upgrade` markers: `next dev` rewrites both blocks on every start (see "Upgrade reminders" under Keeping it updated). A missing block is appended at the end of the file; one already in place is rewritten where it is, so keep both at the top. Record lasting decisions and conventions, not a changelog (git history covers that).
 
+<!-- plain:remove-start -->
 Template for a site shell modeled on ui.shadcn.com: sticky header with dropdown nav, theme toggle, padded content, sticky footer, plus placeholder test routes.
 
-The site's name is **Plantilla** (metadata, header, mobile menu, footer). "Template" refers only to this repo.
+The site's name is **Plantilla**, set once in `lib/site.ts` (metadata, manifest, header, mobile menu, auth pages, footer). "Template" refers only to this repo.
 
 The goal is a general app template a developer can start from for either a public site or a private/internal app. Keep defaults neutral: don't make it closed or locked down by default (no crawler blocking, `noindex`, or required auth). Those choices belong to each project built from it.
 
 **Base vs demo.** Base code serves any project: the shell, `components/ui/`, the base components (gallery at `/bloques`), the form setup (`/contacto`), the auth pages, the health check and the PWA files. The demo is the fictional store: `/reportes`, `/catalogos`, `data/`, `lib/reports/`, `lib/pricing.ts`, `lib/catalog.ts`, the `report-*` components, `year-nav.tsx` and `product-combobox.tsx`. Base code must not import demo code; the one exception is `/bloques`' order-form demo, which reads the catalog (its "Registro que no existe" link also points into the demo, without importing it). README's "Starting a project" lists what a website deletes and what an app replaces; keep it in step when either set changes.
+
+**Plain projects.** `scripts/make-plain.mjs` turns a fresh copy of this repo into a plain project (the `/new-plantilla-project` skill runs it): it deletes the demo, `/bloques`, `/docs`, `/prueba-error`, the home page's showcase, the install screenshots, `TODOS.md` and `LICENSE`; copies the files in `scaffold/plain/` over the copy (a plain home page and README); strips what's marked template-only and uncomments what's marked plain-only; then deletes itself and `scaffold/`. Markers: `<!-- plain:remove-start -->` … `<!-- plain:remove-end -->` and `<!-- plain:add … -->` in Markdown, `// plain:remove-start` … `// plain:remove-end` in code. Keep them balanced when editing nearby. When a change adds template-only code or notes (demo, gallery, docs), mark it or add it to the script's delete list; when a kept file starts importing something the script deletes, the plain project stops building. Check with `node scripts/make-plain.mjs --check`, which runs it on a temporary copy, then type-checks, lints and builds there. Releases are git tags (`v1.0.0`) matching `package.json`'s `version`, which the script writes into the plain project's README and AGENTS.md: bump the version, run `--check`, commit, then tag. Semver: patch for fixes, minor for new base components or features, major when what a plain project contains changes.
+<!-- plain:remove-end -->
+<!-- plain:add
+{{name}} was scaffolded as a plain project from the [next-shadcn-starter]({{templateRepo}}) template, version {{templateVersion}}: the site shell (header, menus, footer, theme toggle, 404 and error pages), the auth pages, the contact form, the health check, the PWA files and every base component, without the template's demo screens.
+
+The template's showcase is live at {{showcaseUrl}}: `/bloques` shows every base component, `/reportes` and `/catalogos` are reference implementations for data-heavy screens (reports with charts and tables, create/edit forms backed by a data layer), and `/docs` explains the setup. **Paths in these notes that don't exist in this project** (`/bloques`, `/reportes`, `/catalogos`, `/docs`, `data/`, `lib/reports/`, `lib/pricing.ts`, the `report-*` components…) **refer to the template repo at that version** ({{templateRepo}}/tree/v{{templateVersion}}): read the file there before building the same pattern here, and adapt it rather than rewriting it from memory.
+
+The site's name and description live in `lib/site.ts` (metadata, manifest, header, mobile menu, auth pages, footer).
+
+Keep defaults neutral until this project decides otherwise: don't add crawler blocking, `noindex` or required auth without being asked.
+-->
 
 ## Stack
 
@@ -65,7 +78,12 @@ The goal is a general app template a developer can start from for either a publi
 
 ## Base components
 
+<!-- plain:remove-start -->
 Components meant for both public pages and app screens. `/bloques` is their gallery: add each new base component there, with the variants a page usually needs. It's grouped under three headings ("Botones y campos", "Contenido y navegación", "Controles de formulario"); put a new demo in the matching group, and keep the full-width image demo last in its group so it doesn't push the rest below the fold. Its demos use static content, except the order form ("Selección en un formulario"), which reads the demo catalog to show `ProductCombobox` with a server check, and the "Registro que no existe" link in "Páginas de error"; README says to delete both along with the demo. A demo that other pages link to gets an `id` on `Demo` (it scrolls clear of the sticky header).
+<!-- plain:remove-end -->
+<!-- plain:add
+Components meant for both public pages and app screens. The template's `/bloques` ({{showcaseUrl}}/bloques) is their gallery, with the variants a page usually needs; its source is in the template repo.
+-->
 
 - **`PageHeader`** (`components/page-header.tsx`): every page's title block (`breadcrumb`, `eyebrow`, `title`, `description`, `actions`). Use it instead of hand-building an `h1` + muted paragraph; older pages still do and can move over when touched. The one exception is the home page's larger hero (see "Home page" under Layout and navigation).
 - **`PageBreadcrumb`** (`components/page-breadcrumb.tsx`): on second-level pages and deeper (`nuevo`, `[codigo]`), not on pages that are already a menu item. Build the leading items with `navTrail(href)` from `lib/nav.ts`, so labels match the menu, then append the current page. A record's breadcrumb ends with its code, so the header doesn't repeat it.
@@ -134,13 +152,16 @@ All data access lives in `data/`, one file per domain (`data/products.ts`, `data
 - **SQL:** hand-written is fine (no ORM required). Map legacy column names with aliases (`P.[Codigo Alt] AS partNumber`). **Never interpolate values into the SQL text**: pass them as parameters (mssql's tagged template `sql.query\`… WHERE P.Codigo = ${code}\`` binds them). Validation happens before, in the action's Zod schema.
 - **Connection:** a project adds `lib/db.ts` (the pool and a query helper, kept on `globalThis` so dev hot reloads don't open a new pool each time) and, for SQL Server, `serverExternalPackages: ["mssql"]` in `next.config.ts` (`mssql`/`tedious` aren't on Next's default list). The template ships no driver: it imposes no database.
 - If an existing API stays the source of truth, `data/` functions `fetch` it instead. Callers don't change.
+<!-- plain:remove-start -->
 - **Dummy data, one copy per visitor:** `data/store.ts` serves `data/seed/*.json` plus *that visitor's own changes*, kept in an `httpOnly` cookie (`plantilla-demo`, 24 h from the last save). `getTables()` (React `cache`, once per request) returns the merged tables; writes go through `writeRecords()`, and `resetTables()` deletes the cookie. Server memory was ruled out on purpose: on Vercel (or any host running several instances) memory isn't shared, so an edit would vanish when the next request hit another instance, and whatever survived would be seen by every visitor. With the cookie, visitors never see each other's edits, and every instance sees the same data for a given visitor.
   - The cookie holds only changed records (`null` = a deleted category), JSON → deflate → base64url, capped at 3,800 characters. All 38 products and 9 categories edited at once fit (~3,250); past the cap a write returns `CHANGE_LIMIT` (`"limit"`), which the catalog actions turn into a toast asking to reset. A record edited back to its seed value is dropped from the cookie.
   - The cookie is browser input, so it's parsed with a Zod schema (and a 64 KB inflate cap); a tampered or outdated one is ignored. It isn't signed: it can only change what that same visitor sees.
   - Bump `SCHEMA` when a record changes shape: cookies from the old shape are then ignored.
   - `/catalogos`' list pages show `DemoNotice` (`app/(main)/catalogos/_demo/`): where the changes live, how many there are, and, once there are any, a "Restablecer datos" button (AlertDialog → `resetDemoAction`). No cookie banner: the cookie only stores what the visitor chose to save and tracks nothing, so it counts as strictly necessary; the notice is there for clarity.
   - `data/products.ts` and `data/categories.ts` call `getTables()` in every function and never touch the cookie directly; a real project deletes `store.ts` and `_demo/` and replaces the function bodies, keeping the signatures. `catalog()` (async, products joined with their category and calculated price) feeds the report generator, so a visitor's saved edit shows up in their reports. Each product-based report (product, category, trend, year comparison) awaits it once and passes the rows to `productTotals`/`dayTotals`; the channel and seasonality reports use `channels.json` only, so catalog edits don't reach them. Types the browser also needs (`lib/reports/types.ts`, `config.ts`, `params.ts`, `lib/pricing.ts`) stay in `lib/`; client files import `data/` types with `import type` only.
+<!-- plain:remove-end -->
 
+<!-- plain:remove-start -->
 ## Pricing
 
 A product's cost is fixed in the app (it comes from purchasing or inventory) and its price is *calculated* from a stored rule (`pricing` on the product): a method (`category`: the category's `targetMargin`; `margin` on price: cost ÷ (1 − rate); `markup` on cost: cost × (1 + rate)), a rate, and a rounding (`none`, `unit`, `nine` ends in 9, `ten` to the next 10). Rounding always goes **up**, so it never lowers the margin the rule asked for.
@@ -149,6 +170,7 @@ A product's cost is fixed in the app (it comes from purchasing or inventory) and
 - Changing a category's margin reprices every product priced "by category". That's the point of the rule, so a real project should recalculate on cost changes as well.
 - The dummy reports generate past sales from the *current* price, so editing a price changes past totals (only for the visitor who edited it: see the per-visitor store under Data layer). Real sales tables store the price of each sale.
 - The seed rules were fitted to the old fixed prices (all within 0.6 %), and each category's `targetMargin` is the median margin of its products.
+<!-- plain:remove-end -->
 
 ## Data screens (reports)
 
@@ -198,10 +220,16 @@ A product's cost is fixed in the app (it comes from purchasing or inventory) and
 - `lib/nav.ts` `mainNav` is the single source for the desktop and mobile menus. An item with `items` becomes a dropdown.
 - `isActive(pathname, href, { exact })`: top-level links and dropdown triggers use prefix matching, and links inside a dropdown use `exact: true` (otherwise `/docs` stays lit on every Docs page).
 - Desktop (`lg` and up): `components/main-nav.tsx` (NavigationMenu). Below `lg`: `components/mobile-nav.tsx` (Sheet with a Collapsible group per dropdown, chevron right → down). The switch is at `lg`, not `md`, like ui.shadcn.com: at 768px the full menu no longer fits beside the logo and theme toggle, and it grows as projects add items.
+<!-- plain:remove-start -->
 - "Catálogos" (`/catalogos/…`) is the menu for records users maintain: products and categories now, later customers, suppliers or channels. The name is the usual one in Latin American business software. Like `/reportes`, the section root itself has no page. The product report's "Código" column links to `/catalogos/productos/[codigo]`. Products can be created and edited but not deleted: one with sales history is deactivated instead (`status`, "Estado" in the form, like the `Estatus` column of a typical `PRODUCTO` table). Inactive products stay in the reports and in a category's product count (so it still can't be deleted), and are left out of the product list by default: `?estado=inactivos` / `?estado=todos` (plain links, `STATUS_FILTERS` in `lib/catalog.ts`). Anything that lets users *pick* a product (a future sales or purchase form) should offer active ones only. A new product's cost is typed once; after that it's read-only (in a real system purchasing updates it). New products have no dummy sales (`dailyUnits: 0`).
+<!-- plain:remove-end -->
+<!-- plain:remove-start -->
 - `/prueba-error` is a test route for `app/(main)/error.tsx` (a button crashes the page on purpose). It is intentionally left out of `mainNav`; `/bloques`' "Páginas de error" demo (`#paginas-de-error`, linked from the home page's "Errores y 404" card) links to it, to `/no-existe` and to `/catalogos/productos/NO-EXISTE`. That last link is demo (it reads the catalog): delete it with the demo, like the order form. `/docs`' "Páginas de error y no encontrada" subsection explains the files; keep it in step if they move.
+<!-- plain:remove-end -->
 - Auth routes (`/login`, `/registro`, `/recuperar` for the forgot-password email, `/restablecer` for setting a new password, `/verificar` for an emailed or two-factor code) are deliberately not in `mainNav` or the header: login isn't required by default. Each project adds its own entry point. Their forms are colocated client components. All five are validated in the browser (see Forms) and none submit anywhere yet: each `onSubmit` shows a placeholder toast and documents the auth-library call that replaces it (see the auth exception under Forms). Don't let them reveal which accounts exist: `/login` failures show one generic message ("Correo o contraseña incorrectos."), and `/recuperar`'s confirmation reads the same whether or not the account exists. `/restablecer` will need the reset token from the emailed link (`?token=…`), read in its `page.tsx`. `/verificar` submits by itself on the last digit; a wrong or expired code should get one generic message, and the auth library rate-limits attempts.
+<!-- plain:remove-start -->
 - **Home page** (`app/(main)/page.tsx` plus the private `app/(main)/_home/`): Plantilla's own landing page, which every project rewrites. A hero (larger type than `PageHeader`, the one page that skips it) with links to `/docs` and `/bloques`; "Así se ve una pantalla", a showcase of real base components with static content (KPIs, a CSS bar chart, a record card, a `FormRow` form, alerts); and "Qué incluye", eight cards linking to each live area (2 columns, 4 from `xl`, so they always fill whole rows: keep the count even, ideally a multiple of 4). The showcase is the home page's job; `/bloques` stays the complete gallery, so nothing lives *only* on `/`. Base code rules apply: nothing under `_home/` reads `data/` or imports demo components (it has its own `Change` and chart rather than the report ones). The showcase form isn't a `<form>` and submits nothing (its button explains, in a toast), so it's outside the server-validation rule. The demo's two feature cards (Reportes, Catálogos) are in a separate `DEMO_FEATURES` list. When the home page changes noticeably, retake the PWA screenshots.
+<!-- plain:remove-end -->
 - The header's logo + site name link is the only home link, so `mainNav` has no "Inicio" item.
 - `components/logo.tsx` must stay an inline SVG (not `<img>`) so it inherits `currentColor` and follows the theme. Next to visible text, pass `aria-hidden`.
 - `--success` (light/dark, in `app/globals.css`) is a project token shadcn doesn't ship, for success states (`text-success`). Use it instead of raw greens. The light value is close to the 3:1 minimum on white, so check contrast if it changes.
@@ -236,14 +264,21 @@ Plantilla is an **installable** PWA with no service worker: Chromium no longer r
   - manifest `background_color` `#09090b` = dark `--background` = the icon tile, so the launch splash is one surface behind the icon; manifest `theme_color` `#f7f7f7` = light `--header`.
   - `viewport.themeColor` in `app/layout.tsx`: `#f7f7f7` / `#131316` (light/dark `--header`). It follows the OS scheme, not the in-app toggle. `themeColor` in `metadata` is deprecated.
   - Icon tile `#09090b` = dark `--background`.
+<!-- plain:remove-start -->
 - `public/screenshots/` (1280×720 wide, 720×1280 narrow) are real captures of `/` for Chrome's richer install dialog. Retake them with agent-browser (`set viewport 1280 720 1` / `360 640 2`, hide `nextjs-portal`) when the home page changes noticeably.
+<!-- plain:remove-end -->
 - Stay neutral: no forced install prompt UI. If a project adds auth via `proxy.ts`, it must not block `/manifest.webmanifest`, the icons or the screenshots.
 - Verify in Chrome DevTools → Application → Manifest (no "failed to load", installability, maskable preview) and with a real install. Lighthouse no longer has a PWA category.
 - Verified: DevTools manifest, macOS Chrome install, iOS home-screen install. **Not verified:** a real Android install (maskable icon, launch splash, richer install dialog with screenshots), and Windows/Linux, where the square `any` icon is shown unmasked.
 
 ## Open items
 
+<!-- plain:remove-start -->
 Remove each item here once it's done. These are known gaps in what the template already does; `TODOS.md` (repo root) holds planned additions and ideas. `/docs/que-no-incluye` points to both, so keep its "pendiente" list in step with this section.
+<!-- plain:remove-end -->
+<!-- plain:add
+Remove each item here once it's done. These are known gaps inherited from the template.
+-->
 
 - **`loading.tsx`:** deliberately not added, even now that the reports fetch data. They stream through an explicit `<Suspense>` around the results instead, so the title and form render immediately and stay usable. Add `loading.tsx` per section only where a whole page should show a fallback, never at the app root (a root fallback starts streaming early, so `notFound()` would return 200 instead of 404).
 - **`global-error.tsx`:** skipped for now. If added, it renders without the root layout or styles, so it must set `<html lang="es">` and Spanish copy itself.
@@ -251,6 +286,7 @@ Remove each item here once it's done. These are known gaps in what the template 
 - **`notFound()` pages render empty HTML:** a missing record (`/catalogos/productos/<unknown>`) returns a real 404 with `noindex`, but even in production the HTML body is empty: the not-found UI arrives only in the RSC payload and appears once JavaScript runs. No-JS visitors see a blank page (crawlers don't index 404s anyway). It predates the `(main)/not-found.tsx` split and the per-record `[codigo]/not-found.tsx` files (rechecked on a production build after both: still empty) and logs no error. Unmatched URLs (`/no-existe`) do render on the server. Investigate whether it's how Next 16 handles `notFound()` thrown from these dynamic pages (they read data after `await connection()`), and whether a route-level change or a newer Next fixes it.
 - **Contact form delivery:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Each project adds its email provider (or storage) and spam protection (rate limit, honeypot or captcha) there.
 
+<!-- plain:remove-start -->
 ## Documentation pages
 
 `/docs` is the template's own documentation, in Spanish, for developers starting a project from it. It may be published with the site, so it holds nothing private or machine-specific (example values only, like the LAN address `192.168.1.20`).
@@ -258,6 +294,7 @@ Remove each item here once it's done. These are known gaps in what the template 
 - It's a translation of README and these notes, not a third source: when a change here or in README affects what a developer does (setup, base vs demo, starting a project, going live, updating), update the matching `/docs` page in the same change. `/docs` covers introduction (`/docs`), installation and project setup (`/docs/instalacion`, including working with coding agents: AGENTS.md, the skills, `agent-browser`), and theming (`/docs/temas`: each design choice and how to change it, with live swatches that read the CSS variables, so they follow the current mode and any project's own colors). When a token, font, the radius, the density rule, the chart palette or a PWA color mirror changes, update `/docs/temas` too. `/docs/que-no-incluye` lists what the template leaves out on purpose (robots.txt, sitemap, sharing metadata, noindex, llms.txt and AI crawlers, CSP/framing, auth, rate limiting, external services, legal pages, i18n, offline, install prompt, global loading/error, readiness check), each as "today / why / how to add it", plus what's merely pending. When the template adds one of those, or deliberately leaves out something new, update that page.
 - Pages use `DocsPage` and its parts from `app/(main)/docs/_components/docs.tsx` (private folder, docs only): `DocsSection` (h2 with an anchor; its `id` goes in the page's `toc`), `DocsSubsection`, `Code`, `CodeBlock`, `DocsList`, `DocsLink`. Previous/next links come from the "Docs" menu in `lib/nav.ts`, so a new page only needs its menu entry. Body text is `text-sm/7`: docs are reading pages, not data screens.
 - File names, commands and identifiers stay in English inside `Code` (`translate="no"`); the prose is Spanish (tú). A project built from the template replaces these pages with its own docs or deletes them.
+<!-- plain:remove-end -->
 
 ## Keeping it updated
 
@@ -275,7 +312,12 @@ When the user asks to update the app, follow the runbook, then report. It update
    - `npm run typecheck`, `npm run lint`, and the vulnerability count from the install.
    - Start `next dev`: `get_compilation_issues` must be empty. If it rewrote or added a managed block at the top of this file (`nextjs-agent-rules`, `nextjs-agent-upgrade`), keep that change; if it appended one at the end, move it up beside the other. If an upgrade reminder stops it, report the reminder and retry.
    - Production build, in a separate git worktree of `HEAD` with the new `package.json` and `package-lock.json` copied in, its own `npm ci` and `next build`. `/api/health` must still be `ƒ`.
+   <!-- plain:remove-start -->
    - `next start -p 3100` there, then in a browser: a report with a range (chart and table render), `/bloques`' order form (an empty submit shows both errors; a filled one shows the success toast; pick the delivery option by clicking its label text, since `agent-browser` refuses a click on the radio itself: the label's `::after` covers it to make the whole row clickable), its upload (a real image succeeds; a text file renamed `.jpg` gets "no es una imagen válida"), and `/verificar`. Console and server log clean. Make the test files in the scratchpad (copy `app/(main)/bloques/paisaje.jpg`; `echo text > falsa.jpg`).
+   <!-- plain:remove-end -->
+   <!-- plain:add
+   - `next start -p 3100` there, then in a browser: `/contacto` (an empty submit shows the field errors; a filled one shows the success toast), `/login` and `/verificar`. Console and server log clean.
+   -->
    - Stop the server, remove the worktree, and restore the dev server's state (stopped or running, as you found it).
 8. **Report.** Versions moved, majors held back, what changed in each skill, anything that failed and how it was worked around. The user commits. If asked to commit, use one commit per step (Next.js, minors, skills), each with its lockfile.
 

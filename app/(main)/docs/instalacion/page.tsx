@@ -283,6 +283,29 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
           ). Lo que hagas con la demostración depende del tipo de proyecto.
         </p>
 
+        <DocsSubsection id="proyecto-limpio" title="Un proyecto limpio">
+          <p>
+            Para empezar sin la demostración, la galería ni esta documentación,
+            corre el script en una copia nueva de la plantilla (no en la
+            plantilla misma, que lo rechaza):
+          </p>
+          <CodeBlock>
+            {`npx create-next-app@latest mi-proyecto --example https://github.com/drlorenesi/next-shadcn-starter/tree/v1.0.0
+cd mi-proyecto
+node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
+          </CodeBlock>
+          <p>
+            Conserva la estructura, las páginas de acceso,{" "}
+            <Code>/contacto</Code>, la ruta de salud, los archivos de la app
+            instalable, todos los componentes base y las skills, y borra lo
+            demás (también <Code>LICENSE</Code>, salvo que pases{" "}
+            <Code>--keep-license</Code>). Su página de inicio, su README y su{" "}
+            <Code>AGENTS.md</Code> apuntan al repositorio y a este sitio para
+            ver las pantallas de referencia. El script se borra a sí mismo al
+            terminar.
+          </p>
+        </DocsSubsection>
+
         <DocsSubsection id="sitio-web" title="Para un sitio web">
           <DocsList ordered>
             <li>
@@ -383,9 +406,9 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
         <DocsSubsection id="en-ambos-casos" title="En ambos casos">
           <DocsList>
             <li>
-              Cambia el nombre &ldquo;Plantilla&rdquo; (metadatos en{" "}
-              <Code>app/layout.tsx</Code>, <Code>app/manifest.ts</Code>, el
-              encabezado, el menú del teléfono y el pie de página), la marca (
+              Cambia el nombre &ldquo;Plantilla&rdquo; y la descripción en{" "}
+              <Code>lib/site.ts</Code> (metadatos, manifiesto, encabezado, menú
+              del teléfono, páginas de acceso y pie de página), la marca (
               <Code>public/mark.svg</Code>, y luego vuelve a generar los íconos)
               y los colores. <Code>AGENTS.md</Code> dice qué archivos repiten
               cada valor.
