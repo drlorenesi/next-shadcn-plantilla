@@ -1,0 +1,244 @@
+import type { Metadata } from "next"
+
+import { DescriptionItem, DescriptionList } from "@/components/description-list"
+import { ExternalLink } from "@/components/external-link"
+
+import {
+  Code,
+  CodeBlock,
+  DocsLink,
+  DocsList,
+  DocsPage,
+  DocsSection,
+  DocsSubsection,
+  type TocItem,
+} from "../_components/docs"
+
+export const metadata: Metadata = {
+  title: "Mantener la plantilla",
+  description:
+    "Cómo se numeran y publican las versiones de Plantilla, qué revisa GitHub en cada cambio y cómo se crea un proyecto limpio a partir de ella.",
+}
+
+const REPO = "https://github.com/drlorenesi/next-shadcn-plantilla"
+
+const toc: TocItem[] = [
+  { id: "para-quien", label: "Para quién es" },
+  { id: "versiones", label: "Versiones" },
+  { id: "publicar", label: "Publicar una versión" },
+  { id: "github", label: "Lo que revisa GitHub" },
+  { id: "proyecto-limpio", label: "El proyecto limpio" },
+  { id: "si-algo-falla", label: "Si algo falla" },
+]
+
+export default function Page() {
+  return (
+    <DocsPage
+      href="/docs/mantenimiento"
+      title="Mantener la plantilla"
+      description="Cómo se numeran y publican sus versiones, y qué se revisa antes de que un proyecto nuevo las use."
+      toc={toc}
+    >
+      <DocsSection id="para-quien" title="Para quién es">
+        <p>
+          Esta página es para quien mantiene Plantilla, no para quien construye
+          un proyecto con ella. Un proyecto nuevo es una copia: los cambios que
+          hagas aquí después no le llegan solos. Por eso cada versión publicada
+          tiene un número, y cada proyecto sabe de cuál salió.
+        </p>
+      </DocsSection>
+
+      <DocsSection id="versiones" title="Versiones">
+        <p>
+          Cada versión es una etiqueta de git (<Code>v1.0.3</Code>) que coincide
+          con el campo <Code>version</Code> de <Code>package.json</Code>. El
+          número sigue{" "}
+          <ExternalLink href="https://semver.org/lang/es/">
+            versionado semántico
+          </ExternalLink>
+          :
+        </p>
+        <DescriptionList className="text-sm/6">
+          <DescriptionItem label="Parche (1.0.3 → 1.0.4)">
+            Correcciones: algo que no funcionaba bien y ahora sí.
+          </DescriptionItem>
+          <DescriptionItem label="Menor (1.0.4 → 1.1.0)">
+            Algo nuevo que no cambia lo que ya existe: un componente base, una
+            función, una página de ejemplo.
+          </DescriptionItem>
+          <DescriptionItem label="Mayor (1.1.0 → 2.0.0)">
+            Cambia lo que recibe un proyecto nuevo: archivos que se mueven o
+            desaparecen, convenciones distintas, actualizaciones mayores (por
+            ejemplo, de Next.js).
+          </DescriptionItem>
+        </DescriptionList>
+        <p>
+          El número aparece en el <Code>README.md</Code> y el{" "}
+          <Code>AGENTS.md</Code> de cada proyecto limpio (&ldquo;scaffolded from
+          … version 1.0.3&rdquo;), así que siempre se puede comparar un proyecto
+          con la versión de la que salió. La documentación nunca fija una
+          versión: dice <Code>&lt;versión&gt;</Code> y enlaza a la{" "}
+          <ExternalLink href={`${REPO}/releases/latest`}>
+            última publicada
+          </ExternalLink>
+          , así que no hay que editarla en cada versión.
+        </p>
+      </DocsSection>
+
+      <DocsSection id="publicar" title="Publicar una versión">
+        <p>
+          Con todos los cambios confirmados en <Code>main</Code> (git status
+          vacío), son dos comandos:
+        </p>
+        <CodeBlock>{`npm version patch        # o minor, o major
+git push --follow-tags`}</CodeBlock>
+        <p>
+          <Code>npm version</Code> hace, en orden:
+        </p>
+        <DocsList ordered>
+          <li>
+            Revisa que no haya cambios sin confirmar. Si los hay, se detiene.
+          </li>
+          <li>
+            Corre <Code>preversion</Code>:{" "}
+            <Code>node scripts/make-plain.mjs --check</Code> (ver{" "}
+            <DocsLink href="#proyecto-limpio">El proyecto limpio</DocsLink>). Si
+            falla, se detiene sin cambiar nada.
+          </li>
+          <li>
+            Sube el número en <Code>package.json</Code> y{" "}
+            <Code>package-lock.json</Code>.
+          </li>
+          <li>
+            Crea un commit (&ldquo;1.0.4&rdquo;) y la etiqueta{" "}
+            <Code>v1.0.4</Code>.
+          </li>
+        </DocsList>
+        <p>
+          <Code>git push --follow-tags</Code> sube el commit y la etiqueta
+          juntos. La etiqueta es la que pone en marcha la publicación en GitHub.
+        </p>
+      </DocsSection>
+
+      <DocsSection id="github" title="Lo que revisa GitHub">
+        <p>
+          Dos flujos de GitHub Actions, en <Code>.github/workflows/</Code>,
+          revisan la plantilla. Se ven en la pestaña{" "}
+          <ExternalLink href={`${REPO}/actions`}>Actions</ExternalLink> del
+          repositorio.
+        </p>
+
+        <DocsSubsection title="En cada cambio: ci.yml">
+          <p>
+            Corre con cada <Code>push</Code> a <Code>main</Code> y en cada pull
+            request: revisa los tipos y el código de la plantilla (
+            <Code>npm run typecheck</Code>, <Code>npm run lint</Code>) y
+            comprueba que un proyecto limpio sigue compilando. Así un problema
+            aparece al subir el cambio, no al publicar la versión.
+          </p>
+        </DocsSubsection>
+
+        <DocsSubsection title="Al publicar: release.yml">
+          <p>Corre cuando llega una etiqueta que empieza con v:</p>
+          <DocsList ordered>
+            <li>
+              Revisa que la etiqueta coincida con la versión de{" "}
+              <Code>package.json</Code>.
+            </li>
+            <li>Repite las revisiones de ci.yml.</li>
+            <li>
+              Solo si todo pasa, crea la versión en{" "}
+              <ExternalLink href={`${REPO}/releases`}>Releases</ExternalLink>,
+              con notas generadas a partir de los commits.
+            </li>
+          </DocsList>
+          <p>
+            Los proyectos nuevos salen de la <strong>última versión</strong> de
+            Releases, no de la última etiqueta. Una etiqueta que no pasa las
+            revisiones no se publica, así que nunca llega a un proyecto.
+          </p>
+        </DocsSubsection>
+      </DocsSection>
+
+      <DocsSection id="proyecto-limpio" title="El proyecto limpio">
+        <p>
+          <Code>scripts/make-plain.mjs</Code> convierte una copia nueva de la
+          plantilla en un proyecto limpio (lee{" "}
+          <DocsLink href="/docs/instalacion#proyecto-limpio">
+            Un proyecto limpio
+          </DocsLink>
+          ): conserva la base y borra la demostración, la galería, esta
+          documentación y las capturas de instalación.
+        </p>
+        <p>
+          Para no mantener dos copias de cada archivo, lo que solo existe en la
+          plantilla está marcado dentro de los archivos reales:
+        </p>
+        <DescriptionList className="text-sm/6">
+          <DescriptionItem label="En código">
+            Entre <Code>{"// plain:remove-start"}</Code> y{" "}
+            <Code>{"// plain:remove-end"}</Code>: el script borra esas líneas
+            (por ejemplo, los menús Docs, Reportes y Catálogos en{" "}
+            <Code>lib/nav.ts</Code>).
+          </DescriptionItem>
+          <DescriptionItem label="En Markdown">
+            Lo mismo con <Code>{"<!-- plain:remove-start -->"}</Code> y{" "}
+            <Code>{"<!-- plain:remove-end -->"}</Code>. Y un comentario{" "}
+            <Code>{"<!-- plain:add … -->"}</Code> guarda el texto que el
+            proyecto limpio usa en su lugar: en la plantilla no se ve.
+          </DescriptionItem>
+          <DescriptionItem label="Archivos completos">
+            Los que cambian del todo (la página de inicio) están en{" "}
+            <Code>scaffold/plain/</Code> y reemplazan al original.
+          </DescriptionItem>
+        </DescriptionList>
+        <p>Al cambiar la plantilla:</p>
+        <DocsList>
+          <li>
+            Si agregas algo que solo es de la plantilla (demostración, galería,
+            documentación), márcalo o agrégalo a la lista de borrado del script.
+          </li>
+          <li>
+            El código base no puede importar nada que el script borre: el
+            proyecto limpio dejaría de compilar.
+          </li>
+          <li>
+            Para probarlo sin publicar:{" "}
+            <Code>node scripts/make-plain.mjs --check</Code>. Copia el
+            repositorio a una carpeta temporal, instala, genera los tipos de las
+            rutas, lo convierte en proyecto limpio y revisa tipos, código y
+            compilación. Con <Code>--keep</Code> conserva la copia para que la
+            abras.
+          </li>
+        </DocsList>
+      </DocsSection>
+
+      <DocsSection id="si-algo-falla" title="Si algo falla">
+        <DescriptionList className="text-sm/6">
+          <DescriptionItem label="ci.yml en rojo">
+            El último cambio en <Code>main</Code> rompió algo. Corrígelo antes
+            de publicar; el error está en la ejecución, en la pestaña Actions.
+          </DescriptionItem>
+          <DescriptionItem label="Falla npm version">
+            No cambió nada: ni el número, ni el commit, ni la etiqueta. Corrige
+            lo que muestra la revisión y vuelve a correrlo.
+          </DescriptionItem>
+          <DescriptionItem label="Falla release.yml">
+            La etiqueta existe pero no hay versión publicada, así que ningún
+            proyecto la usa. Corrige, confirma y publica el siguiente parche (
+            <Code>npm version patch</Code>). No borres ni muevas la etiqueta: el
+            historial queda claro y nadie descarga algo que cambió de contenido.
+          </DescriptionItem>
+          <DescriptionItem label="Revisar a mano">
+            Para repetir en tu computadora lo que hace GitHub, clona el
+            repositorio en una carpeta nueva y corre <Code>npm ci</Code>,{" "}
+            <Code>npm run typecheck</Code>, <Code>npm run lint</Code> y{" "}
+            <Code>node scripts/make-plain.mjs --check</Code>. Una copia nueva no
+            tiene los archivos que genera <Code>next dev</Code>, igual que
+            GitHub.
+          </DescriptionItem>
+        </DescriptionList>
+      </DocsSection>
+    </DocsPage>
+  )
+}

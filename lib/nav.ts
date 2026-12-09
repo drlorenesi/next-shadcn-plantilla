@@ -30,6 +30,11 @@ export const mainNav: NavItem[] = [
         href: "/docs/que-no-incluye",
         description: "Lo que se deja fuera a propósito, y por qué.",
       },
+      {
+        title: "Mantener la plantilla",
+        href: "/docs/mantenimiento",
+        description: "Versiones, publicación y el proyecto limpio.",
+      },
     ],
   },
   {

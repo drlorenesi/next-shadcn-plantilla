@@ -16,7 +16,7 @@ The template's showcase is live at [{{showcaseUrl}}]({{showcaseUrl}}): every bas
 
 ## Getting started
 
-You need Node.js 20.9 or later (Next.js 16's minimum).
+You need Node.js 24 or later (`engines` in `package.json`; `.nvmrc` pins it for nvm, fnm and CI). npm refuses to install on older versions (`engine-strict` in `.npmrc`).
 
 ```bash
 npm install

@@ -45,8 +45,12 @@ export default function Page() {
       <DocsSection id="requisitos" title="Requisitos">
         <DocsList>
           <li>
-            <ExternalLink href="https://nodejs.org/">Node.js</ExternalLink> 20.9
-            o posterior, el mínimo de Next.js 16.
+            <ExternalLink href="https://nodejs.org/">Node.js</ExternalLink> 24
+            o posterior. Lo fija <Code>engines</Code> en{" "}
+            <Code>package.json</Code>, y npm se niega a instalar con una
+            versión anterior (<Code>engine-strict</Code> en{" "}
+            <Code>.npmrc</Code>). Si usas nvm o fnm, <Code>.nvmrc</Code>{" "}
+            selecciona la versión correcta.
           </li>
           <li>
             npm, que viene con Node.js. El proyecto guarda las versiones exactas
