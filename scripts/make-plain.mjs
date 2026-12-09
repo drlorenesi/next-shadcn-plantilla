@@ -48,6 +48,11 @@ const DELETE = [
   // This tool.
   "scaffold",
   "scripts/make-plain.mjs",
+  // Generated: create-next-app writes route types for every template page
+  // into .next/types/, which would fail `npm run typecheck` once those pages
+  // are gone. `next dev`, `next build` and `next typegen` regenerate them.
+  ".next",
+  "tsconfig.tsbuildinfo",
 ]
 
 // Routes that no longer exist in a plain project. A link to one is an error.
@@ -360,12 +365,15 @@ function check(root, { keep }) {
   console.log(`Copied ${files.length} files to ${target}`)
 
   try {
+    // Same order as a real project: create-next-app installs and generates
+    // the template's route types before the script runs.
+    run("npm", ["ci", "--no-audit", "--no-fund"], target)
+    run("npx", ["next", "typegen"], target)
     run(
       process.execPath,
       ["scripts/make-plain.mjs", "--name", "Prueba Plain"],
       target
     )
-    run("npm", ["ci", "--no-audit", "--no-fund"], target)
     run("npm", ["run", "typecheck"], target)
     run("npm", ["run", "lint"], target)
     run("npx", ["next", "build"], target)

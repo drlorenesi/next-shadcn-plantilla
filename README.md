@@ -65,7 +65,7 @@ The template holds two kinds of code:
 To start without the demo, the gallery or the docs, run this in a fresh copy of the template (not in the template itself, which it refuses):
 
 ```bash
-npx create-next-app@latest my-project --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/v1.0.0
+npx create-next-app@latest my-project --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/v1.0.1
 cd my-project
 node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."
 ```
