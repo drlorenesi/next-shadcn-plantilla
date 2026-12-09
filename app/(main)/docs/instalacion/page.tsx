@@ -314,6 +314,13 @@ node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
             ver las pantallas de referencia. El script se borra a sí mismo al
             terminar.
           </p>
+          <p>
+            En GitHub, el botón <strong>Use this template</strong> también crea
+            una copia, pero de <Code>main</Code> tal como está en ese momento
+            (con cambios que quizá aún no se publicaron) y con la demostración
+            incluida. Sirve para probar la plantilla completa; para un proyecto
+            real, parte de una versión publicada, como arriba.
+          </p>
         </DocsSubsection>
 
         <DocsSubsection id="sitio-web" title="Para un sitio web">
