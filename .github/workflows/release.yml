@@ -1,0 +1,51 @@
+# Publishes a GitHub Release when a version tag is pushed, after checking that
+# the template and a plain project built from it both pass:
+#   git tag -a v1.0.2 -m "…" && git push origin v1.0.2
+# The tag must match package.json's version (the plain project's README and
+# AGENTS.md cite it). A tag that fails gets no Release, and the
+# /new-plantilla-project skill scaffolds from the latest Release, so a broken
+# tag is never used: fix it with the next patch version.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # gh release create
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check the tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match package.json version $version"
+            exit 1
+          fi
+
+      - name: Typecheck and lint the template
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+
+      # Copies the repo to a temporary folder, makes it plain the way a new
+      # project would (install, route types, make-plain), then type-checks,
+      # lints and builds it.
+      - name: Check a plain project builds
+        run: node scripts/make-plain.mjs --check
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
