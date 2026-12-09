@@ -13,7 +13,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "next typegen && tsc --noEmit",
-    "preversion": "node scripts/make-plain.mjs --check"
+    "preversion": "node scripts/make-plain.mjs --check",
+    "postversion": "git push --follow-tags"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

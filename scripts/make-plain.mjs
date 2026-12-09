@@ -45,9 +45,11 @@ const DELETE = [
   "app/(main)/_home",
   "public/screenshots",
   "TODOS.md",
-  // This tool.
+  // This tool, and the template's release workflow (it runs this tool; the
+  // overlay replaces ci.yml with a plain one).
   "scaffold",
   "scripts/make-plain.mjs",
+  ".github/workflows/release.yml",
   // Generated: create-next-app writes route types for every template page
   // into .next/types/, which would fail `npm run typecheck` once those pages
   // are gone. `next dev`, `next build` and `next typegen` regenerate them.
@@ -280,8 +282,10 @@ function makePlain(root, args) {
       : pkg.name
   pkg.name = packageName
   pkg.version = "0.1.0"
-  // The template's release check: it calls this script, which is gone.
+  // The template's release scripts: the check calls this script, which is
+  // gone, and each project picks its own release flow.
   delete pkg.scripts?.preversion
+  delete pkg.scripts?.postversion
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n")
   const lockPath = path.join(root, "package-lock.json")
   if (fs.existsSync(lockPath)) {
@@ -301,6 +305,13 @@ function makePlain(root, args) {
     `(href[=:]\\s*\\{?["\`'](?:${DELETED_ROUTES.join("|")})(?:[/"\`'?#]))`
   )
   for (const rel of walk(root, root)) {
+    if (rel.startsWith(".github") && /\.ya?ml$/.test(rel)) {
+      const text = fs.readFileSync(path.join(root, rel), "utf8")
+      if (text.includes("make-plain")) {
+        problems.push(`${rel}: runs scripts/make-plain.mjs, which is gone`)
+      }
+      continue
+    }
     if (!MARKED_EXTENSIONS.has(path.extname(rel))) continue
     const text = fs.readFileSync(path.join(root, rel), "utf8")
     if (/\{\{(name|templateVersion|templateRepo|showcaseUrl)\}\}/.test(text)) {

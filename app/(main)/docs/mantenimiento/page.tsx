@@ -88,10 +88,9 @@ export default function Page() {
       <DocsSection id="publicar" title="Publicar una versión">
         <p>
           Con todos los cambios confirmados en <Code>main</Code> (git status
-          vacío), son dos comandos:
+          vacío), es un solo comando:
         </p>
-        <CodeBlock>{`npm version patch        # o minor, o major
-git push --follow-tags`}</CodeBlock>
+        <CodeBlock>{`npm version patch        # o minor, o major`}</CodeBlock>
         <p>
           <Code>npm version</Code> hace, en orden:
         </p>
@@ -110,20 +109,32 @@ git push --follow-tags`}</CodeBlock>
             <Code>package-lock.json</Code>.
           </li>
           <li>
-            Crea un commit (&ldquo;1.0.4&rdquo;) y la etiqueta{" "}
-            <Code>v1.0.4</Code>.
+            Crea un commit (&ldquo;chore: release v1.0.4&rdquo;, el mensaje lo
+            fija <Code>.npmrc</Code>) y la etiqueta <Code>v1.0.4</Code>.
+          </li>
+          <li>
+            Corre <Code>postversion</Code>: <Code>git push --follow-tags</Code>,
+            que sube el commit y la etiqueta juntos. La etiqueta es la que pone
+            en marcha la publicación en GitHub.
           </li>
         </DocsList>
         <p>
-          <Code>git push --follow-tags</Code> sube el commit y la etiqueta
-          juntos. La etiqueta es la que pone en marcha la publicación en GitHub.
+          Las notas de cada versión salen de los mensajes de los commits, así
+          que conviene escribirlos con el formato de{" "}
+          <ExternalLink href="https://www.conventionalcommits.org/es/">
+            Conventional Commits
+          </ExternalLink>
+          : <Code>feat: …</Code> para algo nuevo, <Code>fix: …</Code> para una
+          corrección, <Code>docs: …</Code> para documentación y{" "}
+          <Code>chore: …</Code> para lo demás.
         </p>
       </DocsSection>
 
       <DocsSection id="github" title="Lo que revisa GitHub">
         <p>
           Dos flujos de GitHub Actions, en <Code>.github/workflows/</Code>,
-          revisan la plantilla. Se ven en la pestaña{" "}
+          revisan la plantilla, cada uno con un límite de 15 minutos. Se ven en
+          la pestaña{" "}
           <ExternalLink href={`${REPO}/actions`}>Actions</ExternalLink> del
           repositorio.
         </p>
@@ -148,14 +159,29 @@ git push --follow-tags`}</CodeBlock>
             <li>Repite las revisiones de ci.yml.</li>
             <li>
               Solo si todo pasa, crea la versión en{" "}
-              <ExternalLink href={`${REPO}/releases`}>Releases</ExternalLink>,
-              con notas generadas a partir de los commits.
+              <ExternalLink href={`${REPO}/releases`}>Releases</ExternalLink>.
+              Sus notas listan los commits desde la versión anterior, agrupados
+              por tipo (Features, Fixes, Documentation, Other changes), sin los
+              commits de versión. Después vienen las notas de GitHub: los pull
+              requests incluidos, si hay, y el enlace al historial completo.
             </li>
           </DocsList>
           <p>
             Los proyectos nuevos salen de la <strong>última versión</strong> de
             Releases, no de la última etiqueta. Una etiqueta que no pasa las
             revisiones no se publica, así que nunca llega a un proyecto.
+          </p>
+        </DocsSubsection>
+
+        <DocsSubsection title="Cada semana: dependabot.yml">
+          <p>
+            Dependabot revisa las acciones que usan los flujos (
+            <Code>actions/checkout</Code>, <Code>actions/setup-node</Code>) y
+            abre un solo pull request cuando hay versiones nuevas; ci.yml lo
+            revisa como cualquier otro. Los paquetes de npm quedan fuera a
+            propósito: se actualizan con el procedimiento de{" "}
+            <Code>AGENTS.md</Code> (&ldquo;Keeping it updated&rdquo;), que hace
+            revisiones que Dependabot no hace.
           </p>
         </DocsSubsection>
       </DocsSection>
@@ -188,10 +214,18 @@ git push --follow-tags`}</CodeBlock>
             proyecto limpio usa en su lugar: en la plantilla no se ve.
           </DescriptionItem>
           <DescriptionItem label="Archivos completos">
-            Los que cambian del todo (la página de inicio) están en{" "}
+            Los que cambian del todo (la página de inicio y{" "}
+            <Code>.github/workflows/ci.yml</Code>) están en{" "}
             <Code>scaffold/plain/</Code> y reemplazan al original.
           </DescriptionItem>
         </DescriptionList>
+        <p>
+          El proyecto limpio recibe su propio <Code>ci.yml</Code> (tipos, código
+          y compilación en cada cambio) y <Code>dependabot.yml</Code>, pero no
+          el flujo de publicación ni los scripts <Code>preversion</Code> y{" "}
+          <Code>postversion</Code>: cada proyecto decide cómo publica sus
+          versiones.
+        </p>
         <p>Al cambiar la plantilla:</p>
         <DocsList>
           <li>

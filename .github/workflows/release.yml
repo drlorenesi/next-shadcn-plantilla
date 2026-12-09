@@ -1,6 +1,6 @@
 # Publishes a GitHub Release when a version tag is pushed, after checking that
 # the template and a plain project built from it both pass:
-#   npm version patch && git push --follow-tags
+#   npm version patch   (its postversion script pushes the commit and tag)
 # The tag must match package.json's version (the plain project's README and
 # AGENTS.md cite it). A tag that fails gets no Release, and the
 # /new-plantilla-project skill scaffolds from the latest Release, so a broken
@@ -17,8 +17,11 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the release notes need the previous tag and history
 
       - uses: actions/setup-node@v7
         with:
@@ -45,7 +48,32 @@ jobs:
       - name: Check a plain project builds
         run: node scripts/make-plain.mjs --check
 
+      # The commits since the previous tag, grouped by their Conventional
+      # Commits type (feat, fix, docs, the rest). Version commits are left out.
+      - name: Write the release notes
+        run: |
+          prev="$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)"
+          range="${prev:+$prev..}$GITHUB_REF_NAME"
+          git log "$range" --no-merges --format='%s (%h)' \
+            | grep -vE '^(chore: release v)?v?[0-9]+\.[0-9]+\.[0-9]+ \(' > "$RUNNER_TEMP/commits.txt" || true
+          types='(\([^)]*\))?!?: '
+          section() { # heading, types
+            lines="$(grep -E "^($2)$types" "$RUNNER_TEMP/commits.txt" | sed -E "s/^[a-z]+$types/- /" || true)"
+            if [ -n "$lines" ]; then printf '### %s\n\n%s\n\n' "$1" "$lines"; fi
+          }
+          {
+            section "Features" "feat"
+            section "Fixes" "fix"
+            section "Documentation" "docs"
+            others="$(grep -vE "^(feat|fix|docs)$types" "$RUNNER_TEMP/commits.txt" | sed -E "s/^[a-z]+$types//; s/^/- /" || true)"
+            if [ -n "$others" ]; then printf '### Other changes\n\n%s\n\n' "$others"; fi
+          } > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then echo "No changes since $prev." > "$RUNNER_TEMP/notes.md"; fi
+          cat "$RUNNER_TEMP/notes.md"
+
+      # --generate-notes appends GitHub's own notes (merged pull requests, if
+      # any, and the "Full Changelog" link) after ours.
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --verify-tag
