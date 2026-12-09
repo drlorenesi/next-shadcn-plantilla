@@ -27,6 +27,7 @@ const toc: TocItem[] = [
   { id: "versiones", label: "Versiones" },
   { id: "publicar", label: "Publicar una versión" },
   { id: "github", label: "Lo que revisa GitHub" },
+  { id: "reglas", label: "Reglas del repositorio" },
   { id: "proyecto-limpio", label: "El proyecto limpio" },
   { id: "si-algo-falla", label: "Si algo falla" },
 ]
@@ -186,6 +187,55 @@ export default function Page() {
         </DocsSubsection>
       </DocsSection>
 
+      <DocsSection id="reglas" title="Reglas del repositorio">
+        <p>
+          Dos conjuntos de reglas (<em>rulesets</em>) protegen el historial. Son
+          ajustes de GitHub, no archivos: se ven y se cambian en{" "}
+          <ExternalLink href={`${REPO}/settings/rules`}>
+            Settings → Rules → Rulesets
+          </ExternalLink>
+          , y un proyecto creado desde la plantilla no los hereda.
+        </p>
+        <DescriptionList className="text-sm/6">
+          <DescriptionItem label="main">
+            Rama por defecto. <strong>Restrict deletions</strong> y{" "}
+            <strong>Block force pushes</strong>: nadie puede borrar{" "}
+            <Code>main</Code> ni reescribir su historial, así que el código
+            detrás de cada versión no cambia. Sin lista de excepciones.
+          </DescriptionItem>
+          <DescriptionItem label="version tags">
+            Etiquetas <Code>v*</Code>. <strong>Restrict updates</strong>,{" "}
+            <strong>Restrict deletions</strong> y{" "}
+            <strong>Block force pushes</strong>: una etiqueta no se puede mover
+            ni borrar, así que cada versión siempre es el mismo código. Sin
+            lista de excepciones.
+          </DescriptionItem>
+        </DescriptionList>
+        <p>Lo que se dejó fuera a propósito:</p>
+        <DocsList>
+          <li>
+            <strong>Require status checks to pass</strong> en <Code>main</Code>:
+            GitHub corre ci.yml <em>después</em> de un <Code>push</Code>, así
+            que un <Code>push</Code> directo nunca tiene revisiones aprobadas y
+            se rechaza. Activarla obliga a trabajar con pull requests y también
+            bloquea el commit que sube <Code>npm version</Code>. Conviene
+            activarla (junto con <strong>Require a pull request</strong> y el
+            trabajo <Code>check</Code>) si el repositorio pasa a usar pull
+            requests.
+          </li>
+          <li>
+            <strong>Restrict creations</strong> en las etiquetas: bloquearía la
+            etiqueta que sube <Code>npm version</Code>.
+          </li>
+        </DocsList>
+        <p>
+          Si alguna vez hace falta una excepción, cambia el estado del conjunto
+          a <em>Disabled</em>, haz el cambio y vuelve a ponerlo en{" "}
+          <em>Active</em>. No subas etiquetas de prueba que empiecen con v:
+          quedan para siempre y ponen en marcha release.yml.
+        </p>
+      </DocsSection>
+
       <DocsSection id="proyecto-limpio" title="El proyecto limpio">
         <p>
           <Code>scripts/make-plain.mjs</Code> convierte una copia nueva de la
@@ -260,8 +310,10 @@ export default function Page() {
           <DescriptionItem label="Falla release.yml">
             La etiqueta existe pero no hay versión publicada, así que ningún
             proyecto la usa. Corrige, confirma y publica el siguiente parche (
-            <Code>npm version patch</Code>). No borres ni muevas la etiqueta: el
-            historial queda claro y nadie descarga algo que cambió de contenido.
+            <Code>npm version patch</Code>). La etiqueta fallida se queda: las{" "}
+            <DocsLink href="#reglas">reglas del repositorio</DocsLink> no dejan
+            borrarla ni moverla, así el historial queda claro y nadie descarga
+            algo que cambió de contenido.
           </DescriptionItem>
           <DescriptionItem label="Revisar a mano">
             Para repetir en tu computadora lo que hace GitHub, clona el
