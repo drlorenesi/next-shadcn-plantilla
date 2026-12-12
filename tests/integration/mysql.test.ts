@@ -32,8 +32,13 @@ runSuite({
     "DROP TABLE IF EXISTS plantilla_it_child",
     "DROP TABLE IF EXISTS plantilla_it_parent",
   ],
-  // SLEEP() alone returns 1 instead of failing when MAX_EXECUTION_TIME stops
-  // it; as part of a larger query, the query fails with error 3024.
+  // Real work, not SLEEP(): when MAX_EXECUTION_TIME stops a SLEEP(), MySQL
+  // makes it return 1 and the query ends without an error (seen in CI). A
+  // three-way cross join of the server's own column list runs for minutes,
+  // and the limit interrupts it with error 3024.
+  runaway:
+    "SELECT COUNT(*) AS n FROM information_schema.COLUMNS AS a CROSS JOIN information_schema.COLUMNS AS b CROSS JOIN information_schema.COLUMNS AS c",
+  // For pauses that finish on their own (pool and shutdown tests).
   sleep: (s) =>
     `SELECT 1 AS ok FROM (SELECT 1 AS one) AS t WHERE SLEEP(${s}) = 0`,
   bigint: "SELECT CAST(9223372036854775807 AS SIGNED) AS v",

@@ -43,6 +43,7 @@ const dialect: Dialect = {
     "DROP TABLE IF EXISTS plantilla_it_child",
     "DROP TABLE IF EXISTS plantilla_it_parent",
   ],
+  runaway: "WAITFOR DELAY '00:00:10'; SELECT 1 AS ok",
   sleep: (s) => {
     const ms = Math.round(s * 1000)
     const hh = (n: number, w = 2) => String(n).padStart(w, "0")

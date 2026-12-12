@@ -27,6 +27,7 @@ runSuite({
     "DROP TABLE IF EXISTS plantilla_it_child",
     "DROP TABLE IF EXISTS plantilla_it_parent",
   ],
+  runaway: "SELECT 1 AS ok FROM pg_sleep(10)",
   sleep: (s) => `SELECT 1 AS ok FROM pg_sleep(${s})`,
   bigint: "SELECT 9223372036854775807::bigint AS v",
   dates: "SELECT DATE '2026-11-01' AS d, TIMESTAMP '2026-11-01 08:30:00' AS t",

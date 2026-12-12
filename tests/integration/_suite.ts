@@ -42,6 +42,8 @@ export type Dialect = {
   dropTables: string[]
   /** A statement that takes `seconds` and returns one row. */
   sleep(seconds: number): string
+  /** A SELECT that runs far past the run's time limit (TIMEOUT_MS). */
+  runaway: string
   /** SELECT 9223372036854775807 as BIGINT AS v. */
   bigint: string
   /** SELECT a DATE 2026-11-01 AS d and a naive TIMESTAMP 2026-11-01 08:30 AS t. */
@@ -81,13 +83,16 @@ async function appName(
   return `${DB_APP_NAME}-${nodeEnv ?? "unknown"}`
 }
 
-async function errorOf(promise: Promise<unknown>): Promise<unknown> {
+async function errorOf(
+  promise: Promise<unknown>,
+  label = "the statement"
+): Promise<unknown> {
   try {
     await promise
   } catch (err) {
     return err
   }
-  throw new Error("expected the statement to fail")
+  throw new Error(`expected ${label} to fail`)
 }
 
 const TIMEOUT_MS = 2_000
@@ -301,7 +306,10 @@ export function runSuite(d: Dialect) {
     describe("time limits", () => {
       it("stops a query past the limit as 'timeout', then serves the next one", async () => {
         const started = Date.now()
-        const err = await errorOf(db.query(d.sleep(TIMEOUT_MS / 1000 + 3)))
+        const err = await errorOf(
+          db.query(d.runaway),
+          `${d.name}'s runaway query`
+        )
         expect(db.dbErrorKind(err), String(err)).toBe("timeout")
         expect(Date.now() - started).toBeLessThan(TIMEOUT_MS + 2_500)
         await db.ping()
