@@ -149,6 +149,11 @@ function createPool(): Pool {
   // The runtime object is the callback PoolConnection — use its `.promise()`
   // upgrade to access promise-style query().
   p.on("connection", (conn) => {
+    // mysql2 only attaches a one-time "error" listener to pooled connections,
+    // so a second error on one (or an error after it's checked out) would be
+    // an uncaught exception. The error also reaches the command in flight,
+    // and mysql2 removes the dead connection from the pool itself.
+    conn.on("error", () => {})
     ;(conn as unknown as { promise(): PoolConnection })
       .promise()
       .query(`SET SESSION MAX_EXECUTION_TIME = ${timeoutMs}`)

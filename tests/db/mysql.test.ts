@@ -6,12 +6,13 @@ import { DB_APP_NAME } from "@/lib/db/db-types"
 const mocks = vi.hoisted(() => ({
   createPool: vi.fn(),
   getConnection: vi.fn(),
+  on: vi.fn(),
 }))
 
 vi.mock("mysql2/promise", () => {
   const createPool = (opts: unknown) => {
     mocks.createPool(opts)
-    return { on: vi.fn(), end: vi.fn(), getConnection: mocks.getConnection }
+    return { on: mocks.on, end: vi.fn(), getConnection: mocks.getConnection }
   }
   return { default: { createPool, escapeId: (s: string) => `\`${s}\`` } }
 })
@@ -53,6 +54,7 @@ const lastOptions = () => mocks.createPool.mock.lastCall?.[0]
 
 beforeEach(() => {
   mocks.createPool.mockClear()
+  mocks.on.mockClear()
   mocks.getConnection.mockReset()
   globalThis.__dbPool = undefined
   captureSignalHandlers()
@@ -122,6 +124,23 @@ describe("pool options", () => {
     globalThis.__dbPool = undefined
     ;(await load(VALID, "production")).getPool()
     expect(lastOptions().connectionLimit).toBe(10)
+  })
+})
+
+describe("server-cut connections", () => {
+  it("keeps an error listener on every connection, so a cut one can't crash the process", async () => {
+    ;(await load()).getPool()
+    const onConnection = mocks.on.mock.calls.find(
+      (c) => c[0] === "connection"
+    )?.[1]
+    expect(onConnection).toBeTypeOf("function")
+
+    const conn = {
+      on: vi.fn(),
+      promise: () => ({ query: vi.fn().mockResolvedValue(undefined) }),
+    }
+    onConnection(conn)
+    expect(conn.on).toHaveBeenCalledWith("error", expect.any(Function))
   })
 })
 

@@ -186,6 +186,14 @@ function createPool(): Pool {
     `SET statement_timeout = ${Number(options.statement_timeout)}; ` +
     `SET idle_in_transaction_session_timeout = ${Number(options.idle_in_transaction_session_timeout)}`
   p.on("connect", (client) => {
+    // A client the server cuts while a request has it checked out emits
+    // "error" with no listener of pg-pool's attached (that one is only there
+    // while the client is idle), and Node turns it into an uncaught
+    // exception that kills the process. The error also reaches the query in
+    // flight, and pg-pool discards the client on release (it's no longer
+    // queryable), so this listener only has to exist. Idle-client errors are
+    // logged by the pool's own "error" listener below.
+    client.on("error", () => {})
     client
       .query(setTimeouts)
       .catch((err: Error) =>

@@ -112,13 +112,21 @@ describe("pool options", () => {
     const onConnect = mocks.on.mock.calls.find((c) => c[0] === "connect")?.[1]
     expect(onConnect).toBeTypeOf("function")
 
-    const client = { query: vi.fn().mockResolvedValue(undefined) }
+    const client = { on: vi.fn(), query: vi.fn().mockResolvedValue(undefined) }
     onConnect(client)
     expect(client.query).toHaveBeenCalledWith(
       expect.stringMatching(
         /SET statement_timeout = 30000.*idle_in_transaction_session_timeout = 60000/
       )
     )
+  })
+
+  it("keeps an error listener on every client, so one the server cuts while checked out can't crash the process", async () => {
+    ;(await load()).getPool()
+    const onConnect = mocks.on.mock.calls.find((c) => c[0] === "connect")?.[1]
+    const client = { on: vi.fn(), query: vi.fn().mockResolvedValue(undefined) }
+    onConnect(client)
+    expect(client.on).toHaveBeenCalledWith("error", expect.any(Function))
   })
 
   it("attaches an idle-client error listener", async () => {
