@@ -1,5 +1,5 @@
-# Publishes a GitHub Release when a version tag is pushed, after checking that
-# the template and a plain project built from it both pass:
+# Publishes a GitHub Release and deploys the site when a version tag is pushed,
+# after checking that the template and a plain project built from it both pass:
 #   npm version patch   (its postversion script pushes the commit and tag)
 # The tag must match package.json's version (the plain project's README and
 # AGENTS.md cite it). A tag that fails gets no Release, and the
@@ -12,7 +12,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write # gh release create
+  contents: write # gh release create, and the push to the production branch
 
 jobs:
   release:
@@ -77,3 +77,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --verify-tag
+
+  # The live site deploys on release only. Vercel's production branch is
+  # `production` (Vercel → Settings → Environments → Production → Branch
+  # Tracking), so pushes to main get preview deployments, and this moves
+  # `production` to the released commit, which Vercel then deploys. A plain
+  # push, never forced: it fails if `production` ever has a commit that isn't
+  # on main. Creates the branch on the first release. A job of its own, so
+  # "Re-run failed jobs" repeats only this push, not the Release.
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the push only sends what main doesn't have
+
+      - name: Move the production branch to this release
+        run: git push origin "HEAD:refs/heads/production"

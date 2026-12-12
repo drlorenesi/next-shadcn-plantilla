@@ -27,6 +27,7 @@ const toc: TocItem[] = [
   { id: "versiones", label: "Versiones" },
   { id: "publicar", label: "Publicar una versión" },
   { id: "github", label: "Lo que revisa GitHub" },
+  { id: "sitio", label: "El sitio publicado" },
   { id: "reglas", label: "Reglas del repositorio" },
   { id: "proyecto-limpio", label: "El proyecto limpio" },
   { id: "si-algo-falla", label: "Si algo falla" },
@@ -129,6 +130,11 @@ export default function Page() {
           corrección, <Code>docs: …</Code> para documentación y{" "}
           <Code>chore: …</Code> para lo demás.
         </p>
+        <p>
+          El botón ✨ de Source Control en VS Code sugiere el mensaje siguiendo
+          estas reglas: las toma de <Code>.vscode/settings.json</Code>. Revisa
+          la sugerencia antes de confirmar; el tipo es lo que más se equivoca.
+        </p>
       </DocsSection>
 
       <DocsSection id="github" title="Lo que revisa GitHub">
@@ -166,6 +172,11 @@ export default function Page() {
               commits de versión. Después vienen las notas de GitHub: los pull
               requests incluidos, si hay, y el enlace al historial completo.
             </li>
+            <li>
+              Mueve la rama <Code>production</Code> al commit de la versión, y
+              Vercel publica el sitio (ver{" "}
+              <DocsLink href="#sitio">El sitio publicado</DocsLink>).
+            </li>
           </DocsList>
           <p>
             Los proyectos nuevos salen de la <strong>última versión</strong> de
@@ -187,9 +198,40 @@ export default function Page() {
         </DocsSubsection>
       </DocsSection>
 
+      <DocsSection id="sitio" title="El sitio publicado">
+        <p>
+          El sitio de la plantilla (esta documentación, la galería y la
+          demostración) solo cambia al publicar una versión, así siempre
+          describe lo que recibe un proyecto nuevo, no algo que sigue en
+          desarrollo.
+        </p>
+        <DescriptionList className="text-sm/6">
+          <DescriptionItem label="Cada push a main">
+            Vercel lo compila como <em>preview</em>: una dirección propia para
+            revisar el cambio antes de publicarlo. El sitio público no cambia.
+          </DescriptionItem>
+          <DescriptionItem label="Cada versión">
+            release.yml mueve la rama <Code>production</Code> al commit de la
+            versión, y Vercel publica esa rama. Es un <Code>push</Code> normal,
+            nunca forzado.
+          </DescriptionItem>
+        </DescriptionList>
+        <p>
+          Esto depende de un ajuste de Vercel, no de un archivo: la rama de
+          producción del proyecto es <Code>production</Code> (Settings →
+          Environments → Production → Branch Tracking). Un proyecto creado
+          desde la plantilla no lo hereda y publica desde <Code>main</Code>{" "}
+          como cualquier proyecto de Vercel.
+        </p>
+        <p>
+          No subas cambios a <Code>production</Code> a mano. Para volver a
+          publicar la misma versión, usa <em>Redeploy</em> en Vercel.
+        </p>
+      </DocsSection>
+
       <DocsSection id="reglas" title="Reglas del repositorio">
         <p>
-          Dos conjuntos de reglas (<em>rulesets</em>) protegen el historial. Son
+          Tres conjuntos de reglas (<em>rulesets</em>) protegen el historial. Son
           ajustes de GitHub, no archivos: se ven y se cambian en{" "}
           <ExternalLink href={`${REPO}/settings/rules`}>
             Settings → Rules → Rulesets
@@ -210,6 +252,14 @@ export default function Page() {
             ni borrar, así que cada versión siempre es el mismo código. Sin
             lista de excepciones.
           </DescriptionItem>
+          <DescriptionItem label="production">
+            La rama que publica el sitio (ver{" "}
+            <DocsLink href="#sitio">El sitio publicado</DocsLink>).{" "}
+            <strong>Restrict deletions</strong> y{" "}
+            <strong>Block force pushes</strong>: solo avanza, de una versión a
+            la siguiente, y nadie puede devolverla a un commit que no es una
+            versión. Sin lista de excepciones.
+          </DescriptionItem>
         </DescriptionList>
         <p>Lo que se dejó fuera a propósito:</p>
         <DocsList>
@@ -226,6 +276,12 @@ export default function Page() {
           <li>
             <strong>Restrict creations</strong> en las etiquetas: bloquearía la
             etiqueta que sube <Code>npm version</Code>.
+          </li>
+          <li>
+            <strong>Restrict updates</strong> y{" "}
+            <strong>Restrict creations</strong> en <Code>production</Code>:
+            bloquearían el <Code>push</Code> de release.yml, que también crea
+            la rama en la primera versión.
           </li>
         </DocsList>
         <p>
@@ -314,6 +370,13 @@ export default function Page() {
             <DocsLink href="#reglas">reglas del repositorio</DocsLink> no dejan
             borrarla ni moverla, así el historial queda claro y nadie descarga
             algo que cambió de contenido.
+          </DescriptionItem>
+          <DescriptionItem label="No se publica el sitio">
+            La versión existe en Releases, pero el sitio sigue igual. Si falló
+            el trabajo <Code>deploy</Code> de release.yml, vuelve a correrlo
+            desde Actions (<em>Re-run failed jobs</em>): repite solo ese paso,
+            no la versión. Si pasó, el problema está en Vercel: revisa su
+            compilación de la rama <Code>production</Code>.
           </DescriptionItem>
           <DescriptionItem label="Revisar a mano">
             Para repetir en tu computadora lo que hace GitHub, clona el
