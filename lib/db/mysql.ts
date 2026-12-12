@@ -98,7 +98,11 @@ function buildPoolOptions(env: Env): PoolOptions {
     connectionLimit: env.MYSQL_POOL_MAX,
     maxIdle: Math.min(5, env.MYSQL_POOL_MAX),
     idleTimeout: 60_000,
-    queueLimit: 100,
+    // No cap on waiting requests (mysql2's queueLimit 0), like the SQL Server
+    // and PostgreSQL pools: a burst queues and getConnection()'s acquire
+    // timeout bounds the wait. A cap of 100 refused requests outright as soon
+    // as 10 were busy and 100 waited, which a short burst reaches.
+    queueLimit: 0,
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
     connectTimeout: 10_000,

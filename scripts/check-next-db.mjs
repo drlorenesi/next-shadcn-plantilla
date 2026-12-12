@@ -18,6 +18,7 @@
 
 import { execFileSync, spawn } from "node:child_process"
 import fs from "node:fs"
+import http from "node:http"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -234,9 +235,27 @@ async function waitFor(check, { timeout, label }) {
   throw new Error(`timed out waiting for ${label}${last ? `: ${last}` : ""}`)
 }
 
-async function get(pathname) {
-  const res = await fetch(`${base()}${pathname}`)
-  return { status: res.status, body: await res.json().catch(() => null) }
+// A fresh connection per request (agent: false), not fetch's keep-alive pool:
+// compose() blocks this process while a container stops (SQL Server takes
+// ~10 s), next start closes the idle socket meanwhile (5 s keep-alive), and
+// fetch then reused the dead socket and failed with "fetch failed".
+function get(pathname) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(`${base()}${pathname}`, { agent: false }, (res) => {
+      let text = ""
+      res.setEncoding("utf8")
+      res.on("data", (chunk) => (text += chunk))
+      res.on("end", () => {
+        let body = null
+        try {
+          body = JSON.parse(text)
+        } catch {}
+        resolve({ status: res.statusCode, body })
+      })
+      res.on("error", reject)
+    })
+    req.on("error", reject)
+  })
 }
 
 const results = []
@@ -251,7 +270,7 @@ async function check(name, fn) {
   } catch (err) {
     results.push({ ok: false })
     console.log(
-      `  ✘ ${name}\n      ${err instanceof Error ? err.message : err}`
+      `  ✘ ${name}\n      ${err instanceof Error ? `${err.message}${err.cause ? ` (${err.cause.code ?? err.cause})` : ""}${err.code ? ` (${err.code})` : ""}` : err}`
     )
   }
 }
@@ -313,7 +332,7 @@ try {
           Array.from({ length: 200 }, () =>
             get(`/api/probe-db?engine=${name}&sleep=0.05`).catch((err) => ({
               status: "no response",
-              body: String(err.cause?.code ?? err.cause ?? err),
+              body: String(err.code ?? err.cause?.code ?? err.cause ?? err),
             }))
           )
         )

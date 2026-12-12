@@ -125,6 +125,14 @@ describe("pool options", () => {
     ;(await load(VALID, "production")).getPool()
     expect(lastOptions().connectionLimit).toBe(10)
   })
+
+  it("queues a burst instead of refusing it (no queueLimit)", async () => {
+    ;(await load()).getPool()
+    expect(lastOptions()).toMatchObject({
+      waitForConnections: true,
+      queueLimit: 0,
+    })
+  })
 })
 
 describe("server-cut connections", () => {
