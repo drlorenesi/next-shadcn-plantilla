@@ -50,6 +50,8 @@ const DELETE = [
   "scaffold",
   "scripts/make-plain.mjs",
   ".github/workflows/release.yml",
+  // Commit-message instructions for VS Code, kept for the release notes.
+  ".vscode",
   // Generated: create-next-app writes route types for every template page
   // into .next/types/, which would fail `npm run typecheck` once those pages
   // are gone. `next dev`, `next build` and `next typegen` regenerate them.

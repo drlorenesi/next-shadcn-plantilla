@@ -1,0 +1,9 @@
+{
+  // The ✨ button in Source Control follows these. Release notes group commits
+  // by their Conventional Commits type (.github/workflows/release.yml).
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "text": "Use Conventional Commits: `type: summary`, where type is feat (a new feature or component), fix (a bug fix), docs (documentation only, including the /docs pages and AGENTS.md) or chore (dependencies, tooling, workflows, refactors). Write the summary in English, lowercase, in the imperative mood (\"add\", not \"added\"), at most 72 characters, with no period at the end. Add a body only when the reason for the change isn't obvious."
+    }
+  ]
+}
