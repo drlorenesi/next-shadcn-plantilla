@@ -14,7 +14,13 @@
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "next typegen && tsc --noEmit",
     "preversion": "node scripts/make-plain.mjs --check",
-    "postversion": "git push --follow-tags"
+    "postversion": "git push --follow-tags",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:check": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-db.ts",
+    "db:check-postgres": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-postgres.ts",
+    "db:check-mysql": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-mysql.ts",
+    "db:check-mssql": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-mssql.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -25,9 +31,12 @@
     "cn": "^0.5.2",
     "input-otp": "^1.5.0",
     "lucide-react": "^1.91.0",
+    "mssql": "^12.8.4",
+    "mysql2": "^3.26.6",
     "next": "16.5.1",
     "next-safe-action": "^8.7.4",
     "next-themes": "^0.4.6",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-day-picker": "^10.0.2",
     "react-dom": "19.3.1",
@@ -40,7 +49,9 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/mssql": "^12.3.2",
     "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
@@ -48,6 +59,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

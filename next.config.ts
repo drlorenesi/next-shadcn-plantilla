@@ -12,6 +12,18 @@ const nextConfig: NextConfig = {
   allowedDevOrigins,
   // Don't advertise the framework (drops `X-Powered-By: Next.js`).
   poweredByHeader: false,
+  // feature:db-start
+  // Database drivers (lib/db) load from node_modules at runtime instead of
+  // being bundled. `pg` is on Next's built-in list; these two aren't.
+  serverExternalPackages: [
+    // feature:db.mssql-start
+    "mssql",
+    // feature:db.mssql-end
+    // feature:db.mysql-start
+    "mysql2",
+    // feature:db.mysql-end
+  ],
+  // feature:db-end
   // next/image only optimizes local files until a project allows its image
   // host, e.g. images: { remotePatterns: [new URL("https://cdn.example.com/products/**")] }.
   // Keep each pattern as narrow as possible (host and path).
