@@ -304,6 +304,18 @@ export async function transaction<T>(
  * The kind of a failure, so data/ can turn a duplicate code or a record still
  * in use into its own result. null: anything else, which should be rethrown.
  */
+// Azure SQL's transient errors: the database is briefly unavailable
+// (failover, maintenance, a serverless database resuming, a busy service or
+// a resource limit). They can arrive during a query, as a numbered error
+// rather than a ConnectionError, and mean "try again shortly". From
+// Microsoft's "Troubleshoot transient connection errors" list for Azure SQL
+// Database. The module doesn't retry them itself: a retried write may
+// already have been applied.
+const AZURE_TRANSIENT = new Set([
+  615, 926, 4060, 4221, 10053, 10054, 10060, 10928, 10929, 40143, 40197, 40501,
+  40540, 40613, 42108, 42109, 49918, 49919, 49920,
+])
+
 export function dbErrorKind(err: unknown): DbErrorKind | null {
   if (!err || typeof err !== "object") return null
   const e = err as {
@@ -322,6 +334,9 @@ export function dbErrorKind(err: unknown): DbErrorKind | null {
   if (e.name === "TimeoutError") return "timeout" // pool acquire (tarn)
   if (e.name === "ConnectionError") return "connection"
   if (e.code === "ESOCKET" || e.code === "ECONNCLOSED") return "connection"
+  if (e.number !== undefined && AZURE_TRANSIENT.has(e.number)) {
+    return "connection"
+  }
   return null
 }
 

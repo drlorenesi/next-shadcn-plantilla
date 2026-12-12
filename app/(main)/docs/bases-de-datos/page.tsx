@@ -29,6 +29,7 @@ const toc: TocItem[] = [
   { id: "consultar", label: "Consultar desde data/" },
   { id: "escribir", label: "Escribir y transacciones" },
   { id: "sql-server", label: "Tipos de parámetro en SQL Server" },
+  { id: "azure-sql", label: "Azure SQL" },
   { id: "por-dentro", label: "Lo que hacen los módulos" },
   { id: "publicar", label: "Antes de publicar" },
   { id: "pruebas", label: "Pruebas y verificación" },
@@ -328,6 +329,58 @@ await query<Product>(
         </CodeBlock>
       </DocsSection>
 
+      <DocsSection id="azure-sql" title="Azure SQL">
+        <p>
+          El módulo de SQL Server funciona con Azure SQL Database (
+          <Code>mi-servidor.database.windows.net</Code>) sin cambios: la
+          conexión va cifrada y verifica el certificado, que en Azure es de
+          confianza pública, así que nunca necesitas{" "}
+          <Code>MSSQL_SSL_INSECURE</Code>. Lo que sí cambia:
+        </p>
+        <DocsList>
+          <li>
+            <strong>Firewall.</strong> Azure solo acepta conexiones de las
+            direcciones IP que permitas. Agrega la IP pública del servidor donde
+            corre la app (y la tuya, para desarrollar) en las reglas de firewall
+            del servidor de Azure. Desde fuera de Azure la conexión usa solo el
+            puerto 1433.
+          </li>
+          <li>
+            <strong>Pausa automática.</strong> Las bases serverless (incluida la
+            oferta gratuita) se pausan tras un tiempo sin uso. La primera
+            conexión después falla mientras la base despierta, lo que puede
+            tardar hasta un minuto; la app se recupera sola, pero esas primeras
+            peticiones fallan. En producción, desactiva la pausa automática o
+            usa un nivel aprovisionado.
+          </li>
+          <li>
+            <strong>Errores pasajeros.</strong> Azure mueve las bases entre
+            máquinas durante el mantenimiento y responde con errores propios
+            (40613, 40197, 40501…). <Code>dbErrorKind()</Code> los devuelve como{" "}
+            <Code>&quot;connection&quot;</Code>: muestra un &quot;intenta de
+            nuevo en un momento&quot;. El módulo no los reintenta solo, porque
+            repetir una escritura que quizá ya se aplicó podría hacerla dos
+            veces.
+          </li>
+          <li>
+            <strong>Inicio de sesión.</strong> El módulo usa usuario y
+            contraseña de SQL. Azure SQL no acepta inicios de sesión de Windows,
+            así que <Code>MSSQL_DOMAIN</Code> no aplica; Microsoft Entra ID
+            todavía no está soportado.
+          </li>
+          <li>
+            <strong>Hora.</strong> El reloj de Azure SQL siempre está en UTC:{" "}
+            <Code>GETDATE()</Code> devuelve la hora UTC, que es como los módulos
+            leen las fechas sin zona horaria.
+          </li>
+          <li>
+            <strong>Límite de sesiones.</strong> Los niveles más pequeños
+            permiten pocas decenas de sesiones a la vez. Un pool de 10 por
+            instancia cabe, pero tenlo en cuenta si corres varias instancias.
+          </li>
+        </DocsList>
+      </DocsSection>
+
       <DocsSection id="por-dentro" title="Lo que hacen los módulos">
         <DocsList>
           <li>
@@ -405,6 +458,10 @@ await query<Product>(
               consola no muestra el aviso de TLS).
             </li>
             <li>El usuario de la base tiene los permisos justos.</li>
+            <li>
+              En Azure SQL: la IP del servidor de la app está en el firewall, y
+              la pausa automática está desactivada.
+            </li>
             <li>
               Con <Code>next dev</Code> abierto, guardar un archivo diez veces
               no sube las sesiones de la app en el servidor por encima de 3.

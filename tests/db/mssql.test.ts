@@ -407,6 +407,12 @@ describe("dbErrorKind()", () => {
     [named("TimeoutError", {}), "timeout"],
     [named("ConnectionError", { code: "ELOGIN" }), "connection"],
     [{ code: "ESOCKET" }, "connection"],
+    // Azure SQL's transient errors, raised during a query
+    [named("RequestError", { number: 40613 }), "connection"],
+    [named("RequestError", { number: 40197 }), "connection"],
+    [named("RequestError", { number: 40501 }), "connection"],
+    [named("RequestError", { number: 49918 }), "connection"],
+    [named("RequestError", { number: 10928 }), "connection"],
     [{ number: 208 }, null],
   ])("%o → %s", async (err, kind) => {
     expect((await load()).dbErrorKind(err)).toBe(kind)
