@@ -163,7 +163,12 @@ export default function Page() {
             formularios (<Code>validation.ts</Code>), el cliente de las Server
             Actions (<Code>safe-action.ts</Code>), el formato de números (
             <Code>format.ts</Code>), las fechas (<Code>dates.ts</Code>) y los
-            límites de carga de archivos (<Code>uploads.ts</Code>).
+            límites de carga de archivos (<Code>uploads.ts</Code>). En{" "}
+            <Code>db/</Code>, los{" "}
+            <DocsLink href="/docs/bases-de-datos">
+              módulos de base de datos
+            </DocsLink>{" "}
+            opcionales.
           </DescriptionItem>
           <DescriptionItem label={<Code>hooks/</Code>}>
             Hooks de React.

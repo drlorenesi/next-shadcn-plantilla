@@ -2,8 +2,12 @@
 
 ## General
 
-- **Typed environment variables:** add `lib/env.ts`, which validates env vars with Zod at startup and exports them typed, so a missing or malformed variable fails fast instead of at runtime. It becomes useful as soon as a project adds an email provider, a database or auth secrets. Keep it working with zero variables, since none are required today.
+- **Typed environment variables:** add `lib/env.ts`, which validates env vars with Zod at startup and exports them typed, so a missing or malformed variable fails fast instead of at runtime. It becomes useful as soon as a project adds an email provider or auth secrets (the database modules already validate their own variables in `lib/db/`). Keep it working with zero variables, since none are required today.
 - If the user needs **authentication**, https://better-auth.com/ is recommended.
+- **More optional features for `make-plain.mjs`** (see "Optional features" in AGENTS.md), each a `FEATURES` entry with its flag, markers, `/docs` page and `--check` coverage:
+  - `--auth`: Better Auth on PostgreSQL. The connectors repo (github.com/drlorenesi/next-database-connectors, `kit/`) has a starting point: `lib/auth.ts`, `lib/auth-client.ts`, the sign-up domain allowlist (`lib/auth-allowlist.ts` and its test), `lib/session.ts`, `db/auth_schema.sql` and the `db:setup` / `db:cleanup` scripts. It depends on `db.postgres`, so the script needs a way to say one feature requires another option.
+  - `--email`: SMTP with Nodemailer (the kit's `lib/email.ts`, with the Spanish verification and reset emails), wired into the contact form's action and the auth emails.
+- **Check the `crear-nueva-app` skill installs from GitHub** once it's pushed: `npx skills add drlorenesi/next-shadcn-plantilla --list` should list it (from `skills/`), then run it end to end from an empty folder against the next release.
 - **Revisit `TARGET_GROWTH`** (`lib/reports/config.ts`, 10%): the dummy data grows about 6% a year (`ANNUAL_GROWTH` in `data/reports.ts`), so `/reportes/tendencia-de-ventas` always shows the business at about 96% of its goal. Decide which story the template should tell, or replace the constant with goals loaded from a table.
 
 ## Optional
@@ -13,7 +17,7 @@
 - **Move older pages to `PageHeader`:** the contact, report and catalog list pages still hand-build their title block.
 
 - **CI:** a GitHub Actions workflow that runs `npm run typecheck`, `npm run lint`, `npx prettier --check "**/*.{ts,tsx}"` and `npm run build` on every push and pull request.
-- **Tests:** Vitest for the schemas (`lib/validation.ts`, including `dateRangeSchema`'s date limits, and each route's `schema.ts`), the date helpers in `lib/dates.ts` (`parseDisplayDate`, `todayISO` across time zones) and Server Actions (see the `safe-action-testing` skill, not installed yet), then a few Playwright end-to-end tests that fill in the forms. Add them to CI once it exists.
+- **Tests:** Vitest for the schemas (`lib/validation.ts`, including `dateRangeSchema`'s date limits, and each route's `schema.ts`), the date helpers in `lib/dates.ts` (`parseDisplayDate`, `todayISO` across time zones) and Server Actions (see the `safe-action-testing` skill, not installed yet), then a few Playwright end-to-end tests that fill in the forms. Add them to CI once it exists. Vitest is already set up, but as part of the database feature (`vitest`, `vitest.config.ts` and the `test` scripts are in its `shared` list in `scripts/make-plain.mjs`): the first base test moves them out of it, so every plain project keeps them.
 - **Application monitoring:** error tracking with [Sentry](https://sentry.io) (`npx @sentry/wizard@latest -i nextjs`), or a vendor-neutral setup through Next.js's `instrumentation.ts` (`onRequestError`) and OpenTelemetry. Things to check when adding it:
   - Report Server Action errors from `handleServerError` in `lib/safe-action.ts` (`Sentry.captureException(error)`). It catches unexpected errors and returns the generic message, so otherwise they never reach Sentry.
   - The wizard creates `app/global-error.tsx`: give it `<html lang="es">` and Spanish copy (see the open item in AGENTS.md).

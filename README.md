@@ -25,7 +25,7 @@ npm run dev
 
 Then open [http://localhost:3000](http://localhost:3000).
 
-No environment variables are required. `.env.local` is optional and git-ignored. For now it's only used for `ALLOWED_DEV_ORIGINS` (see [Testing on a phone](#testing-on-a-phone)).
+No environment variables are required. `.env.local` is optional and git-ignored; `.env.example` lists every variable (`cp .env.example .env.local`, then fill in only what you use). Without database modules, the only one is `ALLOWED_DEV_ORIGINS` (see [Testing on a phone](#testing-on-a-phone)).
 
 ### Scripts
 
@@ -38,6 +38,10 @@ No environment variables are required. `.env.local` is optional and git-ignored.
 | `npm run typecheck` | Generates the route types (`next typegen`), then type-checks with TypeScript without emitting files |
 | `npm run format` | Formats every `.ts`/`.tsx` file with Prettier |
 
+<!-- feature:db-start -->
+With the database modules (see [Databases](#databases)), also `npm test` (their unit tests, with Vitest) and `npm run db:check` (connects to each database configured in `.env.local`).
+
+<!-- feature:db-end -->
 Before committing, run `npm run typecheck` and `npm run lint`.
 
 ### Where things live
@@ -46,6 +50,9 @@ Before committing, run `npm run typecheck` and `npm run lint`.
 - `app/(auth)/`: auth pages, shown as a centered card.
 - `components/ui/`: shadcn/ui components. `components/`: the project's own components (base components, the site shell, and the demo's report and table pieces).
 - `lib/`: shared code: navigation (`nav.ts`), form rules (`validation.ts`), the Server Action client (`safe-action.ts`), formatting (`format.ts`), dates (`dates.ts`), upload limits (`uploads.ts`).
+<!-- feature:db-start -->
+- `lib/db/`: database connection modules (see [Databases](#databases)); `scripts/check-*.ts` and `tests/db/` check and test them.
+<!-- feature:db-end -->
 <!-- plain:remove-start -->
 - `data/`: the data access layer, the only code that talks to the database. Today it serves dummy data from `data/seed/`.
 <!-- plain:remove-end -->
@@ -72,7 +79,15 @@ node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."
 
 It keeps the shell, the auth pages, `/contacto`, the health check, the PWA files, every base component and the agent skills, and deletes the rest (including `LICENSE`, unless you pass `--keep-license`). Its home page, README and AGENTS.md point to this repo and to the live showcase ([next-shadcn-plantilla.vercel.app](https://next-shadcn-plantilla.vercel.app)) for the reference screens. The script deletes itself when done.
 
-`node scripts/make-plain.mjs --check` tests it on a temporary copy of this repo (install, plain, type-check, lint, build); `npm version` runs it before every release. The Plain projects paragraph in [AGENTS.md](AGENTS.md) explains the markers it uses and how releases work.
+It also asks which **optional features** to keep. Today that's the [database modules](#databases): `--db mssql,mysql,postgres`, `--db all` or `--db none` answers without the prompt, and `--list-features` prints every feature and its options as JSON. Outside a terminal (an agent, CI) the flags are required, so nothing gets picked by default. Whatever isn't picked is deleted: its files, npm packages, scripts and `.env.example` section.
+
+With a coding agent, the `crear-nueva-app` skill does all three steps: it finds the latest release, asks for the name, description and optional features, runs the script and checks that the project builds. It runs before a project exists, so install it for your user:
+
+```bash
+npx skills add drlorenesi/next-shadcn-plantilla --skill crear-nueva-app -g -a claude-code
+```
+
+`node scripts/make-plain.mjs --check` tests it on two temporary copies of this repo, one with every optional feature and one with none (install, plain, type-check, lint, test, build); `npm version` runs it before every release. The Plain projects paragraph in [AGENTS.md](AGENTS.md) explains the markers it uses and how releases work.
 
 ### For a website
 
@@ -158,6 +173,18 @@ ALLOWED_DEV_ORIGINS=192.168.1.20
 
 Without it the page loads but buttons and menus do nothing. Production builds don't need this.
 
+<!-- feature:db-start -->
+## Databases
+
+`lib/db/` holds connection modules for the databases this project picked: SQL Server (`mssql.ts`), MySQL (`mysql.ts`) and PostgreSQL (`postgres.ts`). Each keeps one connection pool, validates its variables at startup, encrypts the connection, and exports `query<T>()` (typed rows, for `data/`) and `runQuery()` (a generic, display-only result for tools).
+
+1. `cp .env.example .env.local` and fill in your database's section.
+2. `npm run db:check` connects to each configured database and checks the pool and its limits.
+3. Write the queries in `data/` functions, never in pages, with parameters instead of values in the SQL text (`@p0` on SQL Server, `?` on MySQL, `$1` on PostgreSQL). On SQL Server, pass a `VARCHAR` key column's type with `param(sql.VarChar(20), code)`, or the server can't use its index.
+
+Before deploying, check that the host can reach the database: a server on a company network isn't reachable from Vercel. The full guide, in Spanish, is at [next-shadcn-plantilla.vercel.app/docs/bases-de-datos](https://next-shadcn-plantilla.vercel.app/docs/bases-de-datos); the Data layer section of AGENTS.md has the rules.
+
+<!-- feature:db-end -->
 ## Forms
 
 Forms use [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.dev) for instant feedback in the browser. Every submission is validated again on the server, because browser checks can be bypassed.

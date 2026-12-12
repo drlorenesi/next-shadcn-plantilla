@@ -219,9 +219,9 @@ export default function Page() {
         <p>
           Esto depende de un ajuste de Vercel, no de un archivo: la rama de
           producción del proyecto es <Code>production</Code> (Settings →
-          Environments → Production → Branch Tracking). Un proyecto creado
-          desde la plantilla no lo hereda y publica desde <Code>main</Code>{" "}
-          como cualquier proyecto de Vercel.
+          Environments → Production → Branch Tracking). Un proyecto creado desde
+          la plantilla no lo hereda y publica desde <Code>main</Code> como
+          cualquier proyecto de Vercel.
         </p>
         <p>
           No subas cambios a <Code>production</Code> a mano. Para volver a
@@ -231,8 +231,8 @@ export default function Page() {
 
       <DocsSection id="reglas" title="Reglas del repositorio">
         <p>
-          Tres conjuntos de reglas (<em>rulesets</em>) protegen el historial. Son
-          ajustes de GitHub, no archivos: se ven y se cambian en{" "}
+          Tres conjuntos de reglas (<em>rulesets</em>) protegen el historial.
+          Son ajustes de GitHub, no archivos: se ven y se cambian en{" "}
           <ExternalLink href={`${REPO}/settings/rules`}>
             Settings → Rules → Rulesets
           </ExternalLink>
@@ -280,8 +280,8 @@ export default function Page() {
           <li>
             <strong>Restrict updates</strong> y{" "}
             <strong>Restrict creations</strong> en <Code>production</Code>:
-            bloquearían el <Code>push</Code> de release.yml, que también crea
-            la rama en la primera versión.
+            bloquearían el <Code>push</Code> de release.yml, que también crea la
+            rama en la primera versión.
           </li>
         </DocsList>
         <p>
@@ -300,7 +300,8 @@ export default function Page() {
             Un proyecto limpio
           </DocsLink>
           ): conserva la base y borra la demostración, la galería, esta
-          documentación y las capturas de instalación.
+          documentación, las capturas de instalación y las funciones opcionales
+          que el proyecto no eligió.
         </p>
         <p>
           Para no mantener dos copias de cada archivo, lo que solo existe en la
@@ -325,6 +326,65 @@ export default function Page() {
             <Code>scaffold/plain/</Code> y reemplazan al original.
           </DescriptionItem>
         </DescriptionList>
+        <DocsSubsection id="funciones-opcionales" title="Funciones opcionales">
+          <p>
+            Algunas partes de la base son opcionales: cada proyecto elige si las
+            quiere al crearse. Hoy son los{" "}
+            <DocsLink href="/docs/bases-de-datos">
+              módulos de base de datos
+            </DocsLink>
+            ; después pueden ser autenticación o correo. Cada una es una entrada
+            de la lista <Code>FEATURES</Code>, al inicio del script, con su
+            parámetro (<Code>--db</Code>), sus opciones y lo que trae cada
+            opción: archivos, paquetes de npm y scripts de{" "}
+            <Code>package.json</Code>. Lo que no se elige se borra o se
+            desinstala.
+          </p>
+          <p>
+            Lo que vive dentro de archivos compartidos se marca con bloques{" "}
+            <Code>{"// feature:db-start"}</Code> …{" "}
+            <Code>{"// feature:db-end"}</Code> (también{" "}
+            <Code>{"<!-- feature:… -->"}</Code> en Markdown y{" "}
+            <Code># feature:…</Code> en <Code>.env.example</Code>). Pueden ir
+            uno dentro de otro: <Code>db</Code> se queda si se elige cualquier
+            base, y <Code>db.mssql</Code> solo con SQL Server. Para agregar una
+            función:
+          </p>
+          <DocsList ordered>
+            <li>
+              Agrega su entrada a <Code>FEATURES</Code>: el parámetro, la
+              pregunta, las opciones y lo que trae cada una.
+            </li>
+            <li>
+              Marca sus líneas en los archivos compartidos (
+              <Code>next.config.ts</Code>, <Code>.env.example</Code>, las notas
+              de <Code>AGENTS.md</Code> y el README).
+            </li>
+            <li>
+              Documéntala en <Code>/docs</Code> y corre{" "}
+              <Code>node scripts/make-plain.mjs --check</Code>.
+            </li>
+          </DocsList>
+          <p>
+            La pregunta, el parámetro, <Code>--list-features</Code> (la lista en
+            JSON que lee la skill <Code>crear-nueva-app</Code>) y la revisión la
+            toman solos; la skill no necesita cambios.
+          </p>
+        </DocsSubsection>
+        <DocsSubsection id="skill" title="La skill para crear proyectos">
+          <p>
+            <Code>skills/crear-nueva-app/SKILL.md</Code> vive en la raíz del
+            repositorio, fuera de <Code>.agents/skills/</Code>: no es una skill
+            de este proyecto, sino una que cada quien instala para su usuario
+            (ver{" "}
+            <DocsLink href="/docs/instalacion#proyecto-limpio">
+              Un proyecto limpio
+            </DocsLink>
+            ). Usa siempre la última versión publicada, así que un cambio en
+            ella llega a quien la tenga instalada cuando la actualice (
+            <Code>npx skills update -g</Code>). El proyecto limpio no la recibe.
+          </p>
+        </DocsSubsection>
         <p>
           El proyecto limpio recibe su propio <Code>ci.yml</Code> (tipos, código
           y compilación en cada cambio) y <Code>dependabot.yml</Code>, pero no
@@ -346,9 +406,11 @@ export default function Page() {
             Para probarlo sin publicar:{" "}
             <Code>node scripts/make-plain.mjs --check</Code>. Copia el
             repositorio a una carpeta temporal, instala, genera los tipos de las
-            rutas, lo convierte en proyecto limpio y revisa tipos, código y
-            compilación. Con <Code>--keep</Code> conserva la copia para que la
-            abras.
+            rutas, lo convierte en proyecto limpio y revisa tipos, código,
+            pruebas y compilación. Lo hace dos veces: con todas las funciones
+            opcionales y sin ninguna, así un archivo que importa algo de una
+            función no elegida aparece en una de las dos. Con{" "}
+            <Code>--keep</Code> conserva las copias para que las abras.
           </li>
         </DocsList>
       </DocsSection>

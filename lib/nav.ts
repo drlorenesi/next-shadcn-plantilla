@@ -26,6 +26,11 @@ export const mainNav: NavItem[] = [
         description: "Colores, modo oscuro y variables CSS.",
       },
       {
+        title: "Bases de datos",
+        href: "/docs/bases-de-datos",
+        description: "Módulos de conexión opcionales y cómo usarlos.",
+      },
+      {
         title: "Lo que no incluye",
         href: "/docs/que-no-incluye",
         description: "Lo que se deja fuera a propósito, y por qué.",

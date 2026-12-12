@@ -304,7 +304,11 @@ export default function Page() {
         <DescriptionList className="text-sm/6">
           <DescriptionItem label="Base de datos">
             El acceso a datos ya está separado en <Code>data/</Code>; hoy sirve
-            datos de prueba.
+            datos de prueba. Para SQL Server, MySQL o PostgreSQL hay{" "}
+            <DocsLink href="/docs/bases-de-datos">
+              módulos de conexión opcionales
+            </DocsLink>
+            ; la plantilla no elige motor ni servidor.
           </DescriptionItem>
           <DescriptionItem label="Correo">
             Para el formulario de contacto y los correos de acceso.

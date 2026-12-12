@@ -15,6 +15,7 @@ import {
   DocsSubsection,
   type TocItem,
 } from "../_components/docs"
+import { EnvExampleDownload } from "../_components/env-download"
 
 export const metadata: Metadata = {
   title: "Instalación",
@@ -45,12 +46,11 @@ export default function Page() {
       <DocsSection id="requisitos" title="Requisitos">
         <DocsList>
           <li>
-            <ExternalLink href="https://nodejs.org/">Node.js</ExternalLink> 24
-            o posterior. Lo fija <Code>engines</Code> en{" "}
-            <Code>package.json</Code>, y npm se niega a instalar con una
-            versión anterior (<Code>engine-strict</Code> en{" "}
-            <Code>.npmrc</Code>). Si usas nvm o fnm, <Code>.nvmrc</Code>{" "}
-            selecciona la versión correcta.
+            <ExternalLink href="https://nodejs.org/">Node.js</ExternalLink> 24 o
+            posterior. Lo fija <Code>engines</Code> en <Code>package.json</Code>
+            , y npm se niega a instalar con una versión anterior (
+            <Code>engine-strict</Code> en <Code>.npmrc</Code>). Si usas nvm o
+            fnm, <Code>.nvmrc</Code> selecciona la versión correcta.
           </li>
           <li>
             npm, que viene con Node.js. El proyecto guarda las versiones exactas
@@ -96,6 +96,18 @@ npm run dev`}</CodeBlock>
           <DescriptionItem label={<Code>npm run format</Code>}>
             Da formato a los archivos con Prettier.
           </DescriptionItem>
+          <DescriptionItem label={<Code>npm test</Code>}>
+            Corre las pruebas de los módulos de base de datos (Vitest). Un
+            proyecto sin esos módulos no lo tiene.
+          </DescriptionItem>
+          <DescriptionItem label={<Code>npm run db:check</Code>}>
+            Prueba la conexión con cada base configurada en{" "}
+            <Code>.env.local</Code> (ver{" "}
+            <DocsLink href="/docs/bases-de-datos#configurar">
+              Bases de datos
+            </DocsLink>
+            ).
+          </DescriptionItem>
         </DescriptionList>
         <p>
           Antes de guardar tus cambios en git, ejecuta{" "}
@@ -108,9 +120,17 @@ npm run dev`}</CodeBlock>
           No necesitas ninguna para empezar. El archivo <Code>.env.local</Code>{" "}
           es opcional y git lo ignora, así que ahí van los secretos de tu
           proyecto (claves de servicios, la conexión a la base de datos) cuando
-          los tengas. Por ahora solo se usa para{" "}
-          <Code>ALLOWED_DEV_ORIGINS</Code>, que se explica a continuación.
+          los tengas. <Code>.env.example</Code> lista todas las variables:
+          cópialo con <Code>cp .env.example .env.local</Code> y llena solo las
+          que uses. Sin módulos de base de datos, la única es{" "}
+          <Code>ALLOWED_DEV_ORIGINS</Code>, que se explica a continuación; las
+          de cada base están en{" "}
+          <DocsLink href="/docs/bases-de-datos#configurar">
+            Bases de datos
+          </DocsLink>
+          . Si tu proyecto no lo tiene, descárgalo:
         </p>
+        <EnvExampleDownload />
       </DocsSection>
 
       <DocsSection id="telefono" title="Probar en un teléfono">
@@ -314,6 +334,28 @@ node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
             ver las pantallas de referencia. El script se borra a sí mismo al
             terminar.
           </p>
+          <p>
+            También pregunta por las <strong>funciones opcionales</strong>; hoy,
+            los{" "}
+            <DocsLink href="/docs/bases-de-datos">
+              módulos de base de datos
+            </DocsLink>
+            . Para no esperar la pregunta, indícalas con su parámetro (
+            <Code>--db mssql</Code>, <Code>--db none</Code>);{" "}
+            <Code>--list-features</Code> muestra todas las opciones. Fuera de
+            una terminal, como cuando lo corre un agente, los parámetros son
+            obligatorios.
+          </p>
+          <p>
+            Con un agente, la skill <Code>crear-nueva-app</Code> hace los tres
+            pasos: busca la última versión publicada, te pregunta el nombre, la
+            descripción y las funciones opcionales, corre el script y verifica
+            que el proyecto compile. Como trabaja antes de que exista el
+            proyecto, se instala para tu usuario, no en un proyecto:
+          </p>
+          <CodeBlock>
+            {`npx skills add drlorenesi/next-shadcn-plantilla --skill crear-nueva-app -g -a claude-code`}
+          </CodeBlock>
           <p>
             En GitHub, el botón <strong>Use this template</strong> también crea
             una copia, pero de <Code>main</Code> tal como está en ese momento
