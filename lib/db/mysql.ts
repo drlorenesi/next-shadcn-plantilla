@@ -4,50 +4,60 @@ import "server-only"
 // SHOW STATUS WHERE Variable_name = 'Threads_connected';
 // SHOW FULL PROCESSLIST;
 // SELECT CONNECTION_ID() AS id;
-// SHOW STATUS LIKE '%connect%';
-// SHOW VARIABLES LIKE 'max_connections';
-// FLUSH STATUS;   -- zeros Aborted_clients, Aborted_connects, Slow_queries, Threads_connected_high_water, ...
-// FLUSH HOSTS;    -- clears the host cache (it's already 0, this is just for completeness)
+// SELECT * FROM performance_schema.session_connect_attrs
+//   WHERE ATTR_NAME = 'program_name';   -- connections by application name
 
 import mysql, {
   type FieldPacket,
   type Pool,
   type PoolConnection,
   type PoolOptions,
+  type ResultSetHeader,
 } from "mysql2/promise"
 import { z } from "zod"
-import { connectionAppName, formatCell, type QueryOutcome } from "./db-types.ts"
+
+import {
+  ACQUIRE_TIMEOUT_MESSAGE,
+  assertParams,
+  closeOnShutdown,
+  connectionAppName,
+  defaultPoolMax,
+  envFlag,
+  envInt,
+  envText,
+  formatCell,
+  logIfSlow,
+  parseEnv,
+  warnIfPlaintext,
+  type DbErrorKind,
+  type ExecuteResult,
+  type QueryOutcome,
+} from "./db-types.ts"
 
 declare global {
   var __dbPool: Pool | undefined
 }
-
-const isDev = process.env.NODE_ENV === "development"
 
 const envSchema = z.object({
   MYSQL_HOST: z.string().min(1),
   MYSQL_USER: z.string().min(1),
   MYSQL_DATABASE: z.string().min(1),
   MYSQL_PASSWORD: z.string().min(1),
-  MYSQL_PORT: z.coerce.number().int().positive().default(3306),
-  MYSQL_SSL_CA: z.string().min(1).optional(),
-  MYSQL_SSL_INSECURE: z.enum(["true", "false"]).optional(),
+  MYSQL_PORT: envInt(3306),
+  // TLS verified against the system's CAs (managed services: PlanetScale,
+  // Aiven, RDS with a public CA…). MYSQL_SSL_CA for a private CA.
+  MYSQL_SSL: envFlag,
+  MYSQL_SSL_CA: envText,
+  MYSQL_SSL_INSECURE: envFlag,
+  MYSQL_POOL_MAX: envInt(defaultPoolMax()),
+  // Server-side limit for SELECTs (MAX_EXECUTION_TIME); writes aren't bounded by it.
+  MYSQL_QUERY_TIMEOUT_MS: envInt(30_000),
 })
 
 type Env = z.infer<typeof envSchema>
 
-function parseEnv(): Env {
-  const parsed = envSchema.safeParse(process.env)
-  if (!parsed.success) {
-    const issues = parsed.error.issues
-      .map((i) => `  - ${i.path.join(".")}: ${i.message}`)
-      .join("\n")
-    throw new Error(`Invalid MySQL environment configuration:\n${issues}`)
-  }
-  return parsed.data
-}
-
 function buildSsl(env: Env): PoolOptions["ssl"] {
+  // mysql2 verifies the certificate unless rejectUnauthorized is false.
   if (env.MYSQL_SSL_CA) return { ca: env.MYSQL_SSL_CA }
   if (env.MYSQL_SSL_INSECURE === "true") {
     console.warn(
@@ -56,26 +66,43 @@ function buildSsl(env: Env): PoolOptions["ssl"] {
     )
     return { rejectUnauthorized: false }
   }
+  if (env.MYSQL_SSL === "true") return {}
+  // mysql2's default: no TLS at all.
   return undefined
 }
 
 function buildPoolOptions(env: Env): PoolOptions {
+  const ssl = buildSsl(env)
+  warnIfPlaintext(
+    "db",
+    env.MYSQL_HOST,
+    ssl !== undefined,
+    "Set MYSQL_SSL=true (or MYSQL_SSL_CA) to encrypt."
+  )
   return {
     host: env.MYSQL_HOST,
     user: env.MYSQL_USER,
     database: env.MYSQL_DATABASE,
     password: env.MYSQL_PASSWORD,
     port: env.MYSQL_PORT,
+    // DATETIME is read and written as UTC wall-clock time, like SQL Server's
+    // useUTC and the PostgreSQL module, never in the machine's zone.
     timezone: "Z",
+    // DATE columns come back as "YYYY-MM-DD" (the data layer's date format),
+    // not as a Date at midnight that prints as the previous day in Guatemala.
+    dateStrings: ["DATE"],
+    // An object parameter is sent as a string, not expanded into
+    // `key` = 'value' pairs inside the SQL.
+    stringifyObjects: true,
     waitForConnections: true,
-    connectionLimit: isDev ? 3 : 10,
-    maxIdle: isDev ? 3 : 5,
+    connectionLimit: env.MYSQL_POOL_MAX,
+    maxIdle: Math.min(5, env.MYSQL_POOL_MAX),
     idleTimeout: 60_000,
     queueLimit: 100,
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
     connectTimeout: 10_000,
-    ssl: buildSsl(env),
+    ssl,
     // Return BIGINT values as strings so JS Number precision (53 bits) can't
     // silently corrupt IDs / counters > 2^53. DECIMAL is already a string by default.
     supportBigNumbers: true,
@@ -88,30 +115,29 @@ function buildPoolOptions(env: Env): PoolOptions {
   }
 }
 
-const STATEMENT_TIMEOUT_MS = 30_000
+// mysql2 has no public "connections in use" count; read its pool's queues and
+// treat a missing field as idle, so a driver upgrade can't block shutdown.
+type PoolInternals = {
+  _allConnections?: { length: number }
+  _freeConnections?: { length: number }
+  _connectionQueue?: { length: number }
+}
 
 function registerShutdownHandlers(p: Pool) {
-  // SIGINT and SIGTERM both fire on dev-server shutdown; cache the in-flight
-  // promise so p.end() runs at most once per process.
-  let closing: Promise<void> | undefined
-  const close = () => {
-    closing ??= (async () => {
-      try {
-        await p.end()
-        console.log("[db] pool closed")
-      } catch (err) {
-        console.error("[db] error closing pool:", err)
-      }
-    })()
-    return closing
-  }
-  process.on("SIGTERM", close)
-  process.on("SIGINT", close)
+  const inner = (p as unknown as { pool?: PoolInternals }).pool
+  closeOnShutdown("db", {
+    isBusy: () =>
+      (inner?._allConnections?.length ?? 0) >
+        (inner?._freeConnections?.length ?? 0) ||
+      (inner?._connectionQueue?.length ?? 0) > 0,
+    close: () => p.end(),
+  })
 }
 
 function createPool(): Pool {
-  const env = parseEnv()
+  const env = parseEnv(envSchema, "MySQL")
   const p = mysql.createPool(buildPoolOptions(env))
+  const timeoutMs = env.MYSQL_QUERY_TIMEOUT_MS
 
   // Bound SELECTs server-side so a single runaway query can't pin a pool slot.
   // MAX_EXECUTION_TIME is MySQL 5.7.4+ / 8.0+; on MariaDB or older servers the
@@ -125,16 +151,16 @@ function createPool(): Pool {
   p.on("connection", (conn) => {
     ;(conn as unknown as { promise(): PoolConnection })
       .promise()
-      .query(`SET SESSION MAX_EXECUTION_TIME = ${STATEMENT_TIMEOUT_MS}`)
+      .query(`SET SESSION MAX_EXECUTION_TIME = ${timeoutMs}`)
       .catch((err: Error) =>
         console.warn("[db] could not set MAX_EXECUTION_TIME:", err.message)
       )
   })
 
-  // Close the pool on SIGINT/SIGTERM so MySQL sees a clean COM_QUIT and does
-  // not increment Aborted_clients. createPool() is memoized on global.__dbPool,
-  // so these handlers are registered exactly once per process — HMR does not
-  // accumulate them. Avoid process.exit() so HTTP drain / in-flight work can finish.
+  // Close the pool on SIGINT/SIGTERM, once in-flight work is done, so MySQL
+  // sees a clean COM_QUIT and does not increment Aborted_clients. createPool()
+  // is memoized on globalThis.__dbPool, so these handlers are registered
+  // exactly once per process — HMR does not accumulate them.
   registerShutdownHandlers(p)
   return p
 }
@@ -167,9 +193,7 @@ export async function getConnection(
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
           timedOut = true
-          reject(
-            new Error(`Timed out acquiring DB connection after ${timeoutMs}ms`)
-          )
+          reject(new Error(`${ACQUIRE_TIMEOUT_MESSAGE} after ${timeoutMs}ms`))
         }, timeoutMs)
       }),
     ])
@@ -182,26 +206,162 @@ export async function getConnection(
 // a `?` placeholder can't be used — e.g. `SELECT * FROM ${escapeId(table)}`.
 export const escapeId = mysql.escapeId
 
-// Run a statement that returns rows and get them as typed objects, for the
-// data/ functions. Uses `?` placeholders. `T` describes the row; it isn't
-// checked at runtime, so alias the columns to match it. BIGINT and DECIMAL come
-// back as strings (`bigNumberStrings`), dates as Date in UTC.
-export async function query<T extends object>(
+/** A query parameter. Objects are sent as strings (stringifyObjects). */
+export type SqlParam = unknown
+
+async function rowsOn<T extends object>(
+  conn: PoolConnection,
   sql: string,
-  params?: unknown[]
+  params?: readonly SqlParam[]
 ): Promise<T[]> {
-  const conn = await getConnection()
+  assertParams(params)
+  const start = Date.now()
   try {
-    const [result] = await conn.query(sql, params)
+    const [result] = await conn.query(sql, params as unknown[] | undefined)
     if (!Array.isArray(result)) {
       throw new Error(
-        "query() is for statements that return rows; use runQuery()"
+        "query() is for statements that return rows; use execute()"
       )
     }
     return result as T[]
   } finally {
+    logIfSlow("db", sql, start)
+  }
+}
+
+async function executeOn(
+  conn: PoolConnection,
+  sql: string,
+  params?: readonly SqlParam[]
+): Promise<ExecuteResult> {
+  assertParams(params)
+  const start = Date.now()
+  try {
+    const [result] = await conn.query(sql, params as unknown[] | undefined)
+    if (Array.isArray(result)) {
+      throw new Error(
+        "execute() is for statements that change rows; use query()"
+      )
+    }
+    const header = result as ResultSetHeader
+    const id = header.insertId as number | string | bigint | undefined
+    return {
+      affectedRows: header.affectedRows ?? 0,
+      ...(id && String(id) !== "0" ? { insertId: String(id) } : {}),
+    }
+  } finally {
+    logIfSlow("db", sql, start)
+  }
+}
+
+async function withConnection<T>(
+  fn: (conn: PoolConnection) => Promise<T>
+): Promise<T> {
+  const conn = await getConnection()
+  try {
+    return await fn(conn)
+  } finally {
     conn.release()
   }
+}
+
+// Run a statement that returns rows and get them as typed objects, for the
+// data/ functions. Uses `?` placeholders. `T` describes the row; it isn't
+// checked at runtime, so alias the columns to match it. BIGINT and DECIMAL come
+// back as strings (`bigNumberStrings`), DATE as "YYYY-MM-DD", DATETIME and
+// TIMESTAMP as a Date read as UTC.
+export async function query<T extends object>(
+  sql: string,
+  params?: readonly SqlParam[]
+): Promise<T[]> {
+  return withConnection((conn) => rowsOn<T>(conn, sql, params))
+}
+
+/**
+ * Run an INSERT, UPDATE, DELETE and the like and get how many rows it changed
+ * (0 when the WHERE matched nothing: report the record as missing), plus the
+ * AUTO_INCREMENT id of a new row. MySQL counts only rows whose values actually
+ * changed: an UPDATE that sets the same values reports 0.
+ */
+export async function execute(
+  sql: string,
+  params?: readonly SqlParam[]
+): Promise<ExecuteResult> {
+  return withConnection((conn) => executeOn(conn, sql, params))
+}
+
+/** What a transaction's callback gets: query() and execute() on its connection. */
+export type TransactionClient = {
+  query<T extends object>(
+    sql: string,
+    params?: readonly SqlParam[]
+  ): Promise<T[]>
+  execute(sql: string, params?: readonly SqlParam[]): Promise<ExecuteResult>
+}
+
+/**
+ * Run several statements as one unit: committed when `fn` returns, rolled
+ * back when it throws (the error is rethrown). Await each statement before
+ * the next: they share one connection.
+ */
+export async function transaction<T>(
+  fn: (tx: TransactionClient) => Promise<T>
+): Promise<T> {
+  const conn = await getConnection()
+  let broken = false
+  try {
+    await conn.beginTransaction()
+    try {
+      const result = await fn({
+        query: (sql, params) => rowsOn(conn, sql, params),
+        execute: (sql, params) => executeOn(conn, sql, params),
+      })
+      await conn.commit()
+      return result
+    } catch (err) {
+      await conn.rollback().catch((rollbackErr: unknown) => {
+        // A connection whose rollback failed may still hold the transaction:
+        // never hand it back to the pool.
+        broken = true
+        console.error("[db] rollback failed:", rollbackErr)
+      })
+      throw err
+    }
+  } finally {
+    if (broken) conn.destroy()
+    else conn.release()
+  }
+}
+
+const CONNECTION_CODES = new Set([
+  "PROTOCOL_CONNECTION_LOST",
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "ENOTFOUND",
+  "EHOSTUNREACH",
+  "EPIPE",
+])
+
+/**
+ * The kind of a failure, so data/ can turn a duplicate code or a record still
+ * in use into its own result. null: anything else, which should be rethrown.
+ */
+export function dbErrorKind(err: unknown): DbErrorKind | null {
+  if (!err || typeof err !== "object") return null
+  const e = err as { errno?: number; code?: string; message?: string }
+  if (e.errno === 1062) return "unique" // ER_DUP_ENTRY
+  // 1451: a parent row still referenced; 1452: a child pointing nowhere.
+  if (e.errno === 1451 || e.errno === 1452) return "foreign-key"
+  if (e.errno === 3024) return "timeout" // MAX_EXECUTION_TIME exceeded
+  if (e.message?.startsWith(ACQUIRE_TIMEOUT_MESSAGE)) return "timeout"
+  if (e.code && CONNECTION_CODES.has(e.code)) return "connection"
+  return null
+}
+
+/** One round trip to the server, for a readiness check. Throws when it can't. */
+export async function ping(): Promise<void> {
+  await withConnection((conn) => conn.ping())
 }
 
 // Run one SQL statement and return a normalized, display-only result (every
@@ -209,13 +369,17 @@ export async function query<T extends object>(
 // functions should use `query()`.
 export async function runQuery(
   sql: string,
-  params?: unknown[]
+  params?: readonly SqlParam[]
 ): Promise<QueryOutcome> {
-  const conn = await getConnection()
-  const start = Date.now()
-  try {
-    const [result, fields] = await conn.query(sql, params)
+  assertParams(params)
+  return withConnection(async (conn) => {
+    const start = Date.now()
+    const [result, fields] = await conn.query(
+      sql,
+      params as unknown[] | undefined
+    )
     const durationMs = Date.now() - start
+    logIfSlow("db", sql, start)
 
     if (Array.isArray(result)) {
       const columns = ((fields as FieldPacket[] | undefined) ?? []).map(
@@ -237,7 +401,5 @@ export async function runQuery(
       insertId: String(header.insertId ?? 0),
       durationMs,
     }
-  } finally {
-    conn.release()
-  }
+  })
 }

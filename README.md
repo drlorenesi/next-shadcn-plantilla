@@ -176,10 +176,10 @@ Without it the page loads but buttons and menus do nothing. Production builds do
 <!-- feature:db-start -->
 ## Databases
 
-`lib/db/` holds connection modules for the databases this project picked: SQL Server (`mssql.ts`), MySQL (`mysql.ts`) and PostgreSQL (`postgres.ts`). Each keeps one connection pool, validates its variables at startup, encrypts the connection, and exports `query<T>()` (typed rows, for `data/`) and `runQuery()` (a generic, display-only result for tools).
+`lib/db/` holds connection modules for the databases this project picked: SQL Server (`mssql.ts`), MySQL (`mysql.ts`) and PostgreSQL (`postgres.ts`). Each keeps one connection pool, validates its variables at startup, and exports `query<T>()` (typed rows, for `data/`), `execute()` (rows changed), `transaction()`, `dbErrorKind()` (duplicate, foreign key, timeout or connection), `ping()` and `runQuery()` (a generic, display-only result for tools). SQL Server always encrypts the connection; MySQL and PostgreSQL only with `MYSQL_SSL=true` / `POSTGRES_SSL=true` (or `sslmode` in the URL), and warn when they connect to another machine without it.
 
 1. `cp .env.example .env.local` and fill in your database's section.
-2. `npm run db:check` connects to each configured database and checks the pool and its limits.
+2. `npm run db:check` connects to each configured database and checks the pool and its limits. `npm test` runs the unit tests; `npm run db:up && npm run test:db` runs the integration tests against throwaway Docker servers, and CI runs them on every push.
 3. Write the queries in `data/` functions, never in pages, with parameters instead of values in the SQL text (`@p0` on SQL Server, `?` on MySQL, `$1` on PostgreSQL). On SQL Server, pass a `VARCHAR` key column's type with `param(sql.VarChar(20), code)`, or the server can't use its index.
 
 Before deploying, check that the host can reach the database: a server on a company network isn't reachable from Vercel. The full guide, in Spanish, is at [next-shadcn-plantilla.vercel.app/docs/bases-de-datos](https://next-shadcn-plantilla.vercel.app/docs/bases-de-datos); the Data layer section of AGENTS.md has the rules.

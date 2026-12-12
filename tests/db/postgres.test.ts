@@ -9,7 +9,8 @@ const mocks = vi.hoisted(() => ({
   connect: vi.fn(),
 }))
 
-vi.mock("pg", () => ({
+vi.mock("pg", async (importOriginal) => ({
+  types: (await importOriginal<typeof import("pg")>()).types,
   Pool: class {
     on = mocks.on
     connect = mocks.connect
@@ -22,8 +23,12 @@ vi.mock("pg", () => ({
 
 const KEYS = [
   "DATABASE_URL",
+  "POSTGRES_SSL",
   "POSTGRES_SSL_CA",
   "POSTGRES_SSL_INSECURE",
+  "POSTGRES_POOL_MAX",
+  "POSTGRES_QUERY_TIMEOUT_MS",
+  "DB_SLOW_QUERY_MS",
 ] as const
 const VALID = {
   DATABASE_URL: "postgresql://u:p@ep-x.neon.tech/auth?sslmode=verify-full",
@@ -222,5 +227,212 @@ describe("query<T>()", () => {
 
     await expect(db.query("SELECT 1")).rejects.toThrow("boom")
     expect(client.release).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("TLS and the URL", () => {
+  const PLAIN = "postgresql://u:p@db.internal:5432/app"
+
+  it("POSTGRES_SSL=true verifies against the system CAs", async () => {
+    ;(await load({ DATABASE_URL: PLAIN, POSTGRES_SSL: "true" })).getPool()
+    expect(lastOptions().ssl).toEqual({})
+  })
+
+  it("strips the URL's ssl parameters when POSTGRES_SSL_* is set, so pg can't override it", async () => {
+    ;(
+      await load({
+        DATABASE_URL: `${PLAIN}?sslmode=require&sslrootcert=/x.pem&connect_timeout=5`,
+        POSTGRES_SSL_CA: "PEM",
+      })
+    ).getPool()
+    const url = new URL(lastOptions().connectionString)
+    expect(url.searchParams.has("sslmode")).toBe(false)
+    expect(url.searchParams.has("sslrootcert")).toBe(false)
+    expect(url.searchParams.get("connect_timeout")).toBe("5")
+    expect(lastOptions().ssl).toEqual({ ca: "PEM" })
+  })
+
+  it("keeps the URL untouched when no POSTGRES_SSL_* is set", async () => {
+    ;(await load()).getPool()
+    expect(lastOptions().connectionString).toBe(VALID.DATABASE_URL)
+    expect(lastOptions()).not.toHaveProperty("ssl")
+  })
+
+  it("warns when a remote host would be reached without TLS", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    ;(await load({ DATABASE_URL: PLAIN })).getPool()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(/db\.internal WITHOUT TLS/)
+    )
+  })
+
+  it("doesn't warn for sslmode in the URL or for localhost", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    ;(await load()).getPool()
+    globalThis.__pgPool = undefined
+    ;(await load({ DATABASE_URL: "postgresql://u:p@localhost/app" })).getPool()
+    expect(warn).not.toHaveBeenCalled()
+  })
+})
+
+describe("env options", () => {
+  it("takes the pool size and query timeout from the environment", async () => {
+    ;(
+      await load({
+        ...VALID,
+        POSTGRES_POOL_MAX: "4",
+        POSTGRES_QUERY_TIMEOUT_MS: "90000",
+      })
+    ).getPool()
+    expect(lastOptions()).toMatchObject({
+      max: 4,
+      statement_timeout: 90_000,
+      idle_in_transaction_session_timeout: 90_000,
+    })
+  })
+
+  it("treats an empty variable as unset", async () => {
+    ;(await load({ ...VALID, POSTGRES_POOL_MAX: "" })).getPool()
+    expect(lastOptions().max).toBe(10)
+  })
+})
+
+describe("date parsing", () => {
+  async function parser(oid: number) {
+    ;(await load()).getPool()
+    return lastOptions().types.getTypeParser(oid, "text")
+  }
+
+  it("keeps date as the YYYY-MM-DD string", async () => {
+    expect((await parser(1082))("2026-11-01")).toBe("2026-11-01")
+  })
+
+  it("reads timestamp without time zone as UTC, whatever the machine's zone", async () => {
+    const d = (await parser(1114))("2026-11-01 08:30:00")
+    expect(d.toISOString()).toBe("2026-11-01T08:30:00.000Z")
+  })
+
+  it("leaves other types to pg (int8 stays a string)", async () => {
+    expect((await parser(20))("9223372036854775807")).toBe(
+      "9223372036854775807"
+    )
+  })
+})
+
+function client(result: unknown = { fields: [], rows: [], rowCount: 0 }) {
+  const c = { query: vi.fn().mockResolvedValue(result), release: vi.fn() }
+  mocks.connect.mockResolvedValue(c)
+  return c
+}
+
+describe("parameters", () => {
+  it("refuses an undefined parameter before anything reaches the server", async () => {
+    const c = client()
+    const db = await load()
+    await expect(db.query("SELECT $1", [undefined])).rejects.toThrow(
+      /parameter 0 is undefined/
+    )
+    expect(c.query).not.toHaveBeenCalled()
+    expect(c.release).toHaveBeenCalledTimes(1)
+  })
+
+  it("accepts null", async () => {
+    const c = client()
+    await (await load()).query("SELECT $1", [null])
+    expect(c.query).toHaveBeenCalledWith("SELECT $1", [null])
+  })
+})
+
+describe("execute()", () => {
+  it("returns rowCount as affectedRows", async () => {
+    client({ fields: [], rows: [], rowCount: 2 })
+    expect(await (await load()).execute("UPDATE t SET x = 1")).toEqual({
+      affectedRows: 2,
+    })
+  })
+})
+
+describe("transaction()", () => {
+  it("commits when the callback returns", async () => {
+    const c = client({ fields: [], rows: [{ n: 1 }], rowCount: 1 })
+    const db = await load()
+    const out = await db.transaction(async (tx) => {
+      await tx.execute("UPDATE t SET x = $1", [1])
+      return tx.query("SELECT 1 AS n")
+    })
+    expect(out).toEqual([{ n: 1 }])
+    expect(c.query.mock.calls.map((x) => x[0])).toEqual([
+      "BEGIN",
+      "UPDATE t SET x = $1",
+      "SELECT 1 AS n",
+      "COMMIT",
+    ])
+    expect(c.release).toHaveBeenCalledWith(undefined)
+  })
+
+  it("rolls back and rethrows when the callback throws", async () => {
+    const c = client()
+    const db = await load()
+    await expect(
+      db.transaction(async () => {
+        throw new Error("nope")
+      })
+    ).rejects.toThrow("nope")
+    expect(c.query.mock.calls.map((x) => x[0])).toEqual(["BEGIN", "ROLLBACK"])
+    expect(c.release).toHaveBeenCalledWith(undefined)
+  })
+
+  it("destroys the client when the rollback itself fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const c = client()
+    const broken = new Error("connection lost")
+    c.query.mockImplementation(async (sql: string) => {
+      if (sql === "ROLLBACK") throw broken
+      return { fields: [], rows: [], rowCount: 0 }
+    })
+    const db = await load()
+    await expect(
+      db.transaction(async () => {
+        throw new Error("nope")
+      })
+    ).rejects.toThrow("nope")
+    expect(c.release).toHaveBeenCalledWith(broken)
+  })
+})
+
+describe("dbErrorKind()", () => {
+  it.each([
+    [{ code: "23505" }, "unique"],
+    [{ code: "23503" }, "foreign-key"],
+    [{ code: "57014" }, "timeout"],
+    [new Error("Timed out acquiring DB connection after 12000ms"), "timeout"],
+    [{ code: "08006" }, "connection"],
+    [{ code: "57P01" }, "connection"],
+    [{ code: "ECONNREFUSED" }, "connection"],
+    [new Error("Connection terminated unexpectedly"), "connection"],
+    [{ code: "42601" }, null],
+    [new Error("other"), null],
+    ["text", null],
+  ])("%o → %s", async (err, kind) => {
+    expect((await load()).dbErrorKind(err)).toBe(kind)
+  })
+})
+
+describe("slow-query log", () => {
+  it("logs the duration and the SQL, never the parameters", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const c = client()
+    c.query.mockImplementation(
+      () =>
+        new Promise((r) =>
+          setTimeout(() => r({ fields: [], rows: [], rowCount: 0 }), 15)
+        )
+    )
+    const db = await load({ ...VALID, DB_SLOW_QUERY_MS: "5" })
+    await db.query("SELECT secret FROM t WHERE email = $1", ["ana@example.com"])
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(/slow query \(\d+ ms\): SELECT secret FROM t/)
+    )
+    expect(warn.mock.calls.flat().join(" ")).not.toContain("ana@example.com")
   })
 })

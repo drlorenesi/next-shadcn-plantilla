@@ -1,5 +1,9 @@
 # Checks every push to main and every pull request: the project type-checks,
 # lints and builds.
+# feature:db-start
+# db-integration runs the database modules against real servers
+# (docker-compose.db.yml), on plain Node and inside `next start`.
+# feature:db-end
 name: CI
 
 on:
@@ -34,3 +38,25 @@ jobs:
       - run: npm test
       # feature:db-end
       - run: npm run build
+  # feature:db-start
+
+  db-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run db:up
+      - run: npm run test:db
+      - run: node scripts/check-next-db.mjs --docker
+
+      - name: Server logs
+        if: failure()
+        run: docker compose -f docker-compose.db.yml logs --tail 200
+  # feature:db-end

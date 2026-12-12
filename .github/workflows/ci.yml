@@ -1,7 +1,9 @@
-# Checks every push to main and every pull request: the template type-checks
-# and lints, and a plain project built from it (scripts/make-plain.mjs) still
-# builds. The same checks run again in release.yml before a Release, so a
-# problem shows up here first, not at release time.
+# Checks every push to main and every pull request: the template type-checks,
+# lints and passes its unit tests, and a plain project built from it
+# (scripts/make-plain.mjs) still builds. The same checks run again in
+# release.yml before a Release, so a problem shows up here first, not at
+# release time. db-integration runs the database modules against real
+# SQL Server, MySQL and PostgreSQL servers.
 name: CI
 
 on:
@@ -29,11 +31,40 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Typecheck and lint the template
+      - name: Typecheck, lint and unit-test the template
         run: |
           npm ci
           npm run typecheck
           npm run lint
+          npm test
 
       - name: Check a plain project builds
         run: node scripts/make-plain.mjs --check
+
+  db-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # The same servers as on a developer's machine: docker-compose.db.yml,
+      # with the settings in tests/integration/docker.env.
+      - name: Start SQL Server, MySQL and PostgreSQL
+        run: npm run db:up
+
+      - name: Integration tests (tests/integration)
+        run: npm run test:db
+
+      - name: Inside a production Next.js server (scripts/check-next-db.mjs)
+        run: node scripts/check-next-db.mjs --docker
+
+      - name: Server logs
+        if: failure()
+        run: docker compose -f docker-compose.db.yml logs --tail 200

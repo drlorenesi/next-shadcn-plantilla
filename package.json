@@ -15,12 +15,15 @@
     "typecheck": "next typegen && tsc --noEmit",
     "preversion": "node scripts/make-plain.mjs --check",
     "postversion": "git push --follow-tags",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --project unit",
+    "test:watch": "vitest --project unit",
+    "test:db": "vitest run --project integration",
     "db:check": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-db.ts",
     "db:check-postgres": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-postgres.ts",
     "db:check-mysql": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-mysql.ts",
-    "db:check-mssql": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-mssql.ts"
+    "db:check-mssql": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-mssql.ts",
+    "db:up": "docker compose -f docker-compose.db.yml up -d --wait",
+    "db:down": "docker compose -f docker-compose.db.yml down -v"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

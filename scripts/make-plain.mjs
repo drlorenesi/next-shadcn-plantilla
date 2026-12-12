@@ -100,11 +100,23 @@ const FEATURES = [
         "scripts/_check-utils.ts",
         "tests/db/_helpers.ts",
         "tests/db/db-types.test.ts",
+        "tests/integration/_suite.ts",
+        "tests/integration/_shutdown-child.ts",
+        "tests/integration/docker.env",
+        "scripts/check-next-db.mjs",
+        "docker-compose.db.yml",
         "vitest.config.ts",
         "docs/db-modules/query-abstraction.md",
       ],
       packages: ["vitest"],
-      scripts: ["test", "test:watch", "db:check"],
+      scripts: [
+        "test",
+        "test:watch",
+        "test:db",
+        "db:check",
+        "db:up",
+        "db:down",
+      ],
     },
     options: [
       {
@@ -114,6 +126,7 @@ const FEATURES = [
           "lib/db/mssql.ts",
           "scripts/check-mssql.ts",
           "tests/db/mssql.test.ts",
+          "tests/integration/mssql.test.ts",
           "docs/db-modules/mssql-testing-report.md",
         ],
         packages: ["mssql", "@types/mssql"],
@@ -126,6 +139,7 @@ const FEATURES = [
           "lib/db/mysql.ts",
           "scripts/check-mysql.ts",
           "tests/db/mysql.test.ts",
+          "tests/integration/mysql.test.ts",
           "docs/db-modules/mysql-testing-report.md",
         ],
         packages: ["mysql2"],
@@ -138,6 +152,7 @@ const FEATURES = [
           "lib/db/postgres.ts",
           "scripts/check-postgres.ts",
           "tests/db/postgres.test.ts",
+          "tests/integration/postgres.test.ts",
           "docs/db-modules/postgres-testing-report.md",
         ],
         packages: ["pg", "@types/pg"],
@@ -158,7 +173,7 @@ const FEATURE_MARKER =
 const MARKED_EXTENSIONS = new Set([".md", ".ts", ".tsx", ".mjs", ".js", ".css"])
 // Files without one of those extensions that may carry feature markers
 // (`# feature:…` lines; the `plain:` markers don't apply to them).
-const MARKED_FILES = new Set([".env.example"])
+const MARKED_FILES = new Set([".env.example", "docker.env"])
 const FEATURE_ONLY_EXTENSIONS = new Set([".yml", ".yaml"])
 const SKIP_DIRS = new Set([
   "node_modules",

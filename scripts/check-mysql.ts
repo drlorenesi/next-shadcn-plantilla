@@ -6,6 +6,7 @@ import {
   checkAcquireTimeout,
   expect,
   runChecks,
+  withoutSlowLog,
 } from "./_check-utils.ts"
 
 async function main() {
@@ -88,15 +89,69 @@ async function main() {
         name: "Pool serves 50 concurrent queries",
         run: async () => {
           const n = 50
-          const results = await Promise.all(
-            Array.from({ length: n }, (_, i) =>
-              db.runQuery("SELECT ? AS n, SLEEP(0.05) AS waited", [i])
+          const results = await withoutSlowLog(() =>
+            Promise.all(
+              Array.from({ length: n }, (_, i) =>
+                db.runQuery("SELECT ? AS n, SLEEP(0.05) AS waited", [i])
+              )
             )
           )
           const ok = results.every(
             (r, i) => r.kind === "rows" && r.rows[0][0] === String(i)
           )
           expect(ok, "some concurrent results were missing or out of order")
+        },
+      },
+      {
+        name: "Connection encrypted (TLS)",
+        run: async () => {
+          const [row] = await db.query<{ Value: string }>(
+            "SHOW SESSION STATUS LIKE 'Ssl_cipher'"
+          )
+          if (!row?.Value)
+            throw new CheckWarning(
+              "NOT encrypted: set MYSQL_SSL=true (or MYSQL_SSL_CA / MYSQL_SSL_INSECURE)"
+            )
+          return `cipher ${row.Value}`
+        },
+      },
+      {
+        name: "ping() answers",
+        run: () => db.ping(),
+      },
+      {
+        name: "DATE reads as YYYY-MM-DD",
+        run: async () => {
+          const [row] = await db.query<{ d: unknown }>(
+            "SELECT CAST('2026-11-01' AS DATE) AS d"
+          )
+          expect(row.d === "2026-11-01", `got ${String(row.d)}`)
+        },
+      },
+      {
+        name: "transaction: execute counts rows, a throw rolls back",
+        run: async () => {
+          const marker = new Error("rollback on purpose")
+          let counted = -1
+          const err = await db
+            .transaction(async (tx) => {
+              await tx.execute("CREATE TEMPORARY TABLE plantilla_check (n INT)")
+              counted = (
+                await tx.execute(
+                  "INSERT INTO plantilla_check (n) VALUES (?), (?)",
+                  [1, 2]
+                )
+              ).affectedRows
+              await tx.execute("DROP TEMPORARY TABLE plantilla_check")
+              throw marker
+            })
+            .catch((e: unknown) => e)
+          if (err !== marker && /denied/i.test(String(err)))
+            throw new CheckWarning(
+              "the user can't create temporary tables; skipped"
+            )
+          expect(err === marker, `transaction failed: ${String(err)}`)
+          expect(counted === 2, `affectedRows=${counted}`)
         },
       },
       {

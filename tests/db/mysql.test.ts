@@ -22,8 +22,12 @@ const KEYS = [
   "MYSQL_DATABASE",
   "MYSQL_USER",
   "MYSQL_PASSWORD",
+  "MYSQL_SSL",
   "MYSQL_SSL_CA",
   "MYSQL_SSL_INSECURE",
+  "MYSQL_POOL_MAX",
+  "MYSQL_QUERY_TIMEOUT_MS",
+  "DB_SLOW_QUERY_MS",
 ] as const
 
 const VALID = {
@@ -231,7 +235,162 @@ describe("query<T>()", () => {
     mocks.getConnection.mockResolvedValue(conn)
     const db = await load()
 
-    await expect(db.query("UPDATE t SET x = 1")).rejects.toThrow(/runQuery/)
+    await expect(db.query("UPDATE t SET x = 1")).rejects.toThrow(/use execute/)
     expect(conn.release).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("TLS and plaintext", () => {
+  it("MYSQL_SSL=true verifies against the system CAs", async () => {
+    ;(await load({ ...VALID, MYSQL_SSL: "true" })).getPool()
+    expect(lastOptions().ssl).toEqual({})
+  })
+
+  it("warns when a remote host would be reached without TLS", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    ;(await load()).getPool()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(/db\.local WITHOUT TLS/)
+    )
+  })
+
+  it("doesn't warn for localhost or with TLS on", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    ;(await load({ ...VALID, MYSQL_HOST: "127.0.0.1" })).getPool()
+    globalThis.__dbPool = undefined
+    ;(await load({ ...VALID, MYSQL_SSL: "true" })).getPool()
+    expect(warn).not.toHaveBeenCalled()
+  })
+})
+
+describe("safety options", () => {
+  it("returns DATE as a string and never expands object parameters", async () => {
+    ;(await load()).getPool()
+    expect(lastOptions()).toMatchObject({
+      dateStrings: ["DATE"],
+      stringifyObjects: true,
+      timezone: "Z",
+    })
+  })
+
+  it("takes the pool size from the environment; empty means the default", async () => {
+    ;(await load({ ...VALID, MYSQL_POOL_MAX: "4" })).getPool()
+    expect(lastOptions().connectionLimit).toBe(4)
+    globalThis.__dbPool = undefined
+    ;(await load({ ...VALID, MYSQL_PORT: "" })).getPool()
+    expect(lastOptions().port).toBe(3306)
+  })
+})
+
+function connection(result: unknown = []) {
+  const c = {
+    query: vi.fn().mockResolvedValue([result, []]),
+    release: vi.fn(),
+    destroy: vi.fn(),
+    beginTransaction: vi.fn().mockResolvedValue(undefined),
+    commit: vi.fn().mockResolvedValue(undefined),
+    rollback: vi.fn().mockResolvedValue(undefined),
+    ping: vi.fn().mockResolvedValue(undefined),
+  }
+  mocks.getConnection.mockResolvedValue(c)
+  return c
+}
+
+describe("parameters", () => {
+  it("refuses an undefined parameter before anything reaches the server", async () => {
+    const c = connection()
+    const db = await load()
+    await expect(db.query("SELECT ?", [undefined])).rejects.toThrow(
+      /parameter 0 is undefined/
+    )
+    expect(c.query).not.toHaveBeenCalled()
+    expect(c.release).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("execute()", () => {
+  it("returns affectedRows and the new AUTO_INCREMENT id as a string", async () => {
+    connection({ affectedRows: 1, insertId: 42 })
+    expect(
+      await (await load()).execute("INSERT INTO t VALUES (?)", [1])
+    ).toEqual({ affectedRows: 1, insertId: "42" })
+  })
+
+  it("omits insertId when there is none", async () => {
+    connection({ affectedRows: 0, insertId: 0 })
+    expect(await (await load()).execute("UPDATE t SET x = 1")).toEqual({
+      affectedRows: 0,
+    })
+  })
+
+  it("refuses a statement that returns rows", async () => {
+    connection([{ a: 1 }])
+    await expect((await load()).execute("SELECT 1")).rejects.toThrow(
+      /use query/
+    )
+  })
+})
+
+describe("transaction()", () => {
+  it("commits when the callback returns, and releases", async () => {
+    const c = connection({ affectedRows: 1, insertId: 0 })
+    const db = await load()
+    await db.transaction((tx) => tx.execute("UPDATE t SET x = 1"))
+    expect(c.beginTransaction).toHaveBeenCalled()
+    expect(c.commit).toHaveBeenCalled()
+    expect(c.rollback).not.toHaveBeenCalled()
+    expect(c.release).toHaveBeenCalledTimes(1)
+  })
+
+  it("rolls back and rethrows when the callback throws", async () => {
+    const c = connection()
+    const db = await load()
+    await expect(
+      db.transaction(async () => {
+        throw new Error("nope")
+      })
+    ).rejects.toThrow("nope")
+    expect(c.rollback).toHaveBeenCalled()
+    expect(c.commit).not.toHaveBeenCalled()
+    expect(c.release).toHaveBeenCalledTimes(1)
+  })
+
+  it("destroys the connection when the rollback itself fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const c = connection()
+    c.rollback.mockRejectedValue(new Error("lost"))
+    const db = await load()
+    await expect(
+      db.transaction(async () => {
+        throw new Error("nope")
+      })
+    ).rejects.toThrow("nope")
+    expect(c.destroy).toHaveBeenCalled()
+    expect(c.release).not.toHaveBeenCalled()
+  })
+})
+
+describe("ping()", () => {
+  it("pings and releases", async () => {
+    const c = connection()
+    await (await load()).ping()
+    expect(c.ping).toHaveBeenCalled()
+    expect(c.release).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("dbErrorKind()", () => {
+  it.each([
+    [{ errno: 1062, code: "ER_DUP_ENTRY" }, "unique"],
+    [{ errno: 1451 }, "foreign-key"],
+    [{ errno: 1452 }, "foreign-key"],
+    [{ errno: 3024 }, "timeout"],
+    [new Error("Timed out acquiring DB connection after 5000ms"), "timeout"],
+    [{ code: "PROTOCOL_CONNECTION_LOST" }, "connection"],
+    [{ code: "ECONNREFUSED" }, "connection"],
+    [{ errno: 1064 }, null],
+    [null, null],
+  ])("%o → %s", async (err, kind) => {
+    expect((await load()).dbErrorKind(err)).toBe(kind)
   })
 })

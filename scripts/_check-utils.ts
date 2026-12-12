@@ -185,3 +185,19 @@ function hintFor(err: unknown): string | undefined {
     return "Server certificate is not trusted — set *_SSL_CA (preferred) or *_SSL_INSECURE=true (dev only)."
   return undefined
 }
+
+/**
+ * Runs `fn` with the slow-query log off. The concurrency checks queue more
+ * queries than the pool has connections on purpose; SQL Server's timing
+ * includes that wait, and every query would be logged as slow.
+ */
+export async function withoutSlowLog<T>(fn: () => Promise<T>): Promise<T> {
+  const before = process.env.DB_SLOW_QUERY_MS
+  process.env.DB_SLOW_QUERY_MS = "0"
+  try {
+    return await fn()
+  } finally {
+    if (before === undefined) delete process.env.DB_SLOW_QUERY_MS
+    else process.env.DB_SLOW_QUERY_MS = before
+  }
+}

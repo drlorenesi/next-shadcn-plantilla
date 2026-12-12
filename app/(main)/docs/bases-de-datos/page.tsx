@@ -27,6 +27,7 @@ const toc: TocItem[] = [
   { id: "elegir", label: "Elegir al crear el proyecto" },
   { id: "configurar", label: "Configurar la conexión" },
   { id: "consultar", label: "Consultar desde data/" },
+  { id: "escribir", label: "Escribir y transacciones" },
   { id: "sql-server", label: "Tipos de parámetro en SQL Server" },
   { id: "por-dentro", label: "Lo que hacen los módulos" },
   { id: "publicar", label: "Antes de publicar" },
@@ -124,13 +125,54 @@ node scripts/make-plain.mjs --name "Mi sitio" --db none`}
             configuración.
           </li>
         </DocsList>
-        <p>
-          La conexión siempre va cifrada y verifica el certificado del servidor.
-          Si tu servidor usa un certificado propio, pon su certificado de
-          autoridad en <Code>*_SSL_CA</Code>. <Code>*_SSL_INSECURE=true</Code>{" "}
-          omite la verificación: úsalo solo en desarrollo (el módulo lo advierte
-          en la consola).
-        </p>
+        <DocsSubsection id="cifrado" title="Cifrado (TLS)">
+          <DocsList>
+            <li>
+              <strong>SQL Server</strong> siempre cifra la conexión y verifica
+              el certificado del servidor.
+            </li>
+            <li>
+              <strong>MySQL y PostgreSQL</strong> no cifran si no se lo pides:
+              es lo que hacen sus controladores. Activa el cifrado con{" "}
+              <Code>MYSQL_SSL=true</Code> o <Code>POSTGRES_SSL=true</Code> (o{" "}
+              <Code>?sslmode=verify-full</Code> en <Code>DATABASE_URL</Code>
+              ). Sin cifrado, el módulo avisa en la consola cada vez que crea el
+              pool, salvo con <Code>localhost</Code>. En una red interna sin TLS
+              puede ser una decisión válida, pero que sea una decisión.
+            </li>
+            <li>
+              Si el servidor usa un certificado propio, pon su certificado de
+              autoridad en <Code>*_SSL_CA</Code>.{" "}
+              <Code>*_SSL_INSECURE=true</Code> cifra sin verificar el
+              certificado: úsalo solo en desarrollo (el módulo lo advierte).
+            </li>
+          </DocsList>
+        </DocsSubsection>
+        <DocsSubsection id="opcionales" title="Variables opcionales">
+          <DocsList>
+            <li>
+              <Code>*_POOL_MAX</Code>: conexiones por instancia de la app (10; 3
+              en desarrollo).
+            </li>
+            <li>
+              <Code>*_QUERY_TIMEOUT_MS</Code>: límite de cada consulta (15 s en
+              SQL Server, 30 s en MySQL y PostgreSQL). En MySQL limita solo las
+              lecturas.
+            </li>
+            <li>
+              <Code>MSSQL_INSTANCE</Code>: una instancia con nombre (
+              <Code>SERVIDOR\INSTANCIA</Code>); el servidor va en{" "}
+              <Code>MSSQL_HOST</Code> y el puerto lo da SQL Server Browser.{" "}
+              <Code>MSSQL_DOMAIN</Code>: inicio de sesión de Windows (NTLM) con
+              el dominio del usuario.
+            </li>
+            <li>
+              <Code>DB_SLOW_QUERY_MS</Code>: registra en la consola las
+              consultas que tardan más (1000 ms; <Code>0</Code> lo apaga).
+              Muestra la duración y el inicio del SQL, nunca los parámetros.
+            </li>
+          </DocsList>
+        </DocsSubsection>
         <DocsSubsection id="env-example" title="Descargar .env.example">
           <EnvExampleDownload />
         </DocsSubsection>
@@ -187,6 +229,82 @@ export async function getProducts(): Promise<Product[]> {
             <Code>DECIMAL</Code> son número en SQL Server y texto en MySQL y
             PostgreSQL.
           </li>
+          <li>
+            Las fechas no dependen de la zona horaria de la máquina. Una columna{" "}
+            <Code>DATE</Code> llega como <Code>&quot;2026-11-01&quot;</Code> en
+            MySQL y PostgreSQL; en SQL Server llega como <Code>Date</Code>:
+            conviértela con <Code>dateOnly()</Code> de{" "}
+            <Code>lib/db/db-types.ts</Code>. Una fecha y hora sin zona (
+            <Code>DATETIME</Code>, <Code>timestamp</Code>) se lee como hora UTC
+            en los tres: muéstrala con <Code>timeZone: &quot;UTC&quot;</Code>.
+          </li>
+          <li>
+            Un parámetro <Code>undefined</Code> es un error, no un{" "}
+            <Code>NULL</Code>: así un nombre de campo mal escrito falla en vez
+            de devolver cero filas. Pasa <Code>null</Code> cuando quieras{" "}
+            <Code>NULL</Code>.
+          </li>
+        </DocsList>
+      </DocsSection>
+
+      <DocsSection id="escribir" title="Escribir y transacciones">
+        <p>
+          <Code>execute()</Code> corre un <Code>INSERT</Code>,{" "}
+          <Code>UPDATE</Code> o <Code>DELETE</Code> y devuelve cuántas filas
+          cambió (<Code>affectedRows</Code>): cero significa que el registro ya
+          no existe. <Code>transaction()</Code> corre varias instrucciones en
+          una sola conexión: confirma si la función termina y deshace todo si
+          lanza un error. <Code>dbErrorKind()</Code> traduce el error del motor
+          a <Code>&quot;unique&quot;</Code>,{" "}
+          <Code>&quot;foreign-key&quot;</Code>, <Code>&quot;timeout&quot;</Code>{" "}
+          o <Code>&quot;connection&quot;</Code>, para que <Code>data/</Code>{" "}
+          devuelva su propio código sin conocer los números de cada motor.
+        </p>
+        <CodeBlock>
+          {`// data/categories.ts
+import { dbErrorKind, execute, transaction } from "@/lib/db/postgres"
+
+export async function renameCategory(code: string, name: string) {
+  try {
+    const { affectedRows } = await execute(
+      "UPDATE categorias SET nombre = $1 WHERE codigo = $2",
+      [name, code]
+    )
+    return affectedRows === 0 ? "missing" : null
+  } catch (err) {
+    if (dbErrorKind(err) === "unique") return "name"
+    throw err
+  }
+}
+
+export async function moveProducts(from: string, to: string) {
+  return transaction(async (tx) => {
+    await tx.execute("UPDATE productos SET categoria = $1 WHERE categoria = $2", [to, from])
+    await tx.execute("DELETE FROM categorias WHERE codigo = $1", [from])
+  })
+}`}
+        </CodeBlock>
+        <DocsList>
+          <li>
+            Dentro de una transacción, espera cada instrucción antes de la
+            siguiente (<Code>await</Code>): comparten una conexión.
+          </li>
+          <li>
+            En SQL Server, cada llamada corre por separado (
+            <Code>sp_executesql</Code>): una tabla temporal (<Code>#tabla</Code>
+            ) desaparece al terminar la llamada que la creó, aun dentro de una
+            transacción. Créala y úsala en la misma instrucción.
+          </li>
+          <li>
+            Para el id de un registro nuevo usa <Code>RETURNING id</Code>{" "}
+            (PostgreSQL) u <Code>OUTPUT INSERTED.Id</Code> (SQL Server) con{" "}
+            <Code>query()</Code>; en MySQL, <Code>execute()</Code> devuelve{" "}
+            <Code>insertId</Code>.
+          </li>
+          <li>
+            <Code>ping()</Code> hace una consulta mínima: sirve para una ruta de
+            disponibilidad (readiness), separada de <Code>/api/health</Code>.
+          </li>
         </DocsList>
       </DocsSection>
 
@@ -223,8 +341,15 @@ await query<Product>(
           </li>
           <li>
             Limitan el tiempo de cada consulta (15 s en SQL Server, 30 s en
-            MySQL y PostgreSQL) y el de espera por una conexión libre. Un
-            reporte que necesita más debe paginarse o resumirse de antemano.
+            MySQL y PostgreSQL, ajustable) y el de espera por una conexión
+            libre. Un reporte que necesita más debe paginarse o resumirse de
+            antemano.
+          </li>
+          <li>
+            Al apagarse el servidor (<Code>SIGTERM</Code>), cierran el pool solo
+            cuando lleva medio segundo sin trabajo. <Code>next start</Code>{" "}
+            termina primero las peticiones en curso, y una petición que hace dos
+            consultas necesita el pool abierto para la segunda.
           </li>
           <li>
             Se identifican ante el servidor con el nombre del sitio de{" "}
@@ -269,16 +394,58 @@ await query<Product>(
             poolers descartan los límites de tiempo que fija el módulo.
           </li>
         </DocsList>
+        <DocsSubsection id="lista" title="Lista antes de salir a producción">
+          <DocsList ordered>
+            <li>
+              <Code>npm run db:check</Code> pasa contra el servidor real, desde
+              la máquina donde correrá la app.
+            </li>
+            <li>
+              La conexión va cifrada, o hay una razón escrita para que no (la
+              consola no muestra el aviso de TLS).
+            </li>
+            <li>El usuario de la base tiene los permisos justos.</li>
+            <li>
+              Con <Code>next dev</Code> abierto, guardar un archivo diez veces
+              no sube las sesiones de la app en el servidor por encima de 3.
+            </li>
+            <li>
+              Una prueba de un día: una consulta cada pocos minutos, incluida
+              una después de una hora sin uso (algunos firewalls cortan las
+              conexiones inactivas), sin errores.
+            </li>
+          </DocsList>
+        </DocsSubsection>
       </DocsSection>
 
       <DocsSection id="pruebas" title="Pruebas y verificación">
+        <p>Tres niveles, de lo más rápido a lo más real:</p>
+        <DocsList>
+          <li>
+            <Code>npm test</Code>: pruebas unitarias con Vitest. Reemplazan los
+            controladores por simulaciones, así que no necesitan una base:
+            comprueban la configuración, el cifrado, los límites, las
+            transacciones y la clasificación de errores.
+          </li>
+          <li>
+            <Code>npm run test:db</Code>: las mismas operaciones contra
+            servidores reales (<Code>tests/integration/</Code>). Levántalos con{" "}
+            <Code>npm run db:up</Code> (Docker; SQL Server necesita Rosetta en
+            un Mac con Apple Silicon) y bórralos con{" "}
+            <Code>npm run db:down</Code>. Prueban inyección, acentos, fechas en
+            varias zonas horarias, límites de tiempo, 50 consultas a la vez,
+            sesiones cortadas por el servidor y el apagado ordenado.
+          </li>
+          <li>
+            <Code>node scripts/check-next-db.mjs --docker</Code>: compila una
+            copia del proyecto, la arranca con <Code>next start</Code> y prueba
+            200 peticiones a la vez, la base caída y recuperada, y un{" "}
+            <Code>SIGTERM</Code> a media petición.
+          </li>
+        </DocsList>
         <p>
-          <Code>npm test</Code> corre las pruebas de los módulos con Vitest.
-          Reemplazan los controladores por simulaciones, así que no necesitan
-          una base real: comprueban la configuración, los límites, la reconexión
-          tras un error y el formato de los resultados.{" "}
-          <Code>npm run db:check</Code> es lo contrario: se conecta a las bases
-          de tu <Code>.env.local</Code>.
+          El CI corre los tres en cada cambio. <Code>npm run db:check</Code> es
+          aparte: se conecta a las bases de tu <Code>.env.local</Code>.
         </p>
         <p>
           Los scripts de <Code>db:check</Code> corren con Node directamente (sin
@@ -291,14 +458,20 @@ await query<Product>(
         <DocsSubsection title="Agregar">
           <p>
             Copia de la plantilla (de la misma versión) el módulo, su script{" "}
-            <Code>scripts/check-*.ts</Code>, su prueba en <Code>tests/db/</Code>{" "}
-            y su sección de <Code>.env.example</Code>; instala su paquete y
-            agrega su script <Code>db:check-*</Code> en{" "}
-            <Code>package.json</Code> y su entrada en{" "}
-            <Code>scripts/check-db.ts</Code>. Si es el primero, copia también{" "}
-            <Code>lib/db/db-types.ts</Code>, <Code>scripts/check-db.ts</Code>,{" "}
+            <Code>scripts/check-*.ts</Code>, sus pruebas en{" "}
+            <Code>tests/db/</Code> y <Code>tests/integration/</Code>, y sus
+            secciones de <Code>.env.example</Code>,{" "}
+            <Code>tests/integration/docker.env</Code> y{" "}
+            <Code>docker-compose.db.yml</Code>; instala su paquete y agrega su
+            script <Code>db:check-*</Code> en <Code>package.json</Code>. Si es
+            el primero, copia también <Code>lib/db/db-types.ts</Code>,{" "}
+            <Code>scripts/check-db.ts</Code>,{" "}
             <Code>scripts/_check-utils.ts</Code>,{" "}
-            <Code>tests/db/_helpers.ts</Code> y <Code>vitest.config.ts</Code>.
+            <Code>scripts/check-next-db.mjs</Code>,{" "}
+            <Code>tests/db/_helpers.ts</Code>, los archivos de{" "}
+            <Code>tests/integration/</Code> que empiezan con <Code>_</Code>,{" "}
+            <Code>vitest.config.ts</Code>, los scripts <Code>test*</Code> y{" "}
+            <Code>db:*</Code>, y el trabajo <Code>db-integration</Code> del CI.
           </p>
         </DocsSubsection>
         <DocsSubsection title="Quitar">

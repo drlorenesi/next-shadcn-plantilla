@@ -1,0 +1,63 @@
+# Throwaway database servers for `npm run test:db` (tests/integration) and the
+# CI job that runs it. Start them with `npm run db:up`, remove them (data
+# included) with `npm run db:down`. Ports are unusual on purpose, so they
+# don't clash with a database already running on this machine. The values
+# match tests/integration/docker.env.
+#
+# SQL Server's image is amd64 only: on Apple Silicon, turn on "Use Rosetta"
+# in Docker Desktop's settings.
+
+services:
+  # feature:db.postgres-start
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: plantilla_test
+    ports:
+      - "15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # feature:db.postgres-end
+  # feature:db.mysql-start
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql
+      MYSQL_DATABASE: plantilla_test
+    ports:
+      - "13306:3306"
+    healthcheck:
+      # TCP, not the socket: the image's first, temporary server has no
+      # network, so this only passes once the real one is up.
+      test:
+        ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -pmysql --silent"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  # feature:db.mysql-end
+  # feature:db.mssql-start
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Plantilla-Test-1
+    ports:
+      - "11433:1433"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Plantilla-Test-1 -Q 'SELECT 1' -b -o /dev/null",
+        ]
+      interval: 3s
+      timeout: 10s
+      retries: 60
+      start_period: 20s
+  # feature:db.mssql-end

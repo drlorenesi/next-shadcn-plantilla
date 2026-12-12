@@ -7,6 +7,13 @@ const mocks = vi.hoisted(() => ({
   ctor: vi.fn(),
   connect: vi.fn(),
   request: vi.fn(),
+  txRequest: vi.fn(),
+  tx: {
+    begin: vi.fn(),
+    commit: vi.fn(),
+    rollback: vi.fn(),
+    on: vi.fn(),
+  },
 }))
 
 // lib/db/mssql.ts uses the default import (mssql has no named ESM exports).
@@ -23,6 +30,13 @@ vi.mock("mssql", () => ({
         return mocks.connect(this)
       }
     },
+    // new Request(transaction): a statement inside a transaction.
+    Request: function () {
+      return mocks.txRequest()
+    },
+    Transaction: function () {
+      return mocks.tx
+    },
   },
 }))
 
@@ -34,6 +48,10 @@ const KEYS = [
   "MSSQL_PASSWORD",
   "MSSQL_SSL_CA",
   "MSSQL_SSL_INSECURE",
+  "MSSQL_INSTANCE",
+  "MSSQL_DOMAIN",
+  "MSSQL_POOL_MAX",
+  "MSSQL_QUERY_TIMEOUT_MS",
 ] as const
 
 const VALID = {
@@ -62,6 +80,11 @@ beforeEach(() => {
   mocks.connect
     .mockReset()
     .mockImplementation((pool: unknown) => Promise.resolve(pool))
+  mocks.txRequest.mockReset()
+  mocks.tx.begin.mockReset().mockResolvedValue(undefined)
+  mocks.tx.commit.mockReset().mockResolvedValue(undefined)
+  mocks.tx.rollback.mockReset().mockResolvedValue(undefined)
+  mocks.tx.on.mockReset()
   globalThis.__mssqlConnect = undefined
   captureSignalHandlers()
 })
@@ -253,5 +276,139 @@ describe("param() and query<T>()", () => {
     const db = await load()
 
     expect(await db.query("UPDATE t SET x = 1")).toEqual([])
+  })
+})
+
+describe("on-premises options", () => {
+  it("connects to a named instance without a port", async () => {
+    await (await load({ ...VALID, MSSQL_INSTANCE: "SQLEXPRESS" })).getPool()
+    expect(lastConfig().port).toBeUndefined()
+    expect(lastConfig().options.instanceName).toBe("SQLEXPRESS")
+  })
+
+  it("passes the Windows domain (NTLM) when MSSQL_DOMAIN is set", async () => {
+    await (await load({ ...VALID, MSSQL_DOMAIN: "EMPRESA" })).getPool()
+    expect(lastConfig().domain).toBe("EMPRESA")
+  })
+
+  it("treats an empty MSSQL_PORT as the default", async () => {
+    await (await load({ ...VALID, MSSQL_PORT: "" })).getPool()
+    expect(lastConfig().port).toBe(1433)
+  })
+
+  it("takes the pool size and query timeout from the environment", async () => {
+    await (
+      await load({
+        ...VALID,
+        MSSQL_POOL_MAX: "4",
+        MSSQL_QUERY_TIMEOUT_MS: "60000",
+      })
+    ).getPool()
+    expect(lastConfig().pool.max).toBe(4)
+    expect(lastConfig().requestTimeout).toBe(60_000)
+    expect(lastConfig().pool.acquireTimeoutMillis).toBe(60_000)
+  })
+})
+
+function request(
+  result: unknown = { recordset: undefined, rowsAffected: [0] }
+) {
+  const r = { input: vi.fn(), query: vi.fn().mockResolvedValue(result) }
+  mocks.request.mockReturnValue(r)
+  mocks.txRequest.mockReturnValue(r)
+  return r
+}
+
+describe("parameters", () => {
+  it("refuses an undefined parameter, bare or typed, before the query runs", async () => {
+    const r = request()
+    const db = await load()
+    await expect(db.query("SELECT @p0", [undefined])).rejects.toThrow(
+      /parameter 0 is undefined/
+    )
+    await expect(
+      db.query("SELECT @p0, @p1", [1, db.param({} as never, undefined)])
+    ).rejects.toThrow(/parameter 1 is undefined/)
+    expect(r.query).not.toHaveBeenCalled()
+  })
+})
+
+describe("execute()", () => {
+  it("sums rowsAffected across statements", async () => {
+    request({ recordset: undefined, rowsAffected: [2, 3] })
+    expect(await (await load()).execute("UPDATE a ...; UPDATE b ...")).toEqual({
+      affectedRows: 5,
+    })
+  })
+})
+
+describe("transaction()", () => {
+  it("runs statements on the transaction and commits", async () => {
+    request({ recordset: [{ n: 1 }], rowsAffected: [1] })
+    const db = await load()
+    const out = await db.transaction(async (tx) => {
+      await tx.execute("UPDATE t SET x = @p0", [1])
+      return tx.query("SELECT 1 AS n")
+    })
+    expect(out).toEqual([{ n: 1 }])
+    expect(mocks.txRequest).toHaveBeenCalledTimes(2)
+    expect(mocks.request).not.toHaveBeenCalled()
+    expect(mocks.tx.begin).toHaveBeenCalled()
+    expect(mocks.tx.commit).toHaveBeenCalled()
+    expect(mocks.tx.rollback).not.toHaveBeenCalled()
+  })
+
+  it("rolls back and rethrows when the callback throws", async () => {
+    const db = await load()
+    await expect(
+      db.transaction(async () => {
+        throw new Error("nope")
+      })
+    ).rejects.toThrow("nope")
+    expect(mocks.tx.rollback).toHaveBeenCalled()
+    expect(mocks.tx.commit).not.toHaveBeenCalled()
+  })
+
+  it("skips the rollback when SQL Server already rolled back (deadlock, XACT_ABORT)", async () => {
+    const db = await load()
+    await expect(
+      db.transaction(async () => {
+        const onRollback = mocks.tx.on.mock.calls.find(
+          (c) => c[0] === "rollback"
+        )?.[1]
+        onRollback(true)
+        throw new Error("deadlock victim")
+      })
+    ).rejects.toThrow("deadlock victim")
+    expect(mocks.tx.rollback).not.toHaveBeenCalled()
+  })
+})
+
+describe("dbErrorKind()", () => {
+  const named = (name: string, props: object) =>
+    Object.assign(new Error("x"), { name }, props)
+
+  it.each([
+    [{ number: 2627 }, "unique"],
+    [{ number: 2601 }, "unique"],
+    [
+      {
+        number: 547,
+        message:
+          'The DELETE statement conflicted with the REFERENCE constraint "FK_x".',
+      },
+      "foreign-key",
+    ],
+    [
+      { number: 547, message: 'conflicted with the CHECK constraint "CK_x"' },
+      null,
+    ],
+    [named("RequestError", { code: "ETIMEOUT" }), "timeout"],
+    [named("TimeoutError", {}), "timeout"],
+    [named("ConnectionError", { code: "ELOGIN" }), "connection"],
+    [{ code: "ESOCKET" }, "connection"],
+    [{ number: 208 }, null],
+  ])("%o → %s", async (err, kind) => {
+    expect((await load()).dbErrorKind(err)).toBe(kind)
   })
 })

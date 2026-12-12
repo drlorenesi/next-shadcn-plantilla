@@ -149,10 +149,19 @@ export default function Page() {
         <DocsSubsection title="En cada cambio: ci.yml">
           <p>
             Corre con cada <Code>push</Code> a <Code>main</Code> y en cada pull
-            request: revisa los tipos y el código de la plantilla (
-            <Code>npm run typecheck</Code>, <Code>npm run lint</Code>) y
-            comprueba que un proyecto limpio sigue compilando. Así un problema
-            aparece al subir el cambio, no al publicar la versión.
+            request: revisa los tipos, el código y las pruebas unitarias de la
+            plantilla (<Code>npm run typecheck</Code>, <Code>npm run lint</Code>
+            , <Code>npm test</Code>) y comprueba que un proyecto limpio sigue
+            compilando. Así un problema aparece al subir el cambio, no al
+            publicar la versión.
+          </p>
+          <p>
+            Un segundo trabajo, <Code>db-integration</Code>, levanta SQL Server,
+            MySQL y PostgreSQL con <Code>docker-compose.db.yml</Code> y prueba
+            los módulos de <Code>lib/db</Code> contra ellos (
+            <Code>npm run test:db</Code> y{" "}
+            <Code>scripts/check-next-db.mjs</Code>). Tarda más (descarga las
+            imágenes); release.yml no lo repite.
           </p>
         </DocsSubsection>
 
@@ -163,7 +172,10 @@ export default function Page() {
               Revisa que la etiqueta coincida con la versión de{" "}
               <Code>package.json</Code>.
             </li>
-            <li>Repite las revisiones de ci.yml.</li>
+            <li>
+              Repite las revisiones del primer trabajo de ci.yml (no las de
+              bases de datos).
+            </li>
             <li>
               Solo si todo pasa, crea la versión en{" "}
               <ExternalLink href={`${REPO}/releases`}>Releases</ExternalLink>.
@@ -387,10 +399,10 @@ export default function Page() {
         </DocsSubsection>
         <p>
           El proyecto limpio recibe su propio <Code>ci.yml</Code> (tipos, código
-          y compilación en cada cambio) y <Code>dependabot.yml</Code>, pero no
-          el flujo de publicación ni los scripts <Code>preversion</Code> y{" "}
-          <Code>postversion</Code>: cada proyecto decide cómo publica sus
-          versiones.
+          y compilación en cada cambio, y las pruebas de las bases que eligió) y{" "}
+          <Code>dependabot.yml</Code>, pero no el flujo de publicación ni los
+          scripts <Code>preversion</Code> y <Code>postversion</Code>: cada
+          proyecto decide cómo publica sus versiones.
         </p>
         <p>Al cambiar la plantilla:</p>
         <DocsList>

@@ -1,8 +1,13 @@
 // Smoke-check lib/db/mssql.ts against the SQL Server in .env.local.
 // Usage: npm run db:check-mssql
 import * as db from "../lib/db/mssql.ts"
-import { DB_APP_NAME } from "../lib/db/db-types.ts"
-import { CheckWarning, expect, runChecks } from "./_check-utils.ts"
+import { DB_APP_NAME, dateOnly } from "../lib/db/db-types.ts"
+import {
+  CheckWarning,
+  expect,
+  runChecks,
+  withoutSlowLog,
+} from "./_check-utils.ts"
 
 async function main() {
   const { MSSQL_HOST, MSSQL_PORT, MSSQL_DATABASE } = process.env
@@ -83,11 +88,72 @@ async function main() {
         },
       },
       {
+        name: "Connection encrypted (TLS)",
+        run: async () => {
+          let row: { encrypt_option: string } | undefined
+          try {
+            ;[row] = await db.query<{ encrypt_option: string }>(
+              "SELECT encrypt_option FROM sys.dm_exec_connections WHERE session_id = @@SPID"
+            )
+          } catch {
+            throw new CheckWarning(
+              "can't read sys.dm_exec_connections (needs VIEW SERVER STATE); the module always asks for TLS"
+            )
+          }
+          expect(
+            row?.encrypt_option === "TRUE",
+            `encrypt_option=${row?.encrypt_option}`
+          )
+          return "encrypt_option=TRUE"
+        },
+      },
+      {
+        name: "ping() answers",
+        run: () => db.ping(),
+      },
+      {
+        name: "DATE reads as the same day (dateOnly)",
+        run: async () => {
+          const [row] = await db.query<{ d: Date }>(
+            "SELECT CAST('2026-11-01' AS DATE) AS d"
+          )
+          const day = dateOnly(row.d)
+          expect(day === "2026-11-01", `got ${day}`)
+        },
+      },
+      {
+        name: "transaction: execute counts rows, a throw rolls back",
+        run: async () => {
+          const marker = new Error("rollback on purpose")
+          let counted = -1
+          const err = await db
+            .transaction(async (tx) => {
+              // One statement: each query() runs as its own sp_executesql
+              // call, and a #temp table is dropped when that call ends.
+              counted = (
+                await tx.execute(
+                  "CREATE TABLE #plantilla_check (n INT); " +
+                    "INSERT INTO #plantilla_check (n) VALUES (@p0), (@p1)",
+                  [1, 2]
+                )
+              ).affectedRows
+              throw marker
+            })
+            .catch((e: unknown) => e)
+          expect(err === marker, `transaction failed: ${String(err)}`)
+          expect(counted === 2, `affectedRows=${counted}`)
+        },
+      },
+      {
         name: "Pool serves 50 concurrent queries",
         run: async () => {
-          const results = await Promise.all(
-            Array.from({ length: 50 }, (_, i) =>
-              db.runQuery("WAITFOR DELAY '00:00:00.050'; SELECT @p0 AS n", [i])
+          const results = await withoutSlowLog(() =>
+            Promise.all(
+              Array.from({ length: 50 }, (_, i) =>
+                db.runQuery("WAITFOR DELAY '00:00:00.050'; SELECT @p0 AS n", [
+                  i,
+                ])
+              )
             )
           )
           const ok = results.every(

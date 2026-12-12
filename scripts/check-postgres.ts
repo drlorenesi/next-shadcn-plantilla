@@ -8,6 +8,7 @@ import {
   checkAcquireTimeout,
   expect,
   runChecks,
+  withoutSlowLog,
 } from "./_check-utils.ts"
 
 function describeUrl(url: string | undefined) {
@@ -114,15 +115,82 @@ async function main() {
         name: "Pool serves 50 concurrent queries",
         run: async () => {
           const n = 50
-          const results = await Promise.all(
-            Array.from({ length: n }, (_, i) =>
-              db.runQuery("SELECT $1::int AS n, pg_sleep(0.05)", [i])
+          const results = await withoutSlowLog(() =>
+            Promise.all(
+              Array.from({ length: n }, (_, i) =>
+                db.runQuery("SELECT $1::int AS n, pg_sleep(0.05)", [i])
+              )
             )
           )
           const ok = results.every(
             (r, i) => r.kind === "rows" && r.rows[0][0] === String(i)
           )
           expect(ok, "some concurrent results were missing or out of order")
+        },
+      },
+      {
+        // Read from this app's own socket. pg_stat_ssl on the server can't
+        // tell: a proxy that ends TLS in front of the database (Neon's does)
+        // reaches it over a connection of its own.
+        name: "Connection encrypted (TLS)",
+        run: async () => {
+          const client = await db.getConnection()
+          try {
+            const socket = (
+              client as unknown as {
+                connection?: {
+                  stream?: {
+                    encrypted?: boolean
+                    getProtocol?: () => string | null
+                    getCipher?: () => { name: string }
+                  }
+                }
+              }
+            ).connection?.stream
+            if (!socket?.encrypted)
+              throw new CheckWarning(
+                "NOT encrypted: set POSTGRES_SSL=true or ?sslmode=verify-full"
+              )
+            return `${socket.getProtocol?.() ?? "TLS"}, cipher ${socket.getCipher?.().name ?? "?"}`
+          } finally {
+            client.release()
+          }
+        },
+      },
+      {
+        name: "ping() answers",
+        run: () => db.ping(),
+      },
+      {
+        name: "date reads as YYYY-MM-DD, timestamp as UTC",
+        run: async () => {
+          const [row] = await db.query<{ d: unknown; t: Date }>(
+            "SELECT DATE '2026-11-01' AS d, TIMESTAMP '2026-11-01 08:30:00' AS t"
+          )
+          expect(row.d === "2026-11-01", `date: ${String(row.d)}`)
+          const iso = row.t.toISOString()
+          expect(iso === "2026-11-01T08:30:00.000Z", `timestamp: ${iso}`)
+        },
+      },
+      {
+        name: "transaction: execute counts rows, a throw rolls back",
+        run: async () => {
+          const marker = new Error("rollback on purpose")
+          let counted = -1
+          const err = await db
+            .transaction(async (tx) => {
+              await tx.execute("CREATE TEMP TABLE plantilla_check (n int)")
+              counted = (
+                await tx.execute(
+                  "INSERT INTO plantilla_check (n) VALUES ($1), ($2)",
+                  [1, 2]
+                )
+              ).affectedRows
+              throw marker
+            })
+            .catch((e: unknown) => e)
+          expect(err === marker, `transaction failed: ${String(err)}`)
+          expect(counted === 2, `affectedRows=${counted}`)
         },
       },
       {
