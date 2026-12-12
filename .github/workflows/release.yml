@@ -3,7 +3,7 @@
 #   npm version patch   (its postversion script pushes the commit and tag)
 # The tag must match package.json's version (the plain project's README and
 # AGENTS.md cite it). A tag that fails gets no Release, and the
-# /new-plantilla-project skill scaffolds from the latest Release, so a broken
+# /crear-nueva-app skill scaffolds from the latest Release, so a broken
 # tag is never used: fix it with the next patch version.
 name: Release
 

@@ -30,4 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      # feature:db-start
+      - run: npm test
+      # feature:db-end
       - run: npm run build
