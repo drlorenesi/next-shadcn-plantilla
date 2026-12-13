@@ -349,6 +349,17 @@ describe("parameters", () => {
     await (await load()).query("SELECT $1", [null])
     expect(c.query).toHaveBeenCalledWith("SELECT $1", [null])
   })
+
+  it("sends a Date as its UTC ISO string, whatever the machine's zone", async () => {
+    vi.stubEnv("TZ", "America/Guatemala")
+    const c = client()
+    const at = new Date("2026-11-01T15:45:30.120Z")
+    await (await load()).query("SELECT $1, $2", [at, [at]])
+    expect(c.query).toHaveBeenCalledWith("SELECT $1, $2", [
+      "2026-11-01T15:45:30.120Z",
+      ["2026-11-01T15:45:30.120Z"],
+    ])
+  })
 })
 
 describe("execute()", () => {
@@ -414,6 +425,8 @@ describe("dbErrorKind()", () => {
     [{ code: "23503" }, "foreign-key"],
     [{ code: "57014" }, "timeout"],
     [new Error("Timed out acquiring DB connection after 12000ms"), "timeout"],
+    // pg-pool's own wait for a free client, when every one is busy
+    [new Error("timeout exceeded when trying to connect"), "timeout"],
     [{ code: "08006" }, "connection"],
     [{ code: "57P01" }, "connection"],
     [{ code: "ECONNREFUSED" }, "connection"],

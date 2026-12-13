@@ -331,7 +331,15 @@ export function dbErrorKind(err: unknown): DbErrorKind | null {
     return "foreign-key"
   }
   if (e.name === "RequestError" && e.code === "ETIMEOUT") return "timeout"
-  if (e.name === "TimeoutError") return "timeout" // pool acquire (tarn)
+  // A pool with no free connection: tarn's TimeoutError, whose `name` stays
+  // "Error" (the class never sets it), so match the class and the message
+  // mssql gives it instead.
+  if (
+    (err as object).constructor?.name === "TimeoutError" ||
+    e.message?.startsWith("Failed to acquire a connection from the pool")
+  ) {
+    return "timeout"
+  }
   if (e.name === "ConnectionError") return "connection"
   if (e.code === "ESOCKET" || e.code === "ECONNCLOSED") return "connection"
   if (e.number !== undefined && AZURE_TRANSIENT.has(e.number)) {

@@ -150,6 +150,17 @@ describe("server-cut connections", () => {
     onConnection(conn)
     expect(conn.on).toHaveBeenCalledWith("error", expect.any(Function))
   })
+
+  it("sets every new session's clock to UTC and its SELECT time limit", async () => {
+    ;(await load()).getPool()
+    const onConnection = mocks.on.mock.calls.find(
+      (c) => c[0] === "connection"
+    )?.[1]
+    const query = vi.fn().mockResolvedValue(undefined)
+    onConnection({ on: vi.fn(), promise: () => ({ query }) })
+    expect(query).toHaveBeenCalledWith("SET SESSION time_zone = '+00:00'")
+    expect(query).toHaveBeenCalledWith("SET SESSION MAX_EXECUTION_TIME = 30000")
+  })
 })
 
 describe("pool lifecycle", () => {
@@ -189,6 +200,22 @@ describe("getConnection(timeoutMs)", () => {
     const late = { release: vi.fn() }
     pending.resolve(late)
     await vi.waitFor(() => expect(late.release).toHaveBeenCalledTimes(1))
+  })
+
+  it("waits 12 s by default, longer than connectTimeout (10 s)", async () => {
+    vi.useFakeTimers()
+    try {
+      mocks.getConnection.mockReturnValue(new Promise(() => {}))
+      const db = await load()
+      const outcome = db.getConnection().catch((err: Error) => err.message)
+      await vi.advanceTimersByTimeAsync(11_999)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(await outcome).toBe(
+        "Timed out acquiring DB connection after 12000ms"
+      )
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

@@ -69,6 +69,7 @@ const dialect: Dialect = {
   },
   // Without READ_COMMITTED_SNAPSHOT, a plain read waits for another
   // transaction's uncommitted rows instead of skipping them.
+  timestampType: "DATETIME2(3)",
   readsBlockOnUncommitted: true,
 }
 

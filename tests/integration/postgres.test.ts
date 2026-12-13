@@ -41,5 +41,6 @@ runSuite({
       [name]
     )
   },
+  timestampType: "timestamp(3)",
   readsBlockOnUncommitted: false,
 })

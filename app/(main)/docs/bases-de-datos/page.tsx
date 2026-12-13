@@ -396,7 +396,9 @@ await query<Product>(
             Limitan el tiempo de cada consulta (15 s en SQL Server, 30 s en
             MySQL y PostgreSQL, ajustable) y el de espera por una conexión
             libre. Un reporte que necesita más debe paginarse o resumirse de
-            antemano.
+            antemano. En MySQL el límite cubre solo las lecturas: una escritura
+            bloqueada espera el <Code>innodb_lock_wait_timeout</Code> del
+            servidor (50 s por omisión).
           </li>
           <li>
             Al apagarse el servidor (<Code>SIGTERM</Code>), cierran el pool solo

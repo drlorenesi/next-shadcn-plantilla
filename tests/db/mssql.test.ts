@@ -404,7 +404,20 @@ describe("dbErrorKind()", () => {
       null,
     ],
     [named("RequestError", { code: "ETIMEOUT" }), "timeout"],
-    [named("TimeoutError", {}), "timeout"],
+    // tarn's TimeoutError as mssql rethrows it: its name stays "Error"
+    [
+      Object.assign(new (class TimeoutError extends Error {})("x"), {
+        message:
+          "Failed to acquire a connection from the pool: operation timed out for an unknown reason",
+      }),
+      "timeout",
+    ],
+    [
+      new Error(
+        "Failed to acquire a connection from the pool: operation timed out"
+      ),
+      "timeout",
+    ],
     [named("ConnectionError", { code: "ELOGIN" }), "connection"],
     [{ code: "ESOCKET" }, "connection"],
     // Azure SQL's transient errors, raised during a query

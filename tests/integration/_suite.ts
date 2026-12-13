@@ -50,6 +50,10 @@ export type Dialect = {
   dates: string
   /** Turns the driver's DATE value into "YYYY-MM-DD" (identity except SQL Server). */
   readDate(value: unknown): string
+  /** A date-and-time column type without a time zone, to millisecond precision. */
+  timestampType: string
+  /** A SELECT of the session's time zone as column tz, when the engine has one. */
+  sessionTimeZone?: { sql: string; utc: string }
   /** Count of sessions whose application name is p(0). Returns column n. */
   countSessions: string
   /** Kills every session with this application name except the one doing it. */
@@ -167,6 +171,41 @@ export function runSuite(d: Dialect) {
           else process.env.TZ = before
         }
       })
+
+      it("writes a Date and reads back the same instant in any machine time zone", async () => {
+        const at = new Date("2026-11-01T15:45:30.120Z")
+        const before = process.env.TZ
+        await db.execute("DROP TABLE IF EXISTS plantilla_it_times")
+        await db.execute(
+          `CREATE TABLE plantilla_it_times (id INT PRIMARY KEY, t ${d.timestampType} NOT NULL)`
+        )
+        try {
+          for (const tz of ["UTC", "America/Guatemala", "Asia/Tokyo"]) {
+            process.env.TZ = tz
+            await db.execute("DELETE FROM plantilla_it_times")
+            await db.execute(
+              `INSERT INTO plantilla_it_times (id, t) VALUES (1, ${P(0)})`,
+              [at]
+            )
+            const [row] = await db.query(
+              "SELECT t FROM plantilla_it_times WHERE id = 1"
+            )
+            expect((row.t as Date).toISOString(), tz).toBe(at.toISOString())
+          }
+        } finally {
+          if (before === undefined) delete process.env.TZ
+          else process.env.TZ = before
+          await db.execute("DROP TABLE IF EXISTS plantilla_it_times")
+        }
+      })
+
+      it.skipIf(!d.sessionTimeZone)(
+        "runs every session's clock in UTC",
+        async () => {
+          const [row] = await db.query(d.sessionTimeZone!.sql)
+          expect(row.tz).toBe(d.sessionTimeZone!.utc)
+        }
+      )
     })
 
     describe("writes", () => {
@@ -317,6 +356,31 @@ export function runSuite(d: Dialect) {
     })
 
     describe("pool", () => {
+      it("reports a pool with every connection taken as 'timeout', then recovers", async () => {
+        // Hold every connection in an open transaction (no query running, so
+        // the query time limit doesn't end it), then ask for one more.
+        let release!: () => void
+        const gate = new Promise<void>((resolve) => (release = resolve))
+        const holders = Array.from({ length: POOL_MAX }, () =>
+          db.transaction(async (tx) => {
+            await tx.query("SELECT 1 AS ok")
+            await gate
+          })
+        )
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 1_000))
+          const err = await errorOf(
+            db.query("SELECT 1 AS ok"),
+            "a query on a full pool"
+          )
+          expect(db.dbErrorKind(err), String(err)).toBe("timeout")
+        } finally {
+          release()
+          await Promise.all(holders)
+        }
+        expect(await db.query("SELECT 1 AS ok")).toHaveLength(1)
+      })
+
       it("queues 50 concurrent queries on a pool of 5", async () => {
         const results = await Promise.all(
           Array.from({ length: 50 }, (_, i) =>

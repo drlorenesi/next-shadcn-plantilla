@@ -50,7 +50,9 @@ const envSchema = z.object({
   MYSQL_SSL_CA: envText,
   MYSQL_SSL_INSECURE: envFlag,
   MYSQL_POOL_MAX: envInt(defaultPoolMax()),
-  // Server-side limit for SELECTs (MAX_EXECUTION_TIME); writes aren't bounded by it.
+  // Server-side limit for SELECTs (MAX_EXECUTION_TIME). Writes aren't bounded
+  // by it: a write blocked on a lock waits for innodb_lock_wait_timeout (the
+  // server's setting, 50 s by default; SET it per session to change it).
   MYSQL_QUERY_TIMEOUT_MS: envInt(30_000),
 })
 
@@ -158,8 +160,18 @@ function createPool(): Pool {
     // an uncaught exception. The error also reaches the command in flight,
     // and mysql2 removes the dead connection from the pool itself.
     conn.on("error", () => {})
-    ;(conn as unknown as { promise(): PoolConnection })
-      .promise()
+    const session = (conn as unknown as { promise(): PoolConnection }).promise()
+    // The session's clock in UTC. `timezone: "Z"` makes mysql2 read and write
+    // DATETIME as UTC, but TIMESTAMP columns and NOW() follow the server's
+    // time_zone: on a server set to local time they'd come back shifted.
+    // Like the SET below, this runs before the caller's first query (one
+    // connection runs its commands in order).
+    session
+      .query("SET SESSION time_zone = '+00:00'")
+      .catch((err: Error) =>
+        console.warn("[db] could not set the session time zone:", err.message)
+      )
+    session
       .query(`SET SESSION MAX_EXECUTION_TIME = ${timeoutMs}`)
       .catch((err: Error) =>
         console.warn("[db] could not set MAX_EXECUTION_TIME:", err.message)
@@ -183,8 +195,12 @@ export function getPool(): Pool {
 
 // Acquire a connection with a timeout so a starved pool can't hang requests.
 // If the timeout wins, the eventual connection is still released to prevent leaks.
+//
+// The default (12 s) is longer than connectTimeout (10 s), like the PostgreSQL
+// module's: a slow first connection then reports its real error (refused,
+// unreachable) instead of a misleading acquire timeout.
 export async function getConnection(
-  timeoutMs = 5_000
+  timeoutMs = 12_000
 ): Promise<PoolConnection> {
   const connPromise = getPool().getConnection()
   let timedOut = false

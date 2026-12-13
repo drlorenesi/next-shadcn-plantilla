@@ -60,5 +60,7 @@ runSuite({
       for (const { id } of rows) await tx.execute("KILL ?", [Number(id)])
     })
   },
+  timestampType: "DATETIME(3)",
+  sessionTimeZone: { sql: "SELECT @@session.time_zone AS tz", utc: "+00:00" },
   readsBlockOnUncommitted: false,
 })

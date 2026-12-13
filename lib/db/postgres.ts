@@ -263,6 +263,22 @@ export async function getConnection(timeoutMs = 12_000): Promise<PoolClient> {
 /** A query parameter (`$1`, `$2`…). */
 export type SqlParam = unknown
 
+// pg sends a Date parameter in the *machine's* zone ("09:00-06:00" on a
+// server in Guatemala). A `timestamp` column (without time zone) drops that
+// offset and stores 09:00, which this module then reads back as 09:00 UTC:
+// six hours off. Sending the UTC ISO string instead stores the UTC wall-clock
+// time in `timestamp` (PostgreSQL ignores the zone there), the right instant
+// in `timestamptz`, and the UTC date in `date`, matching how dates are read
+// (typeParsers) and how MySQL and SQL Server send them. pg's own switch for
+// this (defaults.parseInputDatesAsUTC) is process-wide, so it's done here.
+function toUtc(value: unknown): unknown {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? value : value.toISOString()
+  }
+  if (Array.isArray(value)) return value.map(toUtc)
+  return value
+}
+
 async function run<T extends QueryResultRow>(
   client: PoolClient,
   sql: string,
@@ -271,7 +287,7 @@ async function run<T extends QueryResultRow>(
   assertParams(params)
   const start = Date.now()
   try {
-    return await client.query<T>(sql, params as unknown[] | undefined)
+    return await client.query<T>(sql, params?.map(toUtc))
   } finally {
     logIfSlow("postgres", sql, start)
   }
@@ -372,6 +388,9 @@ export function dbErrorKind(err: unknown): DbErrorKind | null {
   if (e.code === "23503") return "foreign-key" // foreign_key_violation
   if (e.code === "57014") return "timeout" // query_canceled (statement_timeout)
   if (e.message?.startsWith(ACQUIRE_TIMEOUT_MESSAGE)) return "timeout"
+  // pg-pool's own wait for a free client (connectionTimeoutMillis, 10 s) ends
+  // before getConnection()'s 12 s, so a pool with every client busy fails here.
+  if (e.message === "timeout exceeded when trying to connect") return "timeout"
   // 08xxx: connection exceptions; 57P01–03: the server is shutting down or
   // can't accept connections yet.
   if (e.code?.startsWith("08") || /^57P0[1-3]$/.test(e.code ?? "")) {
