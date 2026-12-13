@@ -1,21 +1,7 @@
-import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { parseEnv } from "node:util"
 import { defineConfig } from "vitest/config"
 
-// The integration tests' servers: tests/integration/docker.env, unless the
-// shell sets the same TEST_* variables (another server, or CI).
-const integrationEnv = {
-  ...parseEnv(
-    readFileSync(
-      new URL("./tests/integration/docker.env", import.meta.url),
-      "utf8"
-    )
-  ),
-  ...Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => key.startsWith("TEST_"))
-  ),
-} as Record<string, string>
+import { integrationEnv } from "./tests/integration/_env.ts"
 
 export default defineConfig({
   resolve: {
@@ -55,6 +41,8 @@ export default defineConfig({
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
           env: integrationEnv,
+          // Stops with a clear message when the test databases aren't running.
+          globalSetup: ["tests/integration/_reachable.ts"],
           testTimeout: 60_000,
           hookTimeout: 120_000,
           // Each file owns its engine's tables and session counts.

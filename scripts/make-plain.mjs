@@ -101,6 +101,8 @@ const FEATURES = [
         "tests/db/_helpers.ts",
         "tests/db/db-types.test.ts",
         "tests/integration/_suite.ts",
+        "tests/integration/_env.ts",
+        "tests/integration/_reachable.ts",
         "tests/integration/_shutdown-child.ts",
         "tests/integration/docker.env",
         "scripts/check-next-db.mjs",
