@@ -11,6 +11,9 @@ import { contactEmail } from "@/lib/email/templates"
 import { actionClient } from "@/lib/safe-action"
 
 import { contactSchema } from "./schema"
+// feature:email-start
+import { contactTopic } from "./schema"
+// feature:email-end
 
 export const sendContactMessage = actionClient
   .inputSchema(contactSchema)
@@ -35,7 +38,10 @@ export const sendContactMessage = actionClient
     await sendEmail({
       to,
       replyTo: { name: parsedInput.name, address: parsedInput.email },
-      ...contactEmail(parsedInput),
+      ...contactEmail({
+        ...parsedInput,
+        topic: contactTopic(parsedInput.topic).subject,
+      }),
     })
     // feature:email-end
     // feature:!email-start

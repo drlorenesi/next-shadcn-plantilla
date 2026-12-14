@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 
+import { siteConfig } from "@/lib/site"
+
 import { ContactForm } from "./contact-form"
 
 export const metadata: Metadata = { title: "Contacto" }
@@ -10,7 +12,9 @@ export default function Page() {
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Contacto</h1>
         <p className="text-sm text-muted-foreground">
-          Escríbenos y te responderemos lo antes posible.
+          ¿Qué te gustaría que agregáramos a {siteConfig.name}? ¿Qué te parece
+          hasta ahora, o algo no funciona como esperabas? Cuéntanos: leemos cada
+          mensaje.
         </p>
       </div>
       <ContactForm />

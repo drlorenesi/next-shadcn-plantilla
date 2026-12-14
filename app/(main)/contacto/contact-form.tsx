@@ -2,22 +2,27 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
-import { Controller } from "react-hook-form"
+import { Controller, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import {
   Field,
+  FieldContent,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldLegend,
+  FieldSet,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 
 import { sendContactMessage } from "./actions"
-import { contactSchema } from "./schema"
+import { CONTACT_TOPICS, contactSchema, contactTopic } from "./schema"
 
 export function ContactForm() {
   // The resolver validates in the browser first; only valid input is sent.
@@ -30,8 +35,8 @@ export function ContactForm() {
         onSuccess: () => {
           toast.add({
             type: "success",
-            title: "Mensaje enviado",
-            description: "Te responderemos pronto.",
+            title: "Gracias por escribirnos",
+            description: "Leemos cada mensaje y te responderemos pronto.",
           })
           resetFormAndAction()
         },
@@ -48,11 +53,67 @@ export function ContactForm() {
       },
     })
 
+  // The message's placeholder follows the topic picked.
+  const topic = useWatch({ control: form.control, name: "topic" })
+  const placeholder = topic
+    ? contactTopic(topic).placeholder
+    : "Elige un tema y cuéntanos."
+
   return (
     // method="post": if it's submitted before hydration, the browser posts
     // to the page instead of putting the fields in the URL (default GET).
     <form method="post" noValidate onSubmit={handleSubmitWithAction}>
       <FieldGroup>
+        <Controller
+          name="topic"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            // A group of radios is a fieldset; the legend names the group and
+            // each option keeps its own label (see /bloques' order form).
+            <FieldSet data-invalid={fieldState.invalid}>
+              <FieldLegend variant="label">Tema</FieldLegend>
+              <RadioGroup
+                name={field.name}
+                value={field.value ?? null}
+                onValueChange={field.onChange}
+                className="sm:grid-cols-2"
+                aria-invalid={fieldState.invalid}
+                aria-describedby={
+                  fieldState.invalid ? "topic-error" : undefined
+                }
+              >
+                {CONTACT_TOPICS.map((option, index) => (
+                  <Field
+                    key={option.value}
+                    orientation="horizontal"
+                    data-invalid={fieldState.invalid}
+                  >
+                    <RadioGroupItem
+                      // RHF focuses the first option when the group is invalid.
+                      ref={index === 0 ? field.ref : undefined}
+                      id={`topic-${option.value}`}
+                      value={option.value}
+                      onBlur={field.onBlur}
+                      aria-invalid={fieldState.invalid}
+                      aria-describedby={`topic-${option.value}-hint`}
+                    />
+                    <FieldContent>
+                      <FieldLabel htmlFor={`topic-${option.value}`}>
+                        {option.label}
+                      </FieldLabel>
+                      <FieldDescription id={`topic-${option.value}-hint`}>
+                        {option.description}
+                      </FieldDescription>
+                    </FieldContent>
+                  </Field>
+                ))}
+              </RadioGroup>
+              {fieldState.invalid && (
+                <FieldError id="topic-error" errors={[fieldState.error]} />
+              )}
+            </FieldSet>
+          )}
+        />
         <Controller
           name="name"
           control={form.control}
@@ -106,6 +167,7 @@ export function ContactForm() {
                 id="message"
                 rows={5}
                 className="min-h-32"
+                placeholder={placeholder}
                 aria-invalid={fieldState.invalid}
                 aria-describedby={
                   fieldState.invalid ? "message-error" : undefined

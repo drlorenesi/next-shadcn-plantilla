@@ -142,6 +142,18 @@ node scripts/make-plain.mjs --name "Mi sitio" --db none --email none`}
         </p>
         <DocsList>
           <li>
+            El visitante elige un tema (sugerir una función, opinión, reportar
+            un problema u otro), que cambia la pista del mensaje y encabeza el
+            asunto (&ldquo;Sugerencia de Ana López&rdquo;), así que la bandeja
+            se ordena de un vistazo. Los temas están en{" "}
+            <Code>CONTACT_TOPICS</Code>, en el <Code>schema.ts</Code> de la
+            ruta.
+          </li>
+          <li>
+            El correo trae el tema, el nombre y el correo del visitante, su
+            mensaje y un botón para responderle.
+          </li>
+          <li>
             El remitente es siempre <Code>SMTP_FROM</Code>. La dirección del
             visitante va en <Code>Reply-To</Code>, así que al responder le
             escribes a él. Ponerla como remitente haría que el correo fallara
@@ -174,9 +186,27 @@ node scripts/make-plain.mjs --name "Mi sitio" --db none --email none`}
           {`import { sendEmail } from "@/lib/email/email"
 import { resetPasswordEmail } from "@/lib/email/templates"
 
-await sendEmail({ to: user.email, ...resetPasswordEmail(url) })`}
+await sendEmail({
+  to: user.email,
+  ...resetPasswordEmail({ url, name: user.name }),
+})`}
         </CodeBlock>
         <DocsList>
+          <li>
+            Todos los mensajes comparten un marco con los colores de la
+            aplicación: el nombre del sitio arriba, una tarjeta blanca y una
+            línea al pie que explica por qué llegó el correo. Para uno nuevo,
+            arma el cuerpo con las piezas de <Code>templates.ts</Code> (
+            <Code>heading</Code>, <Code>paragraph</Code>, <Code>button</Code>,{" "}
+            <Code>details</Code>, <Code>quote</Code>) y pásalo a{" "}
+            <Code>layout()</Code>.
+          </li>
+          <li>
+            Los programas de correo ignoran las hojas de estilo, las clases y
+            buena parte del CSS moderno (Outlook en Windows dibuja con Word),
+            así que el diseño usa tablas y estilos en línea. Los correos se
+            quedan en modo claro: los programas aplican su propio modo oscuro.
+          </li>
           <li>
             Todo dato que venga de un usuario pasa por <Code>escapeHtml()</Code>{" "}
             antes de entrar al HTML de una plantilla nueva.
@@ -189,8 +219,9 @@ await sendEmail({ to: user.email, ...resetPasswordEmail(url) })`}
           <li>
             Con autenticación (Better Auth, por ejemplo), sus funciones de
             enviar la verificación y el restablecimiento llaman a{" "}
-            <Code>sendEmail()</Code> con <Code>verificationEmail(url)</Code> y{" "}
-            <Code>resetPasswordEmail(url)</Code>.
+            <Code>sendEmail()</Code> con <Code>verificationEmail()</Code> y{" "}
+            <Code>resetPasswordEmail()</Code>, pasándoles el enlace y el nombre
+            de la persona (para el saludo).
           </li>
         </DocsList>
       </DocsSection>
