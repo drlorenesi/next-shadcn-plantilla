@@ -6,6 +6,7 @@
 //
 //   node scripts/make-plain.mjs [--name "Mi app"] [--description "…"] [--keep-license]
 //                               [--db mssql,mysql,postgres | --db all | --db none]
+//                               [--email smtp | --email none]
 //   node scripts/make-plain.mjs --list-features
 //   node scripts/make-plain.mjs --check [--keep]
 //
@@ -159,6 +160,23 @@ const FEATURES = [
         ],
         packages: ["pg", "@types/pg"],
         scripts: ["db:check-postgres"],
+      },
+    ],
+  },
+  {
+    id: "email",
+    flag: "--email",
+    question: "Email",
+    help: "Sending email over SMTP (lib/email/, Nodemailer): /contacto delivers its messages, plus the Spanish auth emails for later and npm run email:check.",
+    multiple: false,
+    shared: {},
+    options: [
+      {
+        id: "smtp",
+        label: "SMTP (Nodemailer)",
+        paths: ["lib/email", "scripts/check-email.ts"],
+        packages: ["nodemailer"],
+        scripts: ["email:check"],
       },
     ],
   },

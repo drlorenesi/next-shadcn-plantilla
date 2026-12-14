@@ -6,7 +6,7 @@
 - If the user needs **authentication**, https://better-auth.com/ is recommended.
 - **More optional features for `make-plain.mjs`** (see "Optional features" in AGENTS.md), each a `FEATURES` entry with its flag, markers, `/docs` page and `--check` coverage:
   - `--auth`: Better Auth on PostgreSQL. The connectors repo (github.com/drlorenesi/next-database-connectors, `kit/`) has a starting point: `lib/auth.ts`, `lib/auth-client.ts`, the sign-up domain allowlist (`lib/auth-allowlist.ts` and its test), `lib/session.ts`, `db/auth_schema.sql` and the `db:setup` / `db:cleanup` scripts. It depends on `db.postgres`, so the script needs a way to say one feature requires another option.
-  - `--email`: SMTP with Nodemailer (the kit's `lib/email.ts`, with the Spanish verification and reset emails), wired into the contact form's action and the auth emails.
+  - When `--auth` lands: wire Better Auth's verification and reset emails to `lib/email/templates.ts` (`verificationEmail`, `resetPasswordEmail`) when `--email` is picked too.
 - **Database modules** (`db-integration` passes in CI: real-engine tests plus the `next start` check):
   - Run `npm run db:up && npm run test:db` and `node scripts/check-next-db.mjs --docker` locally once Docker Desktop is installed (SQL Server needs Rosetta on Apple Silicon). Until then they run only in CI.
   - Not covered yet: old SQL Server versions without TLS 1.2, and a 24-hour soak with idle periods (the go-live checklist in `/docs/bases-de-datos` asks for it by hand).

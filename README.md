@@ -42,6 +42,10 @@ No environment variables are required. `.env.local` is optional and git-ignored;
 With the database modules (see [Databases](#databases)), also `npm test` (their unit tests, with Vitest) and `npm run db:check` (connects to each database configured in `.env.local`).
 
 <!-- feature:db-end -->
+<!-- feature:email-start -->
+With email (see [Email](#email)), also `npm run email:check` (logs in to the SMTP server in `.env.local`; add `-- --send` for a test message).
+
+<!-- feature:email-end -->
 Before committing, run `npm run typecheck` and `npm run lint`.
 
 ### Where things live
@@ -53,6 +57,9 @@ Before committing, run `npm run typecheck` and `npm run lint`.
 <!-- feature:db-start -->
 - `lib/db/`: database connection modules (see [Databases](#databases)); `scripts/check-*.ts` and `tests/db/` check and test them.
 <!-- feature:db-end -->
+<!-- feature:email-start -->
+- `lib/email/`: sending email over SMTP (see [Email](#email)).
+<!-- feature:email-end -->
 <!-- plain:remove-start -->
 - `data/`: the data access layer, the only code that talks to the database. Today it serves dummy data from `data/seed/`.
 <!-- plain:remove-end -->
@@ -79,7 +86,7 @@ node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."
 
 It keeps the shell, the auth pages, `/contacto`, the health check, the PWA files, every base component and the agent skills, and deletes the rest (including `LICENSE`, unless you pass `--keep-license`). Its home page, README and AGENTS.md point to this repo and to the live showcase ([next-shadcn-plantilla.vercel.app](https://next-shadcn-plantilla.vercel.app)) for the reference screens. The script deletes itself when done.
 
-It also asks which **optional features** to keep. Today that's the [database modules](#databases): `--db mssql,mysql,postgres`, `--db all` or `--db none` answers without the prompt, and `--list-features` prints every feature and its options as JSON. Outside a terminal (an agent, CI) the flags are required, so nothing gets picked by default. Whatever isn't picked is deleted: its files, npm packages, scripts and `.env.example` section.
+It also asks which **optional features** to keep. Today that's the [database modules](#databases) (`--db mssql,mysql,postgres`, `--db all` or `--db none`) and [email](#email) (`--email smtp` or `--email none`); the flags answer without the prompt, and `--list-features` prints every feature and its options as JSON. Outside a terminal (an agent, CI) the flags are required, so nothing gets picked by default. Whatever isn't picked is deleted: its files, npm packages, scripts and `.env.example` section.
 
 With a coding agent, the `crear-nueva-app` skill does all three steps: it finds the latest release, asks for the name, description and optional features, runs the script and checks that the project builds. It runs before a project exists, so install it for your user:
 
@@ -185,6 +192,17 @@ Without it the page loads but buttons and menus do nothing. Production builds do
 Before deploying, check that the host can reach the database: a server on a company network isn't reachable from Vercel. The full guide, in Spanish, is at [next-shadcn-plantilla.vercel.app/docs/bases-de-datos](https://next-shadcn-plantilla.vercel.app/docs/bases-de-datos); the Data layer section of AGENTS.md has the rules.
 
 <!-- feature:db-end -->
+<!-- feature:email-start -->
+## Email
+
+`lib/email/` sends email over SMTP with [Nodemailer](https://nodemailer.com), so it works with almost any provider. `email.ts` validates the `SMTP_*` variables and exports `sendEmail()`; `templates.ts` holds the Spanish messages (the contact message, plus email verification and password reset for when auth arrives), each with a plain-text and an HTML body.
+
+1. In `.env.local`, fill in the email section: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, and `CONTACT_TO` (where `/contacto`'s messages go).
+2. `npm run email:check` logs in without sending; `npm run email:check -- --send` also sends a test message to `CONTACT_TO`.
+
+`/contacto` then delivers each message from `SMTP_FROM`, with the visitor's address as Reply-To. With `SMTP_HOST` or `CONTACT_TO` empty it still answers and logs that nothing was sent. Before publishing the form with email on, add spam protection, and set up SPF, DKIM and DMARC for `SMTP_FROM`'s domain. The full guide, in Spanish, is at [next-shadcn-plantilla.vercel.app/docs/correo](https://next-shadcn-plantilla.vercel.app/docs/correo).
+
+<!-- feature:email-end -->
 ## Forms
 
 Forms use [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.dev) for instant feedback in the browser. Every submission is validated again on the server, because browser checks can be bypassed.
@@ -204,7 +222,12 @@ Forms use [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.d
 
 Wire up these pieces:
 
+<!-- feature:email-start -->
+- **Contact form:** `app/(main)/contacto/actions.ts` sends each message to `CONTACT_TO` once the SMTP variables are set (see [Email](#email)). Add spam protection (rate limiting, a honeypot or a captcha) before it goes live.
+<!-- feature:email-end -->
+<!-- feature:!email-start -->
 - **Contact form:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Add your email provider (or storage) and spam protection (rate limiting, a honeypot or a captcha).
+<!-- feature:!email-end -->
 - **Auth:** replace each auth form's placeholder `onSubmit` with your auth library's call. `/restablecer` also needs the reset token from the emailed link, and `/verificar` the email or pending two-factor session.
 <!-- plain:remove-start -->
 - **File uploads:** the example action validates files and discards them. Store them (S3, R2, Vercel Blob…) under names you generate.

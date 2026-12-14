@@ -344,11 +344,12 @@ export default function Page() {
             quiere al crearse. Hoy son los{" "}
             <DocsLink href="/docs/bases-de-datos">
               módulos de base de datos
-            </DocsLink>
-            ; después pueden ser autenticación o correo. Cada una es una entrada
-            de la lista <Code>FEATURES</Code>, al inicio del script, con su
-            parámetro (<Code>--db</Code>), sus opciones y lo que trae cada
-            opción: archivos, paquetes de npm y scripts de{" "}
+            </DocsLink>{" "}
+            y el <DocsLink href="/docs/correo">envío de correo</DocsLink>;
+            después puede ser la autenticación. Cada una es una entrada de la
+            lista <Code>FEATURES</Code>, al inicio del script, con su parámetro
+            (<Code>--db</Code>, <Code>--email</Code>), sus opciones y lo que
+            trae cada opción: archivos, paquetes de npm y scripts de{" "}
             <Code>package.json</Code>. Lo que no se elige se borra o se
             desinstala.
           </p>

@@ -53,7 +53,7 @@ Your shell isn't a terminal, so the script won't prompt: pass **every** feature'
 
 ```bash
 node scripts/make-plain.mjs --name "<site name>" --description "<description>" \
-  --db mssql,postgres
+  --db mssql,postgres --email none
 ```
 
 If it fails, report its message and stop; don't work around it by editing files.
@@ -71,5 +71,5 @@ Also run `npm test` when `package.json` has a `test` script (the database module
 Don't commit: show `git status --short` and let the user commit (suggest `chore: start from Plantilla <tag>`). Then tell them:
 
 - the release used and the features picked;
-- for each picked feature, its first step. For databases: `cp .env.example .env.local`, fill in the picked database's variables, then `npm run db:check`;
+- for each picked feature, its first step. For databases: `cp .env.example .env.local`, fill in the picked database's variables, then `npm run db:check`. For email: fill in the `SMTP_*` variables and `CONTACT_TO` in `.env.local`, then `npm run email:check -- --send`;
 - that `README.md` ("Next steps") and `AGENTS.md` in the project explain the rest.

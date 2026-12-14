@@ -339,9 +339,10 @@ node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
             los{" "}
             <DocsLink href="/docs/bases-de-datos">
               módulos de base de datos
-            </DocsLink>
-            . Para no esperar la pregunta, indícalas con su parámetro (
-            <Code>--db mssql</Code>, <Code>--db none</Code>);{" "}
+            </DocsLink>{" "}
+            y el <DocsLink href="/docs/correo">envío de correo</DocsLink>. Para
+            no esperar la pregunta, indícalas con su parámetro (
+            <Code>--db mssql</Code>, <Code>--email none</Code>);{" "}
             <Code>--list-features</Code> muestra todas las opciones. Fuera de
             una terminal, como cuando lo corre un agente, los parámetros son
             obligatorios.
@@ -486,10 +487,11 @@ node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
         <DocsList>
           <li>
             <strong>Formulario de contacto:</strong>{" "}
-            <Code>app/(main)/contacto/actions.ts</Code> valida el mensaje pero
-            no lo envía. Agrega tu servicio de correo (o guárdalo) y una
-            protección contra spam: límite de envíos, un campo trampa o un
-            captcha.
+            <Code>app/(main)/contacto/actions.ts</Code> valida el mensaje y, con
+            el <DocsLink href="/docs/correo">envío de correo</DocsLink>{" "}
+            configurado, lo envía; sin él no lo envía (agrega tu servicio o
+            guárdalo). En los dos casos falta una protección contra spam: límite
+            de envíos, un campo trampa o un captcha.
           </li>
           <li>
             <strong>Inicio de sesión:</strong> cada formulario de acceso tiene

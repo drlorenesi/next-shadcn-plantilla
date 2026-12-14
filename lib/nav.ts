@@ -31,6 +31,11 @@ export const mainNav: NavItem[] = [
         description: "Módulos de conexión opcionales y cómo usarlos.",
       },
       {
+        title: "Correo",
+        href: "/docs/correo",
+        description: "Envío opcional por SMTP para contacto y acceso.",
+      },
+      {
         title: "Lo que no incluye",
         href: "/docs/que-no-incluye",
         description: "Lo que se deja fuera a propósito, y por qué.",

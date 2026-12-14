@@ -290,7 +290,10 @@ export default function Page() {
           how={
             <>
               En la acción del formulario, o en <Code>proxy.ts</Code> para todo
-              el sitio. El formulario de contacto es el primero que lo necesita.
+              el sitio. El formulario de contacto es el primero que lo necesita,
+              sobre todo con el{" "}
+              <DocsLink href="/docs/correo">envío de correo</DocsLink>{" "}
+              configurado.
             </>
           }
         />
@@ -311,7 +314,10 @@ export default function Page() {
             ; la plantilla no elige motor ni servidor.
           </DescriptionItem>
           <DescriptionItem label="Correo">
-            Para el formulario de contacto y los correos de acceso.
+            Para el formulario de contacto y los correos de acceso. Hay un{" "}
+            <DocsLink href="/docs/correo">envío por SMTP opcional</DocsLink>,
+            que funciona con casi cualquier proveedor; sin él, el formulario
+            valida el mensaje y no lo envía.
           </DescriptionItem>
           <DescriptionItem label="Almacenamiento">
             Para los archivos que se suben; el ejemplo los valida y los
