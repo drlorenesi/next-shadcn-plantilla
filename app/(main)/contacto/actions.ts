@@ -3,7 +3,7 @@
 // feature:email-start
 import {
   contactRecipients,
-  emailConfigured,
+  emailSetupIssues,
   sendEmail,
 } from "@/lib/email/email"
 import { contactEmail } from "@/lib/email/templates"
@@ -24,25 +24,28 @@ export const sendContactMessage = actionClient
     // visitor's address goes in replyTo (never `from`, never a raw header).
     // Spam protection (rate limit, honeypot or captcha) is still each
     // project's to add, before the form goes live.
-    const to = emailConfigured() ? contactRecipients() : []
-    if (to.length === 0) {
-      // Not set up (a fresh clone, or a host without SMTP variables): the
-      // form keeps working, and the log says the message went nowhere.
-      console.warn(
-        "[contacto] Message not sent: set SMTP_HOST, SMTP_FROM and CONTACT_TO to deliver it."
-      )
-      return { ok: true }
+    const to = contactRecipients()
+    const issues = [
+      ...emailSetupIssues(),
+      ...(to.length === 0 ? ["CONTACT_TO: not set"] : []),
+    ]
+    if (issues.length === 0) {
+      // A refused or unreachable server throws; handleServerError logs it
+      // and the form shows the generic error toast.
+      await sendEmail({
+        to,
+        replyTo: { name: parsedInput.name, address: parsedInput.email },
+        ...contactEmail({
+          ...parsedInput,
+          topic: contactTopic(parsedInput.topic).subject,
+        }),
+      })
+      return { sent: true }
     }
-    // A refused or unreachable server throws; handleServerError logs it and
-    // the form shows the generic error toast.
-    await sendEmail({
-      to,
-      replyTo: { name: parsedInput.name, address: parsedInput.email },
-      ...contactEmail({
-        ...parsedInput,
-        topic: contactTopic(parsedInput.topic).subject,
-      }),
-    })
+    // Email is off: never set up (a fresh clone), or its variables were
+    // removed from the host on purpose (too much spam). The form tells the
+    // visitor nothing was sent; the log says why, by variable name only.
+    console.warn(`[contacto] Message not sent: ${issues.join("; ")}.`)
     // feature:email-end
     // feature:!email-start
     // `parsedInput` has passed contactSchema on the server. Each project
@@ -50,9 +53,11 @@ export const sendContactMessage = actionClient
     // and add spam protection (rate limit, honeypot or captcha). The values
     // are still untrusted text: escape them in an HTML email, and pass them
     // through the provider's fields (e.g. replyTo) rather than building raw
-    // email headers, which a newline in the input could inject into.
+    // email headers, which a newline in the input could inject into. Return
+    // { sent: true } once it's delivered; until then the form tells the
+    // visitor that nothing was sent.
     void parsedInput
     // feature:!email-end
 
-    return { ok: true }
+    return { sent: false }
   })

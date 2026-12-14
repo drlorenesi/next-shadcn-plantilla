@@ -5,7 +5,7 @@
 import {
   closeEmail,
   contactRecipients,
-  emailConfigured,
+  emailSetupIssues,
   sendEmail,
   verifyEmail,
 } from "../lib/email/email.ts"
@@ -13,10 +13,17 @@ import {
 const send = process.argv.includes("--send")
 
 async function main() {
-  if (!emailConfigured()) {
+  const issues = emailSetupIssues()
+  if (issues.length > 0) {
+    // Off is a valid state (the contact form says nothing was sent), so
+    // only a partial setup fails the check.
+    const partial = Boolean(process.env.SMTP_HOST?.trim())
     console.log(
-      "Email isn't configured: SMTP_HOST is empty in .env.local (see .env.example)."
+      `Email is off. Set these in .env.local (see .env.example):\n${issues
+        .map((issue) => `  - ${issue}`)
+        .join("\n")}`
     )
+    if (partial) process.exitCode = 1
     return
   }
 

@@ -50,7 +50,8 @@ export default function Page() {
         <DescriptionList className="text-sm/6">
           <DescriptionItem label="email.ts">
             La conexión: valida las variables, crea el transporte una sola vez y
-            exporta <Code>sendEmail()</Code>, <Code>emailConfigured()</Code> y{" "}
+            exporta <Code>sendEmail()</Code>, <Code>emailConfigured()</Code>,{" "}
+            <Code>emailSetupIssues()</Code> (qué variables faltan) y{" "}
             <Code>contactRecipients()</Code>.
           </DescriptionItem>
           <DescriptionItem label="templates.ts">
@@ -103,8 +104,8 @@ node scripts/make-plain.mjs --name "Mi sitio" --db none --email none`}
         </DocsList>
         <DescriptionList className="text-sm/6">
           <DescriptionItem label="SMTP_HOST">
-            El servidor (<Code>smtp.tu-proveedor.com</Code>). Vacío significa
-            que el proyecto no envía correo.
+            El servidor (<Code>smtp.tu-proveedor.com</Code>). Vacío, el envío
+            queda apagado.
           </DescriptionItem>
           <DescriptionItem label="SMTP_PORT">
             <Code>587</Code> (el valor por omisión, con STARTTLS) o{" "}
@@ -129,8 +130,10 @@ node scripts/make-plain.mjs --name "Mi sitio" --db none --email none`}
           </DescriptionItem>
         </DescriptionList>
         <p>
-          Si falta una variable o tiene un formato que no sirve, el primer envío
-          falla con un mensaje que la nombra (nunca muestra su valor).
+          Mientras falte una variable obligatoria (o tenga un formato que no
+          sirve), el envío queda apagado. <Code>npm run email:check</Code> y el
+          registro del servidor dicen cuál, por su nombre; nunca muestran su
+          valor.
         </p>
         <EnvExampleDownload />
       </DocsSection>
@@ -169,10 +172,16 @@ node scripts/make-plain.mjs --name "Mi sitio" --db none --email none`}
             detalle queda en el registro del servidor.
           </li>
           <li>
-            Sin <Code>SMTP_HOST</Code> o sin <Code>CONTACT_TO</Code>, el
-            formulario responde como siempre y el servidor registra que el
-            mensaje no se envió. Así un proyecto recién clonado, o publicado sin
-            esas variables, no muestra errores.
+            Si el envío está apagado (falta una variable obligatoria o{" "}
+            <Code>CONTACT_TO</Code>), el formulario le avisa al visitante que su
+            mensaje no se envió y conserva lo que escribió, para que no lo
+            pierda. El registro del servidor dice qué variables faltan.
+          </li>
+          <li>
+            Eso también sirve de interruptor: si empiezan a llegar demasiados
+            mensajes inútiles, quita las variables en el servicio donde publicas
+            (y vuelve a publicar, si tu servicio lo pide) y el formulario deja
+            de enviar, sin cambiar código.
           </li>
         </DocsList>
       </DocsSection>

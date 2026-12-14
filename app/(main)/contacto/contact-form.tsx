@@ -32,13 +32,26 @@ export function ContactForm() {
     useHookFormAction(sendContactMessage, zodResolver(contactSchema), {
       formProps: { defaultValues: { name: "", email: "", message: "" } },
       actionProps: {
-        onSuccess: () => {
+        onSuccess: ({ data }) => {
+          if (data?.sent) {
+            toast.add({
+              type: "success",
+              title: "Gracias por escribirnos",
+              description: "Leemos cada mensaje y te responderemos pronto.",
+            })
+            resetFormAndAction()
+            return
+          }
+          // Valid, but delivery is off (no email set up, or turned off on
+          // purpose). Say so, and keep the text so the visitor doesn't lose
+          // what they wrote.
           toast.add({
-            type: "success",
-            title: "Gracias por escribirnos",
-            description: "Leemos cada mensaje y te responderemos pronto.",
+            type: "warning",
+            title: "Tu mensaje no se envió",
+            description:
+              "Por ahora no estamos recibiendo mensajes por este formulario. Tu texto sigue aquí por si quieres guardarlo.",
+            timeout: 10000,
           })
-          resetFormAndAction()
         },
         onError: ({ error }) => {
           // Field errors already show inline; only unexpected errors toast.

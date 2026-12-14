@@ -3,10 +3,11 @@ import "server-only"
 import nodemailer from "nodemailer"
 import { z } from "zod"
 
-// Sends email over SMTP with Nodemailer. Optional: until SMTP_HOST is set,
-// emailConfigured() is false and callers decide what to do (the contact form
-// logs a warning and still answers). Once it's set, every other variable is
-// checked, and a missing or malformed one throws naming it (never its value).
+// Sends email over SMTP with Nodemailer. Optional: until every required
+// variable is set and valid, emailConfigured() is false and callers decide
+// what to do (the contact form tells the visitor nothing was sent). Problems
+// are reported by variable name, never its value. Removing the variables
+// from a host turns sending off without a deploy of new code.
 // The messages themselves live in templates.ts.
 
 const emptyToUndefined = (v: unknown) =>
@@ -15,15 +16,24 @@ const emptyToUndefined = (v: unknown) =>
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess(emptyToUndefined, schema.optional())
 
+const required = z.preprocess(emptyToUndefined, z.string({ error: "not set" }))
+
 const envSchema = z
   .object({
-    SMTP_HOST: z.string().min(1),
+    SMTP_HOST: required,
     SMTP_PORT: z.preprocess(
       emptyToUndefined,
-      z.coerce.number().int().min(1).max(65535).default(587)
+      z.coerce
+        .number({ error: "not a port number" })
+        .int({ error: "not a port number" })
+        .min(1, { error: "not a port number" })
+        .max(65535, { error: "not a port number" })
+        .default(587)
     ),
     // Unset: TLS from the start on 465 (SMTPS), STARTTLS on any other port.
-    SMTP_SECURE: optional(z.enum(["true", "false"])),
+    SMTP_SECURE: optional(
+      z.enum(["true", "false"], { error: "use true or false" })
+    ),
     // Both or neither: a relay on the company network may take mail without
     // a login.
     SMTP_USER: optional(z.string()),
@@ -31,9 +41,7 @@ const envSchema = z
     // "Name <address>" or a bare address. It must be an address the SMTP
     // account may send as, or the server (or the recipient's SPF/DMARC
     // checks) will refuse it.
-    SMTP_FROM: z.string().min(1),
-    // Where /contacto's messages go. Comma-separated for several people.
-    CONTACT_TO: optional(z.string()),
+    SMTP_FROM: required,
   })
   .refine((env) => !env.SMTP_USER === !env.SMTP_PASS, {
     path: ["SMTP_PASS"],
@@ -42,26 +50,36 @@ const envSchema = z
 
 type Env = z.infer<typeof envSchema>
 
-/** True once SMTP_HOST is set. The rest is checked when a message is sent. */
+/**
+ * What keeps email from sending: one line per variable that's missing or
+ * malformed ("SMTP_HOST: not set"), never a value. [] when it's ready.
+ */
+export function emailSetupIssues(): string[] {
+  const parsed = envSchema.safeParse(process.env)
+  if (parsed.success) return []
+  return parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`)
+}
+
+/** True when every required SMTP variable is set and valid. */
 export function emailConfigured(): boolean {
-  return Boolean(process.env.SMTP_HOST?.trim())
+  return emailSetupIssues().length === 0
 }
 
 function readEnv(): Env {
   const parsed = envSchema.safeParse(process.env)
   if (!parsed.success) {
-    const issues = parsed.error.issues
-      .map((i) => `  - ${i.path.join(".")}: ${i.message}`)
-      .join("\n")
-    throw new Error(`Invalid email (SMTP) configuration:\n${issues}`)
+    throw new Error(
+      `Email (SMTP) isn't configured:\n${emailSetupIssues()
+        .map((issue) => `  - ${issue}`)
+        .join("\n")}`
+    )
   }
   return parsed.data
 }
 
-/** The CONTACT_TO addresses, or [] when unset. */
+/** Where /contacto's messages go: the CONTACT_TO addresses, [] when unset. */
 export function contactRecipients(): string[] {
-  const raw = readEnv().CONTACT_TO ?? ""
-  return raw
+  return (process.env.CONTACT_TO ?? "")
     .split(",")
     .map((address) => address.trim())
     .filter(Boolean)
@@ -95,15 +113,21 @@ function createMailer(env: Env) {
 }
 
 // One transporter per process, built on first use (after .env.local has
-// loaded) and kept on globalThis so hot reloads don't build another.
-const globalForEmail = globalThis as unknown as { __smtpMailer?: Mailer }
+// loaded) and kept on globalThis so hot reloads don't build another. It's
+// rebuilt when the settings change (next dev reloads .env.local).
+const globalForEmail = globalThis as unknown as {
+  __smtpMailer?: { key: string; mailer: Mailer }
+}
 
 function mailer(): Mailer {
-  if (!emailConfigured()) {
-    throw new Error("Email isn't configured: SMTP_HOST is empty.")
-  }
-  globalForEmail.__smtpMailer ??= createMailer(readEnv())
-  return globalForEmail.__smtpMailer
+  const env = readEnv()
+  const key = JSON.stringify(env)
+  const cached = globalForEmail.__smtpMailer
+  if (cached?.key === key) return cached.mailer
+  cached?.mailer.close()
+  const created = createMailer(env)
+  globalForEmail.__smtpMailer = { key, mailer: created }
+  return created
 }
 
 export type EmailMessage = {
@@ -138,6 +162,6 @@ export async function verifyEmail(): Promise<void> {
 
 /** Closes the transporter's connections (scripts end faster). */
 export function closeEmail(): void {
-  globalForEmail.__smtpMailer?.close()
+  globalForEmail.__smtpMailer?.mailer.close()
   globalForEmail.__smtpMailer = undefined
 }
