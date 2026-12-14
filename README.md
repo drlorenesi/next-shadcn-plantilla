@@ -25,7 +25,7 @@ npm run dev
 
 Then open [http://localhost:3000](http://localhost:3000).
 
-No environment variables are required. `.env.local` is optional and git-ignored; `.env.example` lists every variable (`cp .env.example .env.local`, then fill in only what you use). Without database modules, the only one is `ALLOWED_DEV_ORIGINS` (see [Testing on a phone](#testing-on-a-phone)).
+No environment variables are required. `.env.local` is optional and git-ignored; `.env.example` lists every variable (`cp .env.example .env.local`, then fill in only what you use). Without optional features, the only one is `ALLOWED_DEV_ORIGINS` (see [Testing on a phone](#testing-on-a-phone)); [Databases](#databases) and [Email](#email) list theirs.
 
 ### Scripts
 
@@ -76,7 +76,7 @@ The template holds two kinds of code:
 
 ### A plain project
 
-To start without the demo, the gallery or the docs, run this in a fresh copy of the template (not in the template itself, which it refuses). Replace `<version>` with the [latest release](https://github.com/drlorenesi/next-shadcn-plantilla/releases/latest), e.g. `v1.0.3`:
+To start without the demo, the gallery or the docs, the recommended way is the `crear-nueva-app` skill with a coding agent (see below). By hand, run this in a fresh copy of the template (not in the template itself, which it refuses). Replace `<version>` with the [latest release](https://github.com/drlorenesi/next-shadcn-plantilla/releases/latest) (`vX.Y.Z`):
 
 ```bash
 npx create-next-app@latest my-project --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/<version>

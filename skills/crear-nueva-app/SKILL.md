@@ -5,7 +5,7 @@ description: Start a new Next.js project from Plantilla (github.com/drlorenesi/n
 
 # New project from Plantilla
 
-Creates a plain project from the latest **release** of Plantilla: the template's shell, base components, forms and agent setup, without its demo, gallery or docs, plus only the optional features the user picks (database modules today; auth, email and others later).
+Creates a plain project from the latest **release** of Plantilla: the template's shell, base components, forms and agent setup, without its demo, gallery or docs, plus only the optional features the user picks (database modules and email today; auth and others later).
 
 The template's own `scripts/make-plain.mjs` does the work. This skill gathers the answers, runs it with explicit flags and verifies the result. Never edit the copy by hand to do what the script does.
 
@@ -71,5 +71,5 @@ Also run `npm test` when `package.json` has a `test` script (the database module
 Don't commit: show `git status --short` and let the user commit (suggest `chore: start from Plantilla <tag>`). Then tell them:
 
 - the release used and the features picked;
-- for each picked feature, its first step. For databases: `cp .env.example .env.local`, fill in the picked database's variables, then `npm run db:check`. For email: fill in the `SMTP_*` variables and `CONTACT_TO` in `.env.local`, then `npm run email:check -- --send`;
+- for each picked feature, its first step (all start with `cp .env.example .env.local`, once). For databases: fill in the picked database's variables, then `npm run db:check`. For email: fill in the `SMTP_*` variables and `CONTACT_TO`, then `npm run email:check -- --send`. Without email, `/contacto` validates messages but doesn't deliver them until the project adds a way to;
 - that `README.md` ("Next steps") and `AGENTS.md` in the project explain the rest.

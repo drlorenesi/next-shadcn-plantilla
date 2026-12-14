@@ -96,9 +96,17 @@ npm run dev`}</CodeBlock>
           <DescriptionItem label={<Code>npm run format</Code>}>
             Da formato a los archivos con Prettier.
           </DescriptionItem>
+        </DescriptionList>
+        <p>
+          Con los{" "}
+          <DocsLink href="/docs/bases-de-datos">
+            módulos de base de datos
+          </DocsLink>
+          , también:
+        </p>
+        <DescriptionList className="text-sm/6">
           <DescriptionItem label={<Code>npm test</Code>}>
-            Corre las pruebas de los módulos de base de datos (Vitest). Un
-            proyecto sin esos módulos no lo tiene.
+            Corre sus pruebas unitarias (Vitest).
           </DescriptionItem>
           <DescriptionItem label={<Code>npm run db:check</Code>}>
             Prueba la conexión con cada base configurada en{" "}
@@ -107,6 +115,17 @@ npm run dev`}</CodeBlock>
               Bases de datos
             </DocsLink>
             ).
+          </DescriptionItem>
+        </DescriptionList>
+        <p>
+          Con el <DocsLink href="/docs/correo">envío de correo</DocsLink>,
+          también:
+        </p>
+        <DescriptionList className="text-sm/6">
+          <DescriptionItem label={<Code>npm run email:check</Code>}>
+            Inicia sesión en el servidor SMTP de <Code>.env.local</Code> sin
+            enviar nada; con <Code>-- --send</Code> envía además un mensaje de
+            prueba a <Code>CONTACT_TO</Code>.
           </DescriptionItem>
         </DescriptionList>
         <p>
@@ -122,13 +141,14 @@ npm run dev`}</CodeBlock>
           proyecto (claves de servicios, la conexión a la base de datos) cuando
           los tengas. <Code>.env.example</Code> lista todas las variables:
           cópialo con <Code>cp .env.example .env.local</Code> y llena solo las
-          que uses. Sin módulos de base de datos, la única es{" "}
+          que uses. Sin funciones opcionales, la única es{" "}
           <Code>ALLOWED_DEV_ORIGINS</Code>, que se explica a continuación; las
-          de cada base están en{" "}
+          de cada base de datos están en{" "}
           <DocsLink href="/docs/bases-de-datos#configurar">
             Bases de datos
-          </DocsLink>
-          . Si tu proyecto no lo tiene, descárgalo:
+          </DocsLink>{" "}
+          y las del correo en <DocsLink href="/docs/correo">Correo</DocsLink>.
+          Si tu proyecto no tiene el archivo, descárgalo:
         </p>
         <EnvExampleDownload />
       </DocsSection>
@@ -310,14 +330,62 @@ npx skills add next-safe-action/skills --skill safe-action-client safe-action-fo
 
         <DocsSubsection id="proyecto-limpio" title="Un proyecto limpio">
           <p>
-            Para empezar sin la demostración, la galería ni esta documentación,
-            corre el script en una copia nueva de la plantilla (no en la
-            plantilla misma, que lo rechaza). Cambia{" "}
+            Un proyecto limpio parte de la última versión publicada, sin la
+            demostración, la galería ni esta documentación. Conserva la
+            estructura, las páginas de acceso, <Code>/contacto</Code>, la ruta
+            de salud, los archivos de la app instalable, todos los componentes
+            base y las skills, más las <strong>funciones opcionales</strong> que
+            elijas; hoy, los{" "}
+            <DocsLink href="/docs/bases-de-datos">
+              módulos de base de datos
+            </DocsLink>{" "}
+            y el <DocsLink href="/docs/correo">envío de correo</DocsLink>. Su
+            página de inicio, su README y su <Code>AGENTS.md</Code> apuntan al
+            repositorio y a este sitio para ver las pantallas de referencia.
+          </p>
+          <p>
+            <strong>La forma recomendada es con un agente</strong> y la skill{" "}
+            <Code>crear-nueva-app</Code>. Como trabaja antes de que exista el
+            proyecto, se instala una vez para tu usuario, no en un proyecto:
+          </p>
+          <CodeBlock>
+            {`npx skills add drlorenesi/next-shadcn-plantilla --skill crear-nueva-app -g -a claude-code`}
+          </CodeBlock>
+          <p>
+            Luego abre tu agente en la carpeta donde guardas tus proyectos y
+            pídele, por ejemplo, &ldquo;crea una app nueva con Plantilla&rdquo;
+            (en Claude Code también puedes escribir{" "}
+            <Code>/crear-nueva-app</Code>). La skill:
+          </p>
+          <DocsList ordered>
+            <li>
+              te pregunta la carpeta, el nombre del sitio y su descripción;
+            </li>
+            <li>
+              busca la última versión publicada (nunca <Code>main</Code>) y la
+              descarga;
+            </li>
+            <li>
+              lee del script las funciones opcionales de esa versión y te
+              pregunta por cada una, sin elegir por ti;
+            </li>
+            <li>
+              corre el script, y luego <Code>typecheck</Code>, <Code>lint</Code>
+              , <Code>build</Code> y las pruebas si las hay;
+            </li>
+            <li>
+              te deja los cambios sin guardar en git para que los revises, con
+              el primer paso de cada función que elegiste.
+            </li>
+          </DocsList>
+
+          <p>
+            <strong>Sin agente</strong>, haz lo mismo a mano. Cambia{" "}
             <Code>&lt;versión&gt;</Code> por la{" "}
             <ExternalLink href="https://github.com/drlorenesi/next-shadcn-plantilla/releases/latest">
               última versión publicada
-            </ExternalLink>
-            , por ejemplo <Code>v1.0.3</Code>:
+            </ExternalLink>{" "}
+            (con la forma <Code>vX.Y.Z</Code>):
           </p>
           <CodeBlock>
             {`npx create-next-app@latest mi-proyecto --example https://github.com/drlorenesi/next-shadcn-plantilla/tree/<versión>
@@ -325,38 +393,16 @@ cd mi-proyecto
 node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
           </CodeBlock>
           <p>
-            Conserva la estructura, las páginas de acceso,{" "}
-            <Code>/contacto</Code>, la ruta de salud, los archivos de la app
-            instalable, todos los componentes base y las skills, y borra lo
-            demás (también <Code>LICENSE</Code>, salvo que pases{" "}
-            <Code>--keep-license</Code>). Su página de inicio, su README y su{" "}
-            <Code>AGENTS.md</Code> apuntan al repositorio y a este sitio para
-            ver las pantallas de referencia. El script se borra a sí mismo al
-            terminar.
-          </p>
-          <p>
-            También pregunta por las <strong>funciones opcionales</strong>; hoy,
-            los{" "}
-            <DocsLink href="/docs/bases-de-datos">
-              módulos de base de datos
-            </DocsLink>{" "}
-            y el <DocsLink href="/docs/correo">envío de correo</DocsLink>. Para
-            no esperar la pregunta, indícalas con su parámetro (
-            <Code>--db mssql</Code>, <Code>--email none</Code>);{" "}
+            El script solo corre en una copia nueva, no en la plantilla misma, y
+            se borra a sí mismo al terminar. Borra también <Code>LICENSE</Code>,
+            salvo que pases <Code>--keep-license</Code>. Te pregunta por cada
+            función opcional; para no esperar la pregunta, indícalas con su
+            parámetro (<Code>--db mssql</Code>, <Code>--email none</Code>), y{" "}
             <Code>--list-features</Code> muestra todas las opciones. Fuera de
-            una terminal, como cuando lo corre un agente, los parámetros son
-            obligatorios.
+            una terminal los parámetros son obligatorios. Lo que no elijas se
+            borra: sus archivos, sus paquetes, sus comandos y su parte de{" "}
+            <Code>.env.example</Code>.
           </p>
-          <p>
-            Con un agente, la skill <Code>crear-nueva-app</Code> hace los tres
-            pasos: busca la última versión publicada, te pregunta el nombre, la
-            descripción y las funciones opcionales, corre el script y verifica
-            que el proyecto compile. Como trabaja antes de que exista el
-            proyecto, se instala para tu usuario, no en un proyecto:
-          </p>
-          <CodeBlock>
-            {`npx skills add drlorenesi/next-shadcn-plantilla --skill crear-nueva-app -g -a claude-code`}
-          </CodeBlock>
           <p>
             En GitHub, el botón <strong>Use this template</strong> también crea
             una copia, pero de <Code>main</Code> tal como está en ese momento
