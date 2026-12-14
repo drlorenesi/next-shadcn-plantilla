@@ -200,7 +200,7 @@ Before deploying, check that the host can reach the database: a server on a comp
 1. In `.env.local`, fill in the email section: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, and `CONTACT_TO` (where `/contacto`'s messages go).
 2. `npm run email:check` logs in without sending; `npm run email:check -- --send` also sends a test message to `CONTACT_TO`.
 
-`/contacto` then delivers each message from `SMTP_FROM`, with the visitor's address as Reply-To. With `SMTP_HOST` or `CONTACT_TO` empty it still answers and logs that nothing was sent. Before publishing the form with email on, add spam protection, and set up SPF, DKIM and DMARC for `SMTP_FROM`'s domain. The full guide, in Spanish, is at [next-shadcn-plantilla.vercel.app/docs/correo](https://next-shadcn-plantilla.vercel.app/docs/correo).
+`/contacto` then delivers each message from `SMTP_FROM`, with the visitor's address as Reply-To. If a required variable or `CONTACT_TO` is missing, email is off: the form tells the visitor their message wasn't sent and keeps their text, and the server log names what's missing. Removing the variables from your host is how you turn the form off (during a spam wave, say) without changing code. A hidden trap field (honeypot) drops what most bots send; if spam still gets through, add a rate limit or a captcha. Before publishing, set up SPF, DKIM and DMARC for `SMTP_FROM`'s domain. The full guide, in Spanish, is at [next-shadcn-plantilla.vercel.app/docs/correo](https://next-shadcn-plantilla.vercel.app/docs/correo).
 
 <!-- feature:email-end -->
 ## Forms
@@ -223,10 +223,10 @@ Forms use [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.d
 Wire up these pieces:
 
 <!-- feature:email-start -->
-- **Contact form:** `app/(main)/contacto/actions.ts` sends each message to `CONTACT_TO` once the SMTP variables are set (see [Email](#email)). Add spam protection (rate limiting, a honeypot or a captcha) before it goes live.
+- **Contact form:** `app/(main)/contacto/actions.ts` sends each message to `CONTACT_TO` once the SMTP variables are set (see [Email](#email)). A hidden trap field (honeypot) drops most bot messages; if spam still gets through, add rate limiting or a captcha.
 <!-- feature:email-end -->
 <!-- feature:!email-start -->
-- **Contact form:** `app/(main)/contacto/actions.ts` validates and returns success but sends nothing. Add your email provider (or storage) and spam protection (rate limiting, a honeypot or a captcha).
+- **Contact form:** `app/(main)/contacto/actions.ts` validates but sends nothing, and the form tells the visitor so. Add your email provider (or storage), and return `{ sent: true }` once it's delivered. A hidden trap field (honeypot) already drops most bot messages; add rate limiting or a captcha if spam gets through.
 <!-- feature:!email-end -->
 - **Auth:** replace each auth form's placeholder `onSubmit` with your auth library's call. `/restablecer` also needs the reset token from the emailed link, and `/verificar` the email or pending two-factor session.
 <!-- plain:remove-start -->

@@ -15,6 +15,12 @@
 
 ## Optional
 
+- **More spam protection for `/contacto`**, only if spam gets past the trap field (honeypot). Each is independent; add the cheapest first:
+  - **Minimum fill time:** the form records when it opened, and the action drops anything submitted in under ~3 s. Unsigned it stops simple bots; signing the timestamp (HMAC with a secret env var) stops bots that forge it.
+  - **Link limit:** refuse messages with more than 2 or 3 URLs, with a field error under the message ("Incluye como máximo 2 enlaces"). Most contact-form spam is links.
+  - **Per-visitor rate limit:** e.g. 3 messages an hour per IP, as a root error above the button. An in-memory counter works on a single `next start` server (the company-server case); on Vercel each instance has its own memory, so it needs shared storage (Upstash Redis or similar) or a Vercel Firewall rate-limit rule (check the plan).
+  - Last resort: **Cloudflare Turnstile** as its own optional piece, off until its two keys are set (like email).
+
 - **Sidebar layout for apps:** decide whether internal apps get a sidebar shell (shadcn `sidebar`), probably as a separate route group (e.g. `(app)`) next to `(main)`'s top-nav shell. It changes how an app built from the template is laid out, so it needs a decision before code.
 - **Remaining base components** from the component review, each with a `/bloques` demo: Progress, Accordion, Scroll Area, Kbd, a copy button (the clipboard logic is in the data table's export), formatted-value components (`<Money>`, `<DateText>`, `<RelativeTime>` on `lib/format.ts` and `lib/dates.ts`), a Stat/KPI pulled out of `report-summary.tsx`, and a ⌘K command palette (`command`).
 - **Move older pages to `PageHeader`:** the contact, report and catalog list pages still hand-build their title block.

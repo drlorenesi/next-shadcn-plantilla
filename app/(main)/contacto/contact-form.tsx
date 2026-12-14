@@ -30,7 +30,9 @@ export function ContactForm() {
   // returns are mapped back onto the matching inputs.
   const { form, action, handleSubmitWithAction, resetFormAndAction } =
     useHookFormAction(sendContactMessage, zodResolver(contactSchema), {
-      formProps: { defaultValues: { name: "", email: "", message: "" } },
+      formProps: {
+        defaultValues: { name: "", email: "", message: "", website: "" },
+      },
       actionProps: {
         onSuccess: ({ data }) => {
           if (data?.sent) {
@@ -192,6 +194,23 @@ export function ContactForm() {
             </Field>
           )}
         />
+        {/* Trap field for bots (honeypot): off-screen, hidden from screen
+            readers and skipped by Tab, so people never fill it in. Bots fill
+            in every field; a value makes the server drop the message. Not
+            display:none, which many bots know to skip. */}
+        <div
+          aria-hidden="true"
+          className="absolute -left-[10000px] size-px overflow-hidden"
+        >
+          <label htmlFor="website">Sitio web (no llenes este campo)</label>
+          <input
+            id="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            {...form.register("website")}
+          />
+        </div>
         {/* Form-level errors: the action's root `_errors` (e.g.
             returnValidationErrors(schema, { _errors: [...] })) land in
             errors.root, not on a field. */}

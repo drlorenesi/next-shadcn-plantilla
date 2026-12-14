@@ -280,7 +280,13 @@ export default function Page() {
         />
         <Omission
           title="Límite de solicitudes y protección contra spam"
-          now={<>Ningún formulario limita cuántas veces se puede enviar.</>}
+          now={
+            <>
+              Ningún formulario limita cuántas veces se puede enviar. El de
+              contacto trae un campo trampa, oculto para la gente, que descarta
+              los mensajes de la mayoría de los bots.
+            </>
+          }
           why={
             <>
               Depende de dónde publiques (muchos servicios lo ofrecen) y de cada
@@ -290,8 +296,12 @@ export default function Page() {
           how={
             <>
               En la acción del formulario, o en <Code>proxy.ts</Code> para todo
-              el sitio. El formulario de contacto es el primero que lo necesita,
-              sobre todo con el{" "}
+              el sitio: un tiempo mínimo para llenarlo, un límite de enlaces por
+              mensaje, un límite de envíos por visitante (en memoria basta con
+              un solo servidor; en Vercel necesita almacenamiento compartido o
+              una regla del firewall) y, al final, un captcha como Cloudflare
+              Turnstile. El formulario de contacto es el primero que lo
+              necesita, sobre todo con el{" "}
               <DocsLink href="/docs/correo">envío de correo</DocsLink>{" "}
               configurado.
             </>

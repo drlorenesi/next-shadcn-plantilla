@@ -58,6 +58,10 @@ export const contactSchema = z.object({
     .trim()
     .min(10, { error: "Escribe al menos 10 caracteres." })
     .max(2000, { error: "Usa como máximo 2000 caracteres." }),
+  // Trap field (honeypot): hidden from people in contact-form.tsx, so only
+  // bots fill it in. Any value passes validation, so a bot never sees an
+  // error that gives the trap away; the action drops the message instead.
+  website: z.string().optional(),
 })
 
 export type ContactValues = z.infer<typeof contactSchema>

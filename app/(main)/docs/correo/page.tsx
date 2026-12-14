@@ -241,13 +241,14 @@ await sendEmail({
           <AlertTitle>El formulario de contacto atrae spam</AlertTitle>
           <AlertDescription>
             Un formulario público que envía correo recibe mensajes de bots en
-            cuanto un buscador lo encuentra. Antes de publicarlo con{" "}
-            <Code>SMTP_HOST</Code> configurado, agrega una protección: un límite
-            de envíos, un campo trampa o un captcha (ver{" "}
+            cuanto un buscador lo encuentra. Trae un campo trampa que la gente
+            no ve y los bots llenan: esos mensajes se descartan sin avisarle al
+            bot. Si aun así llega spam, agrega un límite de envíos o un captcha
+            (ver{" "}
             <DocsLink href="/docs/que-no-incluye#seguridad">
               Lo que no incluye
             </DocsLink>
-            ).
+            ), y mientras tanto quita las variables para apagar el envío.
           </AlertDescription>
         </Alert>
         <DocsList>

@@ -489,9 +489,10 @@ node scripts/make-plain.mjs --name "Mi proyecto" --description "Lo que hace."`}
             <strong>Formulario de contacto:</strong>{" "}
             <Code>app/(main)/contacto/actions.ts</Code> valida el mensaje y, con
             el <DocsLink href="/docs/correo">envío de correo</DocsLink>{" "}
-            configurado, lo envía; sin él no lo envía (agrega tu servicio o
-            guárdalo). En los dos casos falta una protección contra spam: límite
-            de envíos, un campo trampa o un captcha.
+            configurado, lo envía; sin él no lo envía y se lo avisa al visitante
+            (agrega tu servicio o guárdalo). Un campo trampa descarta lo que
+            envían la mayoría de los bots; si aun así llega spam, agrega un
+            límite de envíos o un captcha.
           </li>
           <li>
             <strong>Inicio de sesión:</strong> cada formulario de acceso tiene

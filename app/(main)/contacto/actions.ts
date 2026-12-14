@@ -18,12 +18,19 @@ import { contactTopic } from "./schema"
 export const sendContactMessage = actionClient
   .inputSchema(contactSchema)
   .action(async ({ parsedInput }) => {
+    // The trap field is filled: a bot. Drop the message but answer as if it
+    // went through, so the bot learns nothing. The log keeps no values.
+    if (parsedInput.website) {
+      console.info("[contacto] Message dropped: the trap field was filled.")
+      return { sent: true }
+    }
+
     // feature:email-start
     // `parsedInput` has passed contactSchema on the server. It's still
     // untrusted text: contactEmail() escapes it for the HTML, and the
     // visitor's address goes in replyTo (never `from`, never a raw header).
-    // Spam protection (rate limit, honeypot or captcha) is still each
-    // project's to add, before the form goes live.
+    // The trap field above stops most bots; if spam still gets through, add
+    // a rate limit or a captcha here (/docs/correo, "Antes de publicar").
     const to = contactRecipients()
     const issues = [
       ...emailSetupIssues(),
@@ -49,8 +56,9 @@ export const sendContactMessage = actionClient
     // feature:email-end
     // feature:!email-start
     // `parsedInput` has passed contactSchema on the server. Each project
-    // fills this in: send the email (Resend, SMTP, …) or store the message,
-    // and add spam protection (rate limit, honeypot or captcha). The values
+    // fills this in: send the email (Resend, SMTP, …) or store the message.
+    // The trap field above stops most bots; add a rate limit or a captcha if
+    // spam still gets through. The values
     // are still untrusted text: escape them in an HTML email, and pass them
     // through the provider's fields (e.g. replyTo) rather than building raw
     // email headers, which a newline in the input could inject into. Return
